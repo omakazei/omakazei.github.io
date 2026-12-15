@@ -1,6 +1,36 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <!--
+    v24 changelog (จุดที่แก้/เพิ่ม)
+    1) Status HUD: HTML = <button id="status-btn"> ในส่วน .status-row | CSS = บล็อก "v24" ท้าย <style> (.status-dot::after = จุดเขียวกะพริบ)
+       JS = ค้นหา "status HUD" (กดสลับข้อความ 3 แบบ) | ข้อความอยู่ใน T.en/T.th: status, status2, status3
+    2) lab.exe: HTML = <div class="retro-bar"> ใน #projects-dialog (ปุ่ม _ □ × ) | CSS = .retro-bar / .rb ในบล็อก "v24"
+    3) เสาไฟโหมด Dark: JS = ฟังก์ชัน lamp() + radialGradient #lampGlowG | CSS = .lamp-pool / .lamp-glow / .lamp-head ในบล็อก "v24"
+    4) แก้บั๊ก: ตอนเปิด Stop motion แล้ว modal และกล่องคำพูดเคยมองไม่เห็น (CSS บรรทัด html.still dialog[open] ...)
+  -->
+  <!--
+    v23 changelog
+    - จัดวางตึกใหม่: ตึกหลัง (YouTube, MY LAB, LINE) อยู่แถวหลัง และ GitHub กับ Instagram อยู่แถวหน้า ไม่ซ้อนกัน
+    - ป้ายชื่อตึก: ย่อขนาด, ซ่อนบนคอมพิวเตอร์จนกว่าจะชี้เมาส์ (มือถือยังเห็นป้ายเสมอ)
+    - Status widget อยู่กึ่งกลางเหนือเกาะ, เพิ่มระยะบนให้โลโก้ DEV.OMAKAZEI
+    - Modal: ปุ่ม × ขนาดใหญ่ขึ้น กดง่าย, มุมโค้งมากขึ้น
+    - MY LAB: การ์ดผลงาน 3 ชิ้น + ปุ่ม "ดูรายละเอียด" ขยายข้อมูลในการ์ด
+    - ตัวละครกดได้ทั้งตัว, กดซ้ำเปลี่ยนข้อความในกล่องคำพูด
+    - โหมดกลางคืน: ท้องฟ้าค่อย ๆ เปลี่ยนสี, ดาวและหิ่งห้อยค่อย ๆ ปรากฏ, หน้าต่างตึกค่อย ๆ สว่าง
+    - ตรวจปุ่ม TH/EN, Dark, Stop motion, Sound ครบทุกข้อความแล้ว
+  -->
+  <!--
+    v22 changelog (ปรับจากคำแนะนำของ AI อีกตัว)
+    - ท้องฟ้า: ดาวและหิ่งห้อยปรากฏเฉพาะโหมด Dark, หน้าต่างตึกสว่างขึ้นตอนกลางคืน (CSS: #stars, #fireflies, .building-body .win)
+    - ตึก: hover ลอยขึ้น + เรืองแสง + ป้ายเปลี่ยนสี + เสียงเบาตอน hover (JS: drawBuilding, playHover)
+    - ตึกใหม่ "MY LAB" เปิด modal ผลงาน (JS: BUILDINGS, designLab, openProjects; แก้ข้อมูลผลงานใน const PROJECTS)
+    - Status widget มุมบนซ้ายของเกาะ (HTML: .status-widget; ข้อความอยู่ใน T.en/T.th.status)
+    - Easter egg: คลิกตัวละครเพื่อให้ทักทาย (JS: say, T.greets)
+    - Modal ซ่อนตั้งแต่เริ่ม มี animation เปิด/ปิด และสไตล์ Retro window สำหรับหน้าผลงาน
+    - คำแนะนำใต้เกาะเปลี่ยนเป็น "CLICK OR TAP A BUILDING TO EXPLORE"
+    - Stop motion (html.still) ครอบคลุมแอนิเมชันใหม่ทั้งหมดโดยไม่ต้องเพิ่มปุ่ม
+  -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f4a36d" />
@@ -56,7 +86,7 @@
     .tagline { font-size: clamp(17px, 3vw, 22px); font-weight: 600; line-height: 1.45; margin: 0; }
 
     /* ---------- scene ---------- */
-    .scene-wrap { max-width: 660px; margin: 18px auto 0; padding: 0 12px; }
+    .scene-wrap { position: relative; max-width: 660px; margin: 18px auto 0; padding: 0 12px; }
     .scene {
       display: block; width: 100%; max-width: 640px; height: auto; aspect-ratio: 528 / 564;
       margin: 0 auto; overflow: visible;
@@ -244,7 +274,7 @@
 
     /* dark mode: easier on the eyes, and lighter on screens that burn in */
     html[data-theme="dark"] { --ink: #f2ecff; --muted: #c9bfe0; --cream: #2b2550; --line: #8a7ab8; --gold: #f5c76a; }
-    html[data-theme="dark"] body { background: linear-gradient(180deg, #1b1733 0%, #252046 45%, #2f2757 100%); }
+    
     html[data-theme="dark"] .scene { filter: brightness(.82) saturate(.92); }
     html[data-theme="dark"] #landShadow feDropShadow { flood-color: #0d0a1a; flood-opacity: .5; }
     #moon-art { display: none; }
@@ -373,6 +403,192 @@
     @keyframes tail { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
     .tail { transform-box: fill-box; transform-origin: 0% 100%; animation: tail 2.2s ease-in-out infinite alternate; }
     html[data-theme="dark"] .win.lit { fill: #ffd770; filter: drop-shadow(0 0 5px #ffd770aa); }
+
+    /* ===== v22: ambient life, lab building, status widget, speech bubble, projects modal ===== */
+    .scene .hotspot { transition: transform .2s ease, filter .2s ease; }
+    .scene .hotspot:hover { filter: drop-shadow(0 0 5px #fff6c8) drop-shadow(0 0 12px #ffe9a0a0); }
+    .scene .soi-sign { transition: transform .2s ease; }
+    .scene .hotspot:hover .soi-sign { transform: translateY(-3px); }
+    .scene .hotspot:hover .soi-sign > rect:first-child { fill: #ffe9a0; }
+    html[data-theme="dark"] .scene .hotspot:hover .soi-sign > rect:first-child { fill: #f5c76a; }
+
+    /* night: windows glow, stars and fireflies appear (all of them stop with the Stop motion button) */
+    html[data-theme="dark"] .scene .building-body .win { fill: #ffd770; filter: drop-shadow(0 0 4px #ffd770aa); }
+    #stars, #fireflies { opacity: 0; transition: opacity 1.2s ease; }
+    html[data-theme="dark"] #stars, html[data-theme="dark"] #fireflies { opacity: 1; }
+    @keyframes ffDrift {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(var(--dx), calc(var(--dy) * .4)); }
+      50% { transform: translate(calc(var(--dx) * .3), var(--dy)); }
+      75% { transform: translate(calc(var(--dx) * -.6), calc(var(--dy) * .5)); }
+    }
+    .firefly { animation: ffDrift var(--t, 9s) ease-in-out infinite; }
+    @keyframes ffGlow { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+    .fl-core { animation: ffGlow 2.6s ease-in-out infinite; }
+    .fl-halo { animation: ffGlow 2.6s ease-in-out infinite reverse; }
+
+    /* status widget: small box in the top-left corner of the island */
+    .status-widget {
+      position: absolute; left: 4px; top: 4px; z-index: 4;
+      display: flex; align-items: center; gap: 8px; max-width: calc(100% - 8px);
+      padding: 6px 10px; border-radius: 10px; background: var(--cream); color: var(--ink);
+      border: 2px solid var(--line); box-shadow: 2px 2px 0 var(--line);
+      font: 600 12px "Prompt", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .status-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #3fc27a; box-shadow: 0 0 6px #3fc27a; }
+    @media (max-width: 600px) { .status-widget { font-size: 10px; padding: 5px 8px; } }
+
+    /* speech bubble for the easter egg */
+    .bubble {
+      position: absolute; z-index: 6; transform: translate(-50%, -100%); pointer-events: none;
+      padding: 6px 10px; border: 2px solid var(--ink); border-radius: 12px; background: var(--cream); color: var(--ink);
+      box-shadow: 2px 2px 0 var(--ink); font: 600 12px "Prompt", sans-serif; white-space: nowrap;
+      animation: bubbleIn .25s ease-out;
+    }
+    @keyframes bubbleIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* modals: hidden until opened, then ease in */
+    dialog:not([open]) { display: none; }
+    @keyframes dialogIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+    dialog[open] { animation: dialogIn .24s ease-out; }
+
+    /* projects modal: retro OS window look */
+    .projects-sheet { width: min(640px, calc(100% - 32px)); max-height: calc(100vh - 40px); overflow: auto; padding: 0 22px 22px; }
+    .projects-sheet .close { top: 5px; color: var(--ink); }
+    .retro-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 34px; margin: 0 -22px 18px; padding: 0 14px;
+      border-radius: 16px 16px 0 0; border-bottom: 2px solid var(--line);
+      background: var(--gold); color: var(--ink); font: 9px "Press Start 2P", monospace;
+    }
+    .retro-dots { display: flex; gap: 4px; }
+    .retro-dots i { display: block; width: 9px; height: 9px; border: 2px solid var(--ink); background: var(--cream); }
+    .proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin-top: 14px; }
+    .proj-card {
+      display: flex; flex-direction: column; overflow: hidden;
+      background: var(--cream); border: 2px solid var(--line); border-radius: 14px; box-shadow: 0 5px 0 var(--line);
+    }
+    .proj-thumb { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 2px solid var(--line); }
+    .proj-body { display: flex; flex-direction: column; gap: 8px; flex: 1; padding: 14px; }
+    .proj-body h3 { margin: 0; font-size: 15px; }
+    .proj-body p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+    .proj-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { padding: 3px 8px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--gold); color: #382b3b; font: 600 11px "Prompt", sans-serif; }
+    .proj-link {
+      margin-top: auto; align-self: flex-start; padding: 9px 12px; border-radius: 9px;
+      background: var(--orange); color: #fff; text-decoration: none; font: 700 12px "Prompt", sans-serif;
+    }
+    .proj-link:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+    /* ===== v23 ===== */
+    .scene .hotspot:hover { filter: drop-shadow(0 0 4px #ffd17a) drop-shadow(0 0 10px #ffd17a99); }
+    .intro { padding-top: 30px; }
+    .intro h1 { margin-top: 14px; }
+    .status-row { display: flex; justify-content: center; margin: 0 0 10px; }
+    .status-widget { position: static; gap: 6px; padding: 4px 10px; font: 600 11px "Prompt", sans-serif; box-shadow: 2px 2px 0 var(--line); }
+    .status-dot { width: 7px; height: 7px; }
+    @media (max-width: 600px) { .status-widget { font-size: 10px; padding: 4px 8px; } }
+
+    /* sky: crossfade to the night gradient instead of snapping */
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background: linear-gradient(180deg, #1b1733 0%, #252046 45%, #2f2757 100%);
+      opacity: 0; transition: opacity .8s ease;
+    }
+    html[data-theme="dark"] body::before { opacity: 1; }
+    .win { transition: fill .6s ease, filter .6s ease; }
+    .lamp-glow { transition: opacity .8s ease; }
+
+    /* building signs: small, and on a mouse only shown on hover */
+    .scene .soi-sign { transition: transform .2s ease, opacity .2s ease; }
+    @media (hover: hover) and (pointer: fine) {
+      .scene .soi-sign { opacity: 0; }
+      .scene .hotspot:hover .soi-sign, .scene .hotspot:focus-visible .soi-sign { opacity: 1; }
+    }
+
+    /* modal close button: bigger target, works the same with mouse and finger */
+    dialog { border-radius: 22px; }
+    .close {
+      position: absolute; right: 10px; top: 10px; width: 38px; height: 38px;
+      display: grid; place-items: center; padding: 0; line-height: 1; font-size: 22px;
+      border: 2px solid var(--line); border-radius: 10px; background: var(--cream); color: var(--ink);
+      box-shadow: 2px 2px 0 var(--line); cursor: pointer;
+    }
+    .close:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .close:active { transform: translateY(2px); box-shadow: 0 0 0 var(--line); }
+    html[data-theme="dark"] .close { color: var(--ink); }
+    .projects-sheet .close { top: 3px; right: 4px; width: 34px; height: 34px; }
+    .retro-bar { height: 40px; justify-content: center; padding: 0 48px; }
+
+    /* project cards: detail toggle */
+    .proj-grid { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); }
+    .proj-toggle {
+      align-self: flex-start; padding: 7px 12px; border: 2px solid var(--ink); border-radius: 9px;
+      background: var(--gold); color: var(--ink); font: 700 12px "Prompt", sans-serif; cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .proj-toggle:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .proj-more {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+      padding-top: 10px; border-top: 2px dashed var(--line); animation: fadeDown .25s ease-out;
+    }
+    .proj-more p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+    .proj-more .proj-link { margin-top: 0; }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+    /* ===== v24 ===== */
+    /* one-shot entrance animations must not freeze at their invisible first frame when Stop motion pauses everything */
+    html.still dialog[open], html.still .bubble, html.still .proj-more, html.still .status-widget .status-text { animation: none !important; }
+
+    /* status HUD: a real button with a pulsing "online" dot */
+    .status-widget { appearance: none; -webkit-appearance: none; cursor: pointer; text-align: left; transition: transform .12s ease, box-shadow .12s ease; }
+    .status-widget:hover { transform: translateY(-1px); box-shadow: 3px 3px 0 var(--line); }
+    .status-widget:active { transform: translateY(1px); box-shadow: 0 0 0 var(--line); }
+    .status-widget:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .status-widget::after { content: "↻"; flex: none; margin-left: 2px; font-size: 10px; opacity: .45; }
+    .status-widget:hover::after { opacity: .9; }
+    .status-dot { position: relative; flex: none; }
+    .status-dot::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%; background: #3fc27a;
+      animation: statusPulse 1.8s ease-out infinite;
+    }
+    @keyframes statusPulse { 0% { transform: scale(1); opacity: .75; } 100% { transform: scale(2.8); opacity: 0; } }
+    .status-widget.swap .status-text { animation: statusSwap .3s ease-out; }
+    @keyframes statusSwap { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* lab.exe: Retro OS title bar with minimise / maximise / close buttons */
+    .retro-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      height: 44px; margin: 0 -22px 18px; padding: 0 8px 0 14px;
+      border-radius: 16px 16px 0 0; border-bottom: 2px solid #382b3b;
+      background: linear-gradient(90deg, #e9865b 0%, #f4a36d 55%, #ffd17a 100%);
+      color: #382b3b; font: 10px "Press Start 2P", monospace;
+    }
+    .retro-title { display: flex; align-items: center; gap: 8px; min-width: 0; text-shadow: 1px 1px 0 #ffffff66; }
+    .retro-ico { display: block; flex: none; width: 12px; height: 12px; border: 2px solid #382b3b; background: #fff8eb; box-shadow: 2px 2px 0 #382b3b; }
+    .retro-btns { display: flex; align-items: center; gap: 6px; flex: none; }
+    .rb {
+      display: grid; place-items: center; width: 30px; height: 28px; padding: 0;
+      border: 2px solid #382b3b; border-radius: 4px; background: #fff1d9; color: #382b3b;
+      font: 700 14px "Prompt", sans-serif; line-height: 1; cursor: default; user-select: none;
+      box-shadow: inset 2px 2px 0 #ffffffcc, inset -2px -2px 0 #382b3b33;
+    }
+    .retro-bar .close.rb-close {
+      position: static; width: 36px; height: 30px; cursor: pointer; font-size: 18px;
+      color: #382b3b; background: #fff1d9; border-color: #382b3b;
+      box-shadow: inset 2px 2px 0 #ffffffcc, inset -2px -2px 0 #382b3b33;
+    }
+    .retro-bar .close.rb-close:hover { background: #ffb4a0; }
+    .retro-bar .close.rb-close:active { transform: translateY(1px); box-shadow: inset 2px 2px 0 #382b3b33; }
+    html[data-theme="dark"] .retro-bar .close.rb-close { color: #382b3b; }
+
+    /* street lamps at night: warm glow, a pool of light on the ground, and a bright lamp head */
+    .lamp-pool { opacity: 0; transition: opacity .8s ease; }
+    html[data-theme="dark"] .lamp-pool { opacity: .9; }
+    html[data-theme="dark"] .lamp-glow { opacity: 1; animation: lampBreathe 3.6s ease-in-out infinite; }
+    @keyframes lampBreathe { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+    .scene .lamp-head { transition: fill .6s ease, filter .6s ease; }
+    html[data-theme="dark"] .scene .lamp-head { fill: #fff0b0; filter: drop-shadow(0 0 3px #ffd770); }
   </style>
 </head>
 <body>
@@ -404,7 +620,11 @@
     </section>
 
     <section class="scene-wrap view" id="world" aria-label="Interactive island">
-      <svg id="scene" class="scene" viewBox="56 72 528 564" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Pixel island with four buildings: GitHub, Instagram, YouTube and LINE">
+      <div class="status-row"><button class="status-widget" id="status-btn" type="button">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-text" id="status-text" data-i18n="status" aria-live="polite">Status: Coding & Tinkering with Circuits ⚡</span>
+      </button></div>
+      <svg id="scene" class="scene" viewBox="56 72 528 564" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Pixel island with five buildings: GitHub, Instagram, YouTube, LINE and My Lab">
         <defs>
           <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#9ccc84"/>
@@ -480,6 +700,7 @@
         </g>
 
         <g id="birds"></g>
+        <g id="stars"></g>
         <!-- the island floats in the sky: a soft shadow far below that shrinks as it rises -->
         <ellipse class="sky-shadow" cx="320" cy="616" rx="190" ry="18" fill="#00000022"/>
         <g class="island-float">
@@ -543,10 +764,12 @@
 
         <!-- avatar -->
         <g id="avatar" shape-rendering="crispEdges"></g>
+        <g id="fireflies"></g>
         </g>
         </g>
       </svg>
-      <p class="scene-hint" data-i18n="hint">TAP A BUILDING TO VISIT</p>
+      <p class="scene-hint" data-i18n="hint">CLICK OR TAP A BUILDING TO EXPLORE</p>
+      <div class="bubble" id="bubble" role="status" aria-live="polite" hidden></div>
 
     </section>
 
@@ -608,6 +831,20 @@
       </span>
     </button>
     <p class="zoom-hint" id="zoom-hint" aria-live="polite" data-i18n="photo_hint">Tap the photo to zoom in on my face</p>
+  </dialog>
+
+  <dialog id="projects-dialog" class="sheet projects-sheet" aria-labelledby="projects-title">
+    <div class="retro-bar">
+      <span class="retro-title"><i class="retro-ico" aria-hidden="true"></i>lab.exe</span>
+      <span class="retro-btns">
+        <span class="rb" aria-hidden="true">_</span>
+        <span class="rb" aria-hidden="true">□</span>
+        <button class="close rb rb-close" type="button" aria-label="Close projects">×</button>
+      </span>
+    </div>
+    <h2 id="projects-title" data-i18n="lab_title">My Lab / Projects</h2>
+    <p data-i18n="lab_desc">Web development and electronics experiments.</p>
+    <div class="proj-grid" id="projects-grid"></div>
   </dialog>
 
   <dialog id="share-dialog" class="sheet">
@@ -725,10 +962,11 @@
     // (roof peak, chimney, aerial) rises above that foot, so the sign can float just over it.
     const S = 0.8;   // every house is drawn at 80% so four fit side by side
     const BUILDINGS = [
-      { key: "youtube",   label: "YOUTUBE",   w: 130, cx: 250, base: 276, top: 122 },
-      { key: "line",      label: "LINE",      w: 150, cx: 392, base: 276, top: 128 },
-      { key: "github",    label: "GITHUB",    w: 150, cx: 128, base: 312, top: 126 },
-      { key: "instagram", label: "INSTAGRAM", w: 150, cx: 512, base: 312, top: 126 },
+      { key: "youtube",   label: "YOUTUBE",   w: 130, cx: 211, base: 220, top: 122 },
+      { key: "line",      label: "LINE",      w: 140, cx: 412, base: 220, top: 124 },
+      { key: "github",    label: "GITHUB",    w: 150, cx: 128, base: 312, top: 126, signDx: -8 },
+      { key: "instagram", label: "INSTAGRAM", w: 150, cx: 512, base: 312, top: 140, signDx: 8 },
+      { key: "lab",       label: "MY LAB",    w: 64,  cx: 312, base: 214, top: 126 },
     ];
 
     const LINE = "#684c43";
@@ -888,18 +1126,36 @@
       doormat(body, cx, y + h);
       [cx - 20, cx + 20].forEach((lx) => el("circle", { class: "win lit", cx: lx, cy: y + 84, r: 2.6, fill: "#ffd17a" }, body));
     }
-    const DESIGNS = { github: designWorkshop, instagram: designCafe, youtube: designStudio, line: designChat };
+    // My Lab: a narrow tech tower with a circuit band under the roof, glowing screens and a blinking antenna
+    function designLab(body, b, h) {
+      const { x, y, w } = b;
+      const cx = x + w / 2;
+      el("rect", { x: x + 6, y: y + 36, width: w - 12, height: h - 36, fill: "#5d6b8a", stroke: LINE, "stroke-width": 4 }, body);
+      roof(body, b, "#2f3e5c", y - 6, y + 42);
+      el("path", { d: `M${x + 8} ${y + 48} H${x + w - 8}`, fill: "none", stroke: "#9fe8d8", "stroke-width": 1.6, opacity: ".8" }, body);
+      [x + 8, x + w - 8].forEach((px) => el("circle", { cx: px, cy: y + 48, r: 2, fill: "#ffd17a" }, body));
+      lit(body, x + 8, y + 56, 14, 20, "#9fe8d8");
+      lit(body, x + w - 22, y + 56, 14, 20, "#9fe8d8");
+      el("rect", { x: cx - 8, y: y + 80, width: 16, height: h - 80, fill: "#2a3450", stroke: LINE, "stroke-width": 3 }, body);
+      lit(body, cx - 5, y + 86, 10, 8, "#ffd17a");
+      el("circle", { cx: cx + 4, cy: y + 102, r: 1.4, fill: "#ffd17a" }, body);
+      el("line", { x1: cx, y1: y - 6, x2: cx, y2: y - 22, stroke: LINE, "stroke-width": 3 }, body);
+      el("circle", { class: "blink-dot", cx, cy: y - 24, r: 3, fill: "#ff6b6b" }, body);
+      doormat(body, cx, y + h);
+    }
+    const DESIGNS = { github: designWorkshop, instagram: designCafe, youtube: designStudio, line: designChat, lab: designLab };
 
     // name board floating just above the roof, with a small pointer toward the house
     function drawSign(g, b) {
-      const w = b.label.length * 11 + 18, ph = 24, cream = "#fff7e8";
+      const w = b.label.length * 8 + 14, ph = 18, cream = "#fff7e8";
       const bottom = b.base - b.top * S - 12, top = bottom - ph, cx = b.cx;
       const sg = el("g", { class: "soi-sign" }, g);
-      el("rect", { x: cx - w / 2, y: top, width: w, height: ph, fill: cream, stroke: LINE, "stroke-width": 3 }, sg);
+      const box = el("g", { transform: `translate(${b.signDx || 0} 0)` }, sg);
+      el("rect", { x: cx - w / 2, y: top, width: w, height: ph, fill: cream, stroke: LINE, "stroke-width": 3 }, box);
       el("path", { d: `M${cx - 5} ${bottom} L${cx} ${bottom + 7} L${cx + 5} ${bottom}`, fill: cream, stroke: LINE, "stroke-width": 2.5, "stroke-linejoin": "round" }, sg);
       el("rect", { x: cx - 3.5, y: bottom - 1.4, width: 7, height: 2.8, fill: cream }, sg);
-      el("text", { x: cx, y: top + ph / 2 + 4, "text-anchor": "middle", "font-family": "Press Start 2P, monospace", "font-size": 11, fill: "#4b3d3c" }, sg).textContent = b.label;
-      el("rect", { class: "hit", x: cx - w / 2 - 4, y: top - 4, width: w + 8, height: ph + 16 }, sg);
+      el("text", { x: cx, y: top + ph / 2 + 3, "text-anchor": "middle", "font-family": "Press Start 2P, monospace", "font-size": 8, fill: "#4b3d3c" }, box).textContent = b.label;
+      el("rect", { class: "hit", x: cx - w / 2 - 4, y: top - 4, width: w + 8, height: ph + 16 }, box);
     }
 
     function drawBuilding(parent, b) {
@@ -912,9 +1168,10 @@
       const body = el("g", { class: "building-body" }, place);
       DESIGNS[b.key](body, b, h);
       drawSign(g, b);
-      g.addEventListener("click", () => { celebrate(g); openDialog(b.key); });
+      g.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") playHover(); });
+      g.addEventListener("click", () => { celebrate(g); openBuilding(b.key); });
       g.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); celebrate(g); openDialog(b.key); }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); celebrate(g); openBuilding(b.key); }
       });
     }
 
@@ -929,6 +1186,15 @@
       link.dataset.brand = key;
       link.textContent = T[lang].open_prefix + name.toUpperCase() + T[lang].open_suffix;
       $("#contact-dialog").showModal();
+    }
+
+    function openBuilding(key) {
+      if (key === "lab") openProjects();
+      else openDialog(key);
+    }
+    function openProjects() {
+      renderProjects();
+      $("#projects-dialog").showModal();
     }
 
     // ---- birds crossing the sky ----
@@ -972,7 +1238,7 @@
       el("circle", { class: "cl-puff", cx: x + r * 0.5, cy: y - r * 0.2, r }, parent);
       el("circle", { class: "cl-puff", cx: x + r * 1.3, cy: y + r * 0.1, r: r * 0.7 }, parent);
     }
-    [[100, 408, 11], [540, 408, 11], [186, 450, 9], [456, 452, 9], [268, 478, 8], [374, 480, 8], [322, 298, 9], [70, 352, 8], [568, 352, 8], [226, 470, 9], [416, 472, 9]]
+    [[100, 408, 11], [540, 408, 11], [186, 450, 9], [456, 452, 9], [268, 478, 8], [374, 480, 8], [70, 352, 8], [568, 352, 8], [226, 470, 9], [416, 472, 9]]
       .forEach(([x, y, r]) => puff(decor, x, y, r));
 
     // ---- roads: a ring round the plaza and three dead-straight spokes, each ending at a front door ----
@@ -982,8 +1248,9 @@
       "M236 372 a84 36 0 1 0 168 0 a84 36 0 1 0 -168 0",   // ring round the plaza
       "M122 320 L242 364",                                 // ring -> GitHub (soi)
       "M512 320 L398 364",                                 // ring -> Instagram (soi)
-      "M250 284 V354",                                     // ring -> YouTube
-      "M392 284 V358",                                     // ring -> LINE
+      "M211 228 L262 347",                                     // ring -> YouTube
+      "M412 228 L378 347",                                     // ring -> LINE
+      "M312 222 V340",                                     // plaza -> My Lab
     ];
     // every kerb is drawn first, then every surface, so the junctions merge cleanly
     const layer = (attrs) => ROADS.forEach((d) => el("path", { d, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", ...attrs }, roadsG));
@@ -992,14 +1259,20 @@
     layer({ stroke: "#34343d", "stroke-width": 13 });
     layer({ stroke: "#4a4a55", "stroke-width": 1, transform: "translate(0 -5)", opacity: ".6" });
     layer({ stroke: "#f4f1e6", "stroke-width": 1.6, "stroke-dasharray": "6 8", "stroke-linecap": "butt", opacity: ".9" });
+    // soft radial light shared by every lamp
+    {
+      const gr = el("radialGradient", { id: "lampGlowG" }, $("#scene defs"));
+      [["0", "#fff0b0", ".95"], [".4", "#ffd770", ".4"], ["1", "#ffd770", "0"]].forEach(([o, c, a]) => el("stop", { offset: o, "stop-color": c, "stop-opacity": a }, gr));
+    }
     const lamp = (lx, ly) => {
+      el("ellipse", { class: "lamp-pool", cx: lx, cy: ly + 1, rx: 22, ry: 7, fill: "url(#lampGlowG)" }, roadsG);
       el("rect", { x: lx - 1.5, y: ly - 16, width: 3, height: 16, fill: "#4a3129" }, roadsG);
-      el("rect", { x: lx - 4, y: ly - 21, width: 8, height: 5, fill: "#ffd17a", stroke: "#684c43", "stroke-width": 1 }, roadsG);
-      el("circle", { class: "lamp-glow", cx: lx, cy: ly - 16, r: 10, fill: "#ffd17a" }, roadsG);
+      el("rect", { class: "lamp-head", x: lx - 4, y: ly - 21, width: 8, height: 5, fill: "#ffd17a", stroke: "#684c43", "stroke-width": 1 }, roadsG);
+      el("circle", { class: "lamp-glow", style: `animation-delay:-${(Math.random() * 3).toFixed(2)}s`, cx: lx, cy: ly - 18.5, r: 24, fill: "url(#lampGlowG)" }, roadsG);
     };
     // lamps stand just outside the ring, spaced evenly
     const ringLen = (() => { const m = el("path", { d: ROADS[0], fill: "none", stroke: "none" }, roadsG); const n = m.getTotalLength(); const pts = []; for (let t = 22; t < n; t += n / 6) pts.push(m.getPointAtLength(t)); return pts; })();
-    ringLen.filter((p) => !(Math.abs(p.x - 320) < 36 && p.y > 372) && !(Math.abs(p.x - 320) < 64 && p.y < 372)).forEach((p) => {   // none stands in the river
+    ringLen.filter((p) => !(Math.abs(p.x - 320) < 36 && p.y > 372) && !(Math.abs(p.x - 320) < 64 && p.y < 372) && Math.hypot(p.x - 262, p.y - 347) > 26 && Math.hypot(p.x - 378, p.y - 347) > 26).forEach((p) => {   // none stands in the river
       const vx = p.x - 320, vy = p.y - 372, m = Math.hypot(vx, vy) || 1;
       const extra = p.x > 320 ? 14 : 0;   // right-hand ring lamps sit further out, clear of the road
       lamp(p.x + (vx / m) * (13 + extra), p.y + (vy / m) * (7 + extra * 0.5));
@@ -1055,13 +1328,134 @@
       hopper.classList.remove("hop"); void hopper.getBoundingClientRect(); hopper.classList.add("hop");
     }
 
+    // ---- v22 extras: pixel stars and fireflies (night only), a chatty avatar, and the projects list ----
+    (() => {
+      let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      const g = $("#stars");
+      for (let i = 0; i < 26; i++) {
+        el("circle", {
+          class: "twinkle", style: `animation-delay:${(rnd() * 2.6).toFixed(2)}s`,
+          cx: (70 + rnd() * 380).toFixed(1), cy: (80 + rnd() * 60).toFixed(1),
+          r: (0.9 + rnd() * 1.2).toFixed(2), fill: i % 4 ? "#ffffff" : "#fff3c4",
+        }, g);
+      }
+    })();
+    (() => {
+      let s = 91; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      const g = $("#fireflies");
+      for (let i = 0; i < 9; i++) {
+        const x = 120 + rnd() * 400, y = 300 + rnd() * 150;
+        const pos = el("g", { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` }, g);
+        const fly = el("g", {
+          class: "firefly",
+          style: `--dx:${(rnd() * 40 - 20).toFixed(1)}px;--dy:${(-(10 + rnd() * 22)).toFixed(1)}px;--t:${(7 + rnd() * 6).toFixed(1)}s`,
+        }, pos);
+        el("circle", { class: "fl-halo", r: 5, fill: "#fff3a0" }, fly);
+        el("circle", { class: "fl-core", r: 1.8, fill: "#fff7c4", style: `animation-delay:${(-rnd() * 2.6).toFixed(2)}s` }, fly);
+      }
+    })();
+
+    // easter egg: tap the little student and they say hi (speech bubble above their head)
+    const bubbleEl = $("#bubble");
+    let greetIdx = 0;
+    let bubbleTimer = null;
+    function say(text) {
+      const wrap = $(".scene-wrap").getBoundingClientRect();
+      const r = avatarG.getBoundingClientRect();
+      bubbleEl.textContent = text;
+      bubbleEl.style.left = `${r.left + r.width / 2 - wrap.left}px`;
+      bubbleEl.style.top = `${r.top - wrap.top - 6}px`;
+      bubbleEl.hidden = false;
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => { bubbleEl.hidden = true; }, 2600);
+    }
+    el("rect", { class: "hit", x: AX - 8, y: AY - 8, width: 24 * PX + 16, height: AVATAR.length * PX + 16 }, avatarG);
+    avatarG.classList.add("pet");
+    avatarG.style.cursor = "pointer";
+    avatarG.addEventListener("click", () => {
+      hopper.classList.remove("hop"); void hopper.getBoundingClientRect(); hopper.classList.add("hop");
+      const list = T[lang].greets;
+      say(list[greetIdx % list.length]);
+      greetIdx += 1;
+    });
+
+    // ---- projects shown in the MY LAB window ----
+    // EDIT ME: these are sample entries. Replace title, desc, details, tags and href with your real projects.
+    const PROJECTS = [
+      {
+        title: { en: "Sample: Portfolio Island", th: "ตัวอย่าง: เว็บพอร์ตโฟลิโอเกาะ" },
+        desc: { en: "A pixel-art portfolio built with plain HTML, CSS and JavaScript.", th: "เว็บพอร์ตโฟลิโอสไตล์พิกเซล เขียนด้วย HTML, CSS และ JavaScript ล้วน" },
+        details: { en: "One file, no framework: SVG pixel scenes, bilingual text, dark mode and a small dialog system.", th: "ไฟล์เดียว ไม่ใช้เฟรมเวิร์ก: ฉาก SVG แบบพิกเซล ข้อความสองภาษา โหมดมืด และระบบ modal เล็ก ๆ" },
+        tags: ["HTML", "CSS", "JS"], href: "https://github.com/omakazei", bg: "#ffe3bd", fg: "#e9865b",
+      },
+      {
+        title: { en: "Sample: ESP32 Sensor Node", th: "ตัวอย่าง: โหนดเซนเซอร์ ESP32" },
+        desc: { en: "A tiny board that reads sensors and sends the data over Wi-Fi.", th: "บอร์ดขนาดเล็กที่อ่านค่าเซนเซอร์และส่งข้อมูลผ่าน Wi-Fi" },
+        details: { en: "Reads temperature and humidity every few seconds and posts the values to a small web dashboard.", th: "อ่านอุณหภูมิและความชื้นทุกไม่กี่วินาที แล้วส่งค่าไปยังแดชบอร์ดเว็บขนาดเล็ก" },
+        tags: ["ESP32", "C++", "IoT"], href: "https://github.com/omakazei", bg: "#d7f3ee", fg: "#2f8f83",
+      },
+      {
+        title: { en: "Sample: Hardware Prototype", th: "ตัวอย่าง: ต้นแบบฮาร์ดแวร์" },
+        desc: { en: "A breadboard prototype with buttons, LEDs and a small display.", th: "ต้นแบบบนเบรดบอร์ดที่มีปุ่มกด LED และจอแสดงผลขนาดเล็ก" },
+        details: { en: "Wired and tested step by step, with notes on what to change for the next revision.", th: "ต่อวงจรและทดสอบทีละขั้น พร้อมบันทึกสิ่งที่จะปรับในรอบถัดไป" },
+        tags: ["Hardware", "Electronics", "Prototype"], href: "https://github.com/omakazei", bg: "#e4e0f7", fg: "#8783b6",
+      },
+    ];
+    function thumbURI(bg, fg) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="${bg}"/><rect x="28" y="28" width="264" height="124" rx="8" fill="#fff8eb" stroke="#382b3b" stroke-width="4"/><rect x="28" y="28" width="264" height="22" fill="${fg}" stroke="#382b3b" stroke-width="4"/><rect x="50" y="66" width="90" height="10" fill="${fg}"/><rect x="50" y="86" width="150" height="8" fill="#c9b4a8"/><rect x="50" y="102" width="110" height="8" fill="#c9b4a8"/><rect x="216" y="66" width="48" height="44" fill="${fg}" opacity=".5"/></svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+    function renderProjects() {
+      const grid = $("#projects-grid");
+      grid.innerHTML = "";
+      PROJECTS.forEach((p, i) => {
+        const card = document.createElement("article");
+        card.className = "proj-card";
+        const img = document.createElement("img");
+        img.className = "proj-thumb"; img.alt = ""; img.width = 320; img.height = 180; img.loading = "lazy";
+        img.src = thumbURI(p.bg, p.fg);
+        const body = document.createElement("div");
+        body.className = "proj-body";
+        const h3 = document.createElement("h3"); h3.textContent = p.title[lang];
+        const desc = document.createElement("p"); desc.textContent = p.desc[lang];
+        const tags = document.createElement("div"); tags.className = "proj-tags";
+        p.tags.forEach((t) => { const s = document.createElement("span"); s.className = "tag"; s.textContent = t; tags.appendChild(s); });
+        const more = document.createElement("div");
+        more.className = "proj-more"; more.id = `proj-more-${i}`; more.hidden = true;
+        const moreText = document.createElement("p"); moreText.textContent = p.details[lang];
+        const link = document.createElement("a");
+        link.className = "proj-link"; link.href = p.href; link.target = "_blank"; link.rel = "noreferrer";
+        link.textContent = T[lang].proj_view + " ↗";
+        more.append(moreText, link);
+        const toggle = document.createElement("button");
+        toggle.type = "button"; toggle.className = "proj-toggle";
+        toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-controls", more.id);
+        toggle.textContent = T[lang].proj_detail;
+        toggle.addEventListener("click", () => {
+          const opening = more.hidden;
+          more.hidden = !opening;
+          toggle.setAttribute("aria-expanded", String(opening));
+          toggle.textContent = opening ? T[lang].proj_hide : T[lang].proj_detail;
+        });
+        body.append(h3, desc, tags, toggle, more);
+        card.append(img, body);
+        grid.appendChild(card);
+      });
+    }
+
     // ---- language ----
     const T = {
       en: {
         line_add: "Add friend",
         tagline: "Building my own path,<br> one line of code at a time.",
         line: "Work with me / Inquiries",
-        hint: "TAP A BUILDING TO VISIT",
+        hint: "CLICK OR TAP A BUILDING TO EXPLORE",
+        status: "Status: Coding & Tinkering with Circuits ⚡",
+        status2: "Status: Exploring Web & Electronics 🤖",
+        status3: "Status: Fueling up with Iced Coffee ☕",
+        lab_title: "My Lab / Projects", lab_desc: "Web development and electronics experiments.",
+        proj_view: "VIEW ON GITHUB", proj_detail: "VIEW DETAILS", proj_hide: "HIDE DETAILS",
+        greets: ["Hi! Try tapping each building to explore 👋", "The lab holds my projects 🛠️", "Thanks for visiting my island! ✨", "Try Dark mode, it gets starry 🌙", "Back to coding now ☕"],
         nav_world: "World", nav_links: "Links", nav_story: "Story",
         kicker: "A LITTLE INTRODUCTION", about_h2: "Hi, I'm OHM.",
         about_p1: "I'm an aspiring Web Developer with a passion for technology, creativity, and problem-solving.",
@@ -1087,7 +1481,13 @@
         line_add: "แอดเพื่อน",
         tagline: "สร้างเส้นทางของตัวเอง<br> ทีละบรรทัดโค้ด",
         line: "ติดต่องาน / สอบถาม",
-        hint: "แตะตึกเพื่อเข้าชม",
+        hint: "คลิกหรือแตะตึกเพื่อสำรวจ",
+        status: "สถานะ: เขียนโค้ดและลองต่อวงจร ⚡",
+        status2: "สถานะ: สำรวจเว็บและอิเล็กทรอนิกส์ 🤖",
+        status3: "สถานะ: เติมพลังด้วยกาแฟเย็น ☕",
+        lab_title: "แล็บของผม / ผลงาน", lab_desc: "การทดลองด้านการพัฒนาเว็บและอิเล็กทรอนิกส์",
+        proj_view: "ดูบน GitHub", proj_detail: "ดูรายละเอียด", proj_hide: "ซ่อนรายละเอียด",
+        greets: ["สวัสดี! ลองกดสำรวจตึกแต่ละหลังดูสิ 👋", "ตึกแล็บนั่นแหละ ที่เก็บผลงานของผม 🛠️", "ขอบคุณที่มาเยี่ยมเกาะนะ ✨", "ลองกดโหมด Dark ดูสิ มีดาวด้วย 🌙", "กลับไปเขียนโค้ดต่อล่ะ ☕"],
         nav_world: "โลก", nav_links: "ลิงก์", nav_story: "เรื่องราว",
         kicker: "แนะนำตัวสั้น ๆ", about_h2: "สวัสดี ผมคือ OHM",
         about_p1: "ผมเป็นนักพัฒนาเว็บที่กำลังเรียนรู้ และหลงใหลในเทคโนโลยี ความคิดสร้างสรรค์ และการแก้ปัญหา",
@@ -1127,10 +1527,24 @@
       document.querySelectorAll(".contact-link").forEach((a) => { a.dataset.current = a.dataset.copyTh && next === "th" ? a.dataset.copyTh : a.dataset.copy; });
       $("#lang-toggle").textContent = next === "en" ? "TH" : "EN";
       renderStory();
+      renderProjects();
       refreshButtons();
     }
     $("#lang-toggle").addEventListener("click", () => setLang(lang === "en" ? "th" : "en"));
     renderStory();
+    renderProjects();
+
+    // ---- status HUD: tap the bar to cycle through three moods (kept in the language dictionary) ----
+    const STATUS_KEYS = ["status", "status2", "status3"];
+    let statusIdx = 0;
+    $("#status-btn").addEventListener("click", () => {
+      statusIdx = (statusIdx + 1) % STATUS_KEYS.length;
+      const label = $("#status-text");
+      label.dataset.i18n = STATUS_KEYS[statusIdx];          // setLang() keeps using whichever mood is showing
+      label.textContent = T[lang][STATUS_KEYS[statusIdx]];
+      const btn = $("#status-btn");
+      btn.classList.remove("swap"); void btn.offsetWidth; btn.classList.add("swap");
+    });
 
     // ---- dark mode ----
     $("#theme-toggle").addEventListener("click", () => {
@@ -1161,8 +1575,27 @@
         osc.stop(t + 0.1);
       } catch (e) { /* audio not available; stay silent */ }
     }
+    // soft blip for mouse hover on a building (same sound switch as the click)
+    function playHover() {
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(660, t);
+        osc.frequency.exponentialRampToValueAtTime(990, t + 0.05);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.05, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.13);
+      } catch (e) { /* audio not available; stay silent */ }
+    }
     document.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".hotspot, .nav-btn, .line-btn, .share-btn, .copy-btn, .contact-link, .dialog-link, .profile, .zoom-frame")) playClick();
+      if (e.target.closest(".hotspot, .nav-btn, .line-btn, .share-btn, .copy-btn, .contact-link, .dialog-link, .profile, .zoom-frame, .pet, .proj-link, .proj-toggle, .status-widget")) playClick();
     });
 
     // ---- bottom nav: switches the view in place, no scrolling ----
