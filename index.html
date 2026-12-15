@@ -58,7 +58,7 @@
     /* ---------- scene ---------- */
     .scene-wrap { max-width: 660px; margin: 18px auto 0; padding: 0 12px; }
     .scene {
-      display: block; width: 100%; max-width: 640px; height: auto; aspect-ratio: 640 / 560;
+      display: block; width: 100%; max-width: 640px; height: auto; aspect-ratio: 640 / 640;
       margin: 0 auto; overflow: visible;
     }
     .scene .hotspot { transition: transform .2s ease; }
@@ -67,6 +67,36 @@
     /* ---- motion: idle life in the scene ---- */
     @keyframes drift { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
     .drift { animation: drift 14s ease-in-out infinite alternate; }
+    /* floating island: slow bob up and down, its shadow breathes the other way, small rocks drift on their own beat */
+    @keyframes islandFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+    .island-float { animation: islandFloat 7s ease-in-out infinite; }
+    @keyframes skyShadow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.88); opacity: .6; } }
+    .sky-shadow { transform-box: fill-box; transform-origin: center; animation: skyShadow 7s ease-in-out infinite; }
+    @keyframes rockFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-9px) rotate(2.5deg); } }
+    .float-rock { transform-box: fill-box; transform-origin: center; animation: rockFloat var(--d, 5s) ease-in-out infinite; animation-delay: var(--dl, 0s); }
+    @keyframes fallLong { from { transform: translateY(-18px); opacity: 0; } 12% { opacity: .9; } 80% { opacity: .85; } to { transform: translateY(120px); opacity: 0; } }
+    .fall-streak { animation: fallLong 1.2s linear infinite; }
+    @keyframes drip { from { transform: translateY(0); opacity: .9; } to { transform: translateY(20px); opacity: 0; } }
+    .drip { animation: drip 1s ease-in infinite; }
+    @keyframes boatRock { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-1.6px) rotate(3deg); } }
+    .boat-rock { transform-box: fill-box; transform-origin: 50% 90%; animation: boatRock 3.6s ease-in-out infinite; }
+    .cloud-top { fill: url(#cloudTop); stroke: #f6ecee; stroke-width: 1.5; }
+    .cl-deep { fill: #c9b4cc; }
+    .cl-shade { fill: #d9c6da; }
+    .cl-mid { fill: #f0e3e5; }
+    .cl-rim { fill: #fffaf4; }
+    .cl-puff { fill: #fffdf8; }
+    .cl-puff-shade { fill: #e4d4e0; }
+    html[data-theme="dark"] .cl-deep { fill: #8783b6; }
+    html[data-theme="dark"] .cl-shade { fill: #9d99c9; }
+    html[data-theme="dark"] .cl-mid { fill: #c3c0e3; }
+    html[data-theme="dark"] .cl-rim { fill: #e6e4f7; }
+    html[data-theme="dark"] .cl-puff { fill: #ecebfa; }
+    html[data-theme="dark"] .cl-puff-shade { fill: #b6b3da; }
+    html[data-theme="dark"] .ct-a { stop-color: #e9e8f8; }
+    html[data-theme="dark"] .ct-b { stop-color: #cfcdec; }
+    @keyframes twinkle { 0%, 100% { transform: scale(.5); opacity: .35; } 50% { transform: scale(1); opacity: 1; } }
+    .twinkle { transform-box: fill-box; transform-origin: center; animation: twinkle 2.6s ease-in-out infinite; }
     @keyframes sunPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
     .sun-pulse { transform-box: fill-box; transform-origin: center; animation: sunPulse 6s ease-in-out infinite; }
     @keyframes sunBloom { 0%, 100% { opacity: 1; } 50% { opacity: .82; } }
@@ -301,7 +331,7 @@
     .links-view .contact-link { width: 100%; }
     .links-view .contact-grid { max-width: none !important; margin: 0 !important; display: grid; grid-template-columns: 1fr; gap: 14px; }
     html.still *, html.still *::before, html.still *::after { animation-play-state: paused !important; }
-    html.still .drift, html.still .streak { animation: none !important; }
+    html.still .drift, html.still .streak, html.still .fall-streak, html.still .drip, html.still .twinkle { animation: none !important; }
     .icon-btn { display: inline-flex; align-items: center; justify-content: center; padding: 6px 8px; }
     .menu-wrap { position: relative; }
     /* Links: every card wears its app's logo colours (selectors are heavy enough to win in dark mode too) */
@@ -359,11 +389,11 @@
     <section class="intro">
       <h1>DEV<span>.</span>OMAKAZEI</h1>
       <p class="tagline" data-i18n-html="tagline">Building my own path,<br> one line of code at a time.</p>
-      <a class="line-btn" href="https://line.me/ti/p/vCmHIuN4pu" target="_blank" rel="noreferrer" data-i18n="line">ติดต่องาน / สอบถาม</a>
+      <a class="line-btn" href="https://line.me/ti/p/vCmHIuN4pu" target="_blank" rel="noreferrer" data-i18n="line">Work with me / Inquiries</a>
     </section>
 
     <section class="scene-wrap view" id="world" aria-label="Interactive island">
-      <svg id="scene" class="scene" viewBox="0 0 640 560" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Pixel island with four buildings: GitHub, Instagram, YouTube and LINE">
+      <svg id="scene" class="scene" viewBox="0 0 640 640" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Pixel island with four buildings: GitHub, Instagram, YouTube and LINE">
         <defs>
           <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#9ccc84"/>
@@ -398,8 +428,18 @@
             <stop offset=".88" stop-color="#fff4b4"/>
             <stop offset="1" stop-color="#ffe98f"/>
           </radialGradient>
+          <linearGradient id="cliffShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f14" stop-opacity="0"/><stop offset="1" stop-color="#1a0f14" stop-opacity=".38"/></linearGradient>
+          <linearGradient id="riverGrad" gradientUnits="userSpaceOnUse" x1="0" y1="398" x2="0" y2="486">
+            <stop offset="0" stop-color="#5cbcba"/><stop offset=".7" stop-color="#3f9fb4"/><stop offset="1" stop-color="#7fd0cc"/>
+          </linearGradient>
+          <linearGradient id="fallGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8fd8d1"/><stop offset=".5" stop-color="#bdeee6" stop-opacity=".95"/><stop offset="1" stop-color="#e9fffb" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="cloudTop" x1="0" y1="0" x2="0" y2="1">
+            <stop class="ct-a" offset="0" stop-color="#fffdf8"/><stop class="ct-b" offset="1" stop-color="#f6ebe6"/>
+          </linearGradient>
           <filter id="landShadow" x="-15%" y="-15%" width="130%" height="150%">
-            <feDropShadow dx="0" dy="18" stdDeviation="11" flood-color="#7c5740" flood-opacity=".3"/>
+            <feDropShadow dx="0" dy="18" stdDeviation="11" flood-color="#8a6a7a" flood-opacity=".24"/>
           </filter>
         </defs>
 
@@ -429,35 +469,61 @@
         </g>
 
         <g id="birds"></g>
+        <!-- the island floats in the sky: a soft shadow far below that shrinks as it rises -->
+        <ellipse class="sky-shadow" cx="320" cy="616" rx="190" ry="18" fill="#00000022"/>
+        <g class="island-float">
         <g id="land" filter="url(#landShadow)">
-        <!-- island body -->
-        <ellipse cx="320" cy="470" rx="250" ry="34" fill="#00000022"/>
-        <path d="M86 330 L554 330 L478 492 L162 492 Z" fill="url(#earth)" stroke="#4a3129" stroke-width="4" stroke-linejoin="round"/>
-        <g stroke="#4a3129" stroke-opacity="0.35" stroke-width="2">
-          <line x1="120" y1="368" x2="520" y2="368"/><line x1="140" y1="404" x2="500" y2="404"/><line x1="160" y1="440" x2="480" y2="440"/>
+        <!-- island body: a fluffy cloud. Puffs are drawn by script: belly (underside) -> rim -> flat top -->
+        <g id="cloud-island">
+          <g id="cloud-belly"></g>
+          <g id="cloud-rim"></g>
+          <ellipse class="cloud-top" cx="320" cy="322" rx="262" ry="164"/>
         </g>
-        <ellipse cx="320" cy="312" rx="268" ry="150" fill="url(#grass)" stroke="#4c705d" stroke-width="6"/>
 
         <!-- plaza (the roads are drawn by script on top of it) -->
-        <ellipse cx="320" cy="386" rx="72" ry="30" fill="#e9c78f" stroke="#b38c67" stroke-width="5"/>
-        <ellipse cx="320" cy="386" rx="56" ry="20" fill="none" stroke="#ad8966" stroke-width="2.5" stroke-dasharray="6 6"/>
+        <ellipse cx="320" cy="372" rx="68" ry="26" fill="#e9c78f" stroke="#b38c67" stroke-width="5"/>
+        <ellipse cx="320" cy="372" rx="52" ry="17" fill="none" stroke="#ad8966" stroke-width="2.5" stroke-dasharray="6 6"/>
 
-        <!-- water + waterfall at front right -->
-        <path class="shimmer" d="M450 432 Q490 414 524 432 Q510 456 470 456 Q452 450 450 432Z" fill="#65b9b8"/>
-        <path d="M466 436 Q488 428 506 438" stroke="#a0d9c9" stroke-width="5" fill="none"/>
-        <defs><clipPath id="fallClip"><rect x="466" y="452" width="30" height="40"/></clipPath></defs>
-        <rect x="466" y="452" width="30" height="40" fill="#a2e0d6" shape-rendering="crispEdges"/>
-        <g clip-path="url(#fallClip)">
-          <rect class="streak" style="animation-delay:0s" x="469" y="452" width="3" height="14" fill="#eafffb"/>
-          <rect class="streak" style="animation-delay:.3s" x="476" y="452" width="3" height="14" fill="#eafffb"/>
-          <rect class="streak" style="animation-delay:.6s" x="483" y="452" width="3" height="14" fill="#eafffb"/>
-          <rect class="streak" style="animation-delay:.9s" x="490" y="452" width="3" height="14" fill="#eafffb"/>
-          <rect class="streak" style="animation-delay:.15s" x="472" y="452" width="2" height="10" fill="#6bc2c2"/>
-          <rect class="streak" style="animation-delay:.75s" x="486" y="452" width="2" height="10" fill="#6bc2c2"/>
+        <!-- river: starts under the plaza, runs to the front and pours off the island right in the middle -->
+        <defs><clipPath id="fallClip"><path d="M288 484 L352 484 L350 568 L338 626 L302 626 L290 568 Z"/></clipPath></defs>
+        <path d="M300 398 C297 430 291 460 287 486 L353 486 C349 460 343 430 340 398 Z" fill="url(#riverGrad)"/>
+        <g class="shimmer" fill="none" stroke="#e6fbf7" stroke-width="1.8" stroke-linecap="round" opacity=".8">
+          <path d="M304 456 q5 -3 10 0"/><path d="M326 448 q5 -3 10 0"/><path d="M310 478 q4 -2 8 0"/><path d="M330 472 q4 -2 8 0"/><path d="M316 438 q4 -2 8 0"/>
         </g>
-        <ellipse class="splash" cx="481" cy="492" rx="22" ry="5" fill="#eafffb"/>
+        <path d="M288 484 L352 484 L350 568 L338 626 L302 626 L290 568 Z" fill="url(#fallGrad)"/>
+        <g clip-path="url(#fallClip)">
+          <rect class="fall-streak" style="animation-delay:0s" x="294" y="484" width="3" height="16" fill="#ffffff"/>
+          <rect class="fall-streak" style="animation-delay:0.35s" x="301" y="484" width="2" height="12" fill="#9fe3dc"/>
+          <rect class="fall-streak" style="animation-delay:0.7s" x="307" y="484" width="3" height="16" fill="#ffffff"/>
+          <rect class="fall-streak" style="animation-delay:0.2s" x="314" y="484" width="2" height="12" fill="#9fe3dc"/>
+          <rect class="fall-streak" style="animation-delay:0.55s" x="320" y="484" width="3" height="16" fill="#ffffff"/>
+          <rect class="fall-streak" style="animation-delay:0.9s" x="327" y="484" width="2" height="12" fill="#9fe3dc"/>
+          <rect class="fall-streak" style="animation-delay:0.15s" x="333" y="484" width="3" height="16" fill="#ffffff"/>
+          <rect class="fall-streak" style="animation-delay:0.6s" x="340" y="484" width="2" height="12" fill="#9fe3dc"/>
+          <rect class="fall-streak" style="animation-delay:0.45s" x="345" y="484" width="3" height="16" fill="#ffffff"/>
+        </g>
+        <g fill="#eafffb"><circle class="drip" style="animation-delay:0s" cx="314" cy="608" r="1.8"/><circle class="drip" style="animation-delay:.5s" cx="326" cy="610" r="1.5"/><circle class="drip" style="animation-delay:.9s" cx="320" cy="612" r="1.7"/></g>
+        <ellipse class="splash" cx="320" cy="487" rx="30" ry="3.5" fill="#eafffb"/>
+        <path d="M300 398 C297 430 291 460 287 486 M340 398 C343 430 349 460 353 486" fill="none" stroke="#d3bfd3" stroke-width="4" stroke-linecap="round"/>
+        <path d="M289 488 L291 568 M351 488 L349 568" fill="none" stroke="#2f6f7a" stroke-opacity=".45" stroke-width="2"/>
+        <ellipse cx="302" cy="468" rx="6" ry="2.4" fill="#5aa860"/><circle cx="304" cy="467" r="1.4" fill="#ff9fb2"/>
+        <ellipse cx="342" cy="458" rx="5" ry="2" fill="#5aa860"/><circle cx="343" cy="457.5" r="1.2" fill="#fff4df"/>
+        <g class="boat-rock">
+          <g transform="translate(322 470)">
+            <path d="M-15 0 Q0 10 15 0 L11 -5 L-11 -5 Z" fill="#8a4b34" stroke="#4a3129" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M-6 -5 L-4 -12 L6 -12 L8 -5 Z" fill="#d94f45" stroke="#4a3129" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M-15 0 Q0 4 15 0" fill="none" stroke="#ffd17a" stroke-width="1.6"/>
+          </g>
+        </g>
+        <g class="bridge">
+          <rect x="282" y="422" width="76" height="3" fill="#b99a6b"/>
+          <g fill="#cdb68a" stroke="#9c7b57" stroke-width=".8"><rect x="284" y="423" width="3" height="9"/><rect x="298" y="423" width="3" height="9"/><rect x="312" y="423" width="3" height="9"/><rect x="325" y="423" width="3" height="9"/><rect x="339" y="423" width="3" height="9"/><rect x="353" y="423" width="3" height="9"/></g>
+          <rect x="280" y="432" width="80" height="12" rx="2" fill="#ead7ae" stroke="#9c7b57" stroke-width="2.5"/>
+          <rect x="283" y="434" width="74" height="2" fill="#fff3d6" opacity=".8"/>
+          <path d="M294 444 q8 -10 16 0 Z M330 444 q8 -10 16 0 Z" fill="#2c7387"/>
+        </g>
 
-        <!-- palms and trees -->
+        <!-- cloud puffs and sparkles -->
         <g id="decor"></g>
 
         <!-- buildings and hotspots are drawn by script -->
@@ -466,6 +532,7 @@
 
         <!-- avatar -->
         <g id="avatar" shape-rendering="crispEdges"></g>
+        </g>
         </g>
       </svg>
       <p class="scene-hint" data-i18n="hint">TAP A BUILDING TO VISIT</p>
@@ -778,18 +845,6 @@
       });
     }
 
-    function palm(parent, x, y, s = 1) {
-      const outer = el("g", { transform: `translate(${x} ${y}) scale(${s})` }, parent);
-      const g = el("g", { class: "sway" }, outer);
-      el("path", { d: "M0 0 Q6 -40 2 -78", stroke: "#936344", "stroke-width": 8, fill: "none", "stroke-linecap": "round" }, g);
-      ["M2 -78 Q-22 -96 -40 -82", "M2 -78 Q24 -98 44 -84", "M2 -78 Q-6 -104 6 -116", "M2 -78 Q-30 -78 -46 -64", "M2 -78 Q30 -78 48 -62"].forEach((d) =>
-        el("path", { d, stroke: "#397b59", "stroke-width": 12, fill: "none", "stroke-linecap": "round" }, g));
-    }
-    function bush(parent, x, y, r = 12) {
-      el("circle", { cx: x, cy: y, r, fill: "#347451" }, parent);
-      el("circle", { cx: x + r * 0.7, cy: y + 2, r: r * 0.8, fill: "#3f8a60" }, parent);
-    }
-
     function openDialog(key) {
       const source = document.querySelector(`.contact-link.${key}`);
       if (!source) return;
@@ -812,22 +867,48 @@
     });
 
     // ---- build the scene ----
+    // ---- the cloud: belly puffs underneath, a scalloped rim, then the flat top ----
+    (() => {
+      let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const belly = $("#cloud-belly"), rim = $("#cloud-rim");
+      const bottom = (x) => 340 + 160 * Math.sqrt(Math.max(0, 1 - ((x - 320) / 262) ** 2));
+      const k = (x) => 0.66 + 0.34 * Math.sqrt(Math.max(0, 1 - ((x - 320) / 262) ** 2));   // smaller puffs toward the sides
+      for (let x = 80; x <= 560; x += 36) {
+        const r = (40 + rnd() * 20) * k(x);
+        el("circle", { class: "cl-deep", cx: x, cy: bottom(x) + 12, r: r - 4 }, belly);
+      }
+      for (let x = 76; x <= 564; x += 34) {
+        const r = (44 + rnd() * 20) * k(x);
+        el("circle", { class: "cl-shade", cx: x, cy: bottom(x), r }, belly);
+      }
+      for (let x = 90; x <= 550; x += 38) {
+        const r = (34 + rnd() * 18) * k(x);
+        el("circle", { class: "cl-mid", cx: x + (rnd() - 0.5) * 8, cy: bottom(x) - 14, r }, belly);
+      }
+      for (let a = 0; a < 360; a += 9) {
+        const t = (a * Math.PI) / 180, r = 17 + rnd() * 12;
+        el("circle", { class: "cl-rim", cx: 320 + 262 * Math.cos(t), cy: 322 + 164 * Math.sin(t), r }, rim);
+      }
+    })();
+
     const decor = $("#decor");
-    palm(decor, 92, 384, 0.6);
-    palm(decor, 548, 384, 0.6);
-    palm(decor, 238, 446, 0.55);
-    palm(decor, 410, 448, 0.55);
-    bush(decor, 100, 408, 12); bush(decor, 540, 408, 12); bush(decor, 196, 436, 9); bush(decor, 448, 438, 9);
-    bush(decor, 300, 456, 8); bush(decor, 346, 458, 8);
-    bush(decor, 322, 304, 9);
+    // little raised puffs of cloud on the surface
+    function puff(parent, x, y, r = 10) {
+      el("ellipse", { class: "cl-puff-shade", cx: x + 1, cy: y + r * 0.55, rx: r * 1.5, ry: r * 0.5 }, parent);
+      el("circle", { class: "cl-puff", cx: x - r * 0.6, cy: y, r: r * 0.8 }, parent);
+      el("circle", { class: "cl-puff", cx: x + r * 0.5, cy: y - r * 0.2, r }, parent);
+      el("circle", { class: "cl-puff", cx: x + r * 1.3, cy: y + r * 0.1, r: r * 0.7 }, parent);
+    }
+    [[100, 408, 11], [540, 408, 11], [186, 450, 9], [456, 452, 9], [268, 478, 8], [374, 480, 8], [322, 298, 9], [70, 352, 8], [568, 352, 8], [226, 470, 9], [416, 472, 9]]
+      .forEach(([x, y, r]) => puff(decor, x, y, r));
 
     // ---- roads: a ring round the plaza and three dead-straight spokes, each ending at a front door ----
     // doors: GitHub (112, 312) · YouTube (250, 276) · LINE (392, 276) · Instagram (522, 312)
     const roadsG = $("#roads");
     const ROADS = [
-      "M232 386 a88 42 0 1 0 176 0 a88 42 0 1 0 -176 0",   // ring round the plaza
-      "M112 320 L238 372",                                 // ring -> GitHub (soi)
-      "M522 320 L402 372",                                 // ring -> Instagram (soi)
+      "M236 372 a84 36 0 1 0 168 0 a84 36 0 1 0 -168 0",   // ring round the plaza
+      "M112 320 L242 364",                                 // ring -> GitHub (soi)
+      "M522 320 L398 364",                                 // ring -> Instagram (soi)
       "M250 284 V354",                                     // ring -> YouTube
       "M392 284 V358",                                     // ring -> LINE
     ];
@@ -845,8 +926,8 @@
     };
     // lamps stand just outside the ring, spaced evenly
     const ringLen = (() => { const m = el("path", { d: ROADS[0], fill: "none", stroke: "none" }, roadsG); const n = m.getTotalLength(); const pts = []; for (let t = 22; t < n; t += n / 6) pts.push(m.getPointAtLength(t)); return pts; })();
-    ringLen.forEach((p) => {
-      const vx = p.x - 320, vy = p.y - 386, m = Math.hypot(vx, vy) || 1;
+    ringLen.filter((p) => !(Math.abs(p.x - 320) < 36 && p.y > 372)).forEach((p) => {   // none stands in the river
+      const vx = p.x - 320, vy = p.y - 372, m = Math.hypot(vx, vy) || 1;
       const extra = p.x > 320 ? 14 : 0;   // right-hand ring lamps sit further out, clear of the road
       lamp(p.x + (vx / m) * (13 + extra), p.y + (vy / m) * (7 + extra * 0.5));
     });
@@ -854,14 +935,17 @@
     lamp(476, 358);   // beside the Instagram soi
     lamp(232, 322);   // beside the YouTube road
     lamp(410, 322);   // beside the LINE road
+    lamp(270, 448);   // either end of the bridge
+    lamp(370, 448);
 
-    // ---- small details on the grass: tufts and flowers ----
+    // ---- sparkles drifting over the cloud ----
     const detailG = $("#decor");
-    [[272, 450], [322, 458], [372, 452], [140, 432], [506, 432], [60, 350], [584, 350], [300, 322]].forEach(([x, y]) => {
-      el("path", { d: `M${x - 4} ${y} l2 -7 l2 7 M${x} ${y} l1 -9 l2 9 M${x + 4} ${y} l2 -6 l1 6`, fill: "none", stroke: "#3f7d5c", "stroke-width": 1.6, "stroke-linecap": "round" }, detailG);
-    });
-    [[286, 456], [356, 462], [214, 424], [430, 426], [118, 426], [524, 426]].forEach(([x, y], i) => {
-      el("circle", { cx: x, cy: y, r: 2.4, fill: i % 2 ? "#ffd17a" : "#fff4df", stroke: "#8a5a42", "stroke-width": 0.8 }, detailG);
+    [[262, 470, 5], [380, 470, 4], [230, 440, 4], [414, 442, 5], [214, 424, 4], [430, 426, 4], [118, 426, 5], [524, 426, 4], [150, 440, 3], [492, 442, 3], [248, 486, 4], [392, 488, 4]].forEach(([x, y, r], i) => {
+      el("path", {
+        class: "twinkle", style: `animation-delay:${(i * 0.37).toFixed(2)}s`,
+        d: `M${x} ${y - r} L${x + r * 0.28} ${y - r * 0.28} L${x + r} ${y} L${x + r * 0.28} ${y + r * 0.28} L${x} ${y + r} L${x - r * 0.28} ${y + r * 0.28} L${x - r} ${y} L${x - r * 0.28} ${y - r * 0.28} Z`,
+        fill: i % 2 ? "#ffe9a0" : "#ffffff", stroke: "#e6c98a", "stroke-width": 0.6,
+      }, detailG);
     });
 
     const buildings = $("#buildings");
@@ -869,8 +953,8 @@
 
     const avatarG = $("#avatar");
     const PX = 6;
-    const AX = 320 - (9 * PX) / 2, AY = 400 - 13 * PX;   // stands on the front of the plaza
-    el("ellipse", { cx: 320, cy: 402, rx: 22, ry: 5, fill: "#00000033" }, $("#decor"));
+    const AX = 320 - (9 * PX) / 2, AY = 386 - 13 * PX;   // stands on the front of the plaza
+    el("ellipse", { cx: 320, cy: 388, rx: 22, ry: 5, fill: "#00000033" }, $("#decor"));
     const hopper = el("g", {}, avatarG);
     // body (eyes drawn as skin here), then eyes in their own group so they can blink
     drawPixels(hopper, AVATAR.map((r) => r.replace(/e/g, "s")), AVATAR_PALETTE, AX, AY, PX);
