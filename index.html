@@ -58,7 +58,7 @@
     /* ---------- scene ---------- */
     .scene-wrap { max-width: 660px; margin: 18px auto 0; padding: 0 12px; }
     .scene {
-      display: block; width: 100%; max-width: 640px; height: auto; aspect-ratio: 640 / 640;
+      display: block; width: 100%; max-width: 640px; height: auto; aspect-ratio: 528 / 564;
       margin: 0 auto; overflow: visible;
     }
     .scene .hotspot { transition: transform .2s ease; }
@@ -116,8 +116,18 @@
     .shimmer { animation: shimmer 3s ease-in-out infinite; }
     @keyframes glow { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
     .win { animation: glow 5s ease-in-out infinite; }
-    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
     #avatar { animation: bob 1.8s ease-in-out infinite; }
+    /* sipping coffee: rest -> lift -> sip -> lower */
+    .pose-mid, .pose-sip { opacity: 0; }
+    .pose-rest { animation: sipRest 5s step-end infinite; }
+    .pose-mid { animation: sipMid 5s step-end infinite; }
+    .pose-sip { animation: sipUp 5s step-end infinite; }
+    @keyframes sipRest { 0% { opacity: 1; } 50% { opacity: 0; } 94%, 100% { opacity: 1; } }
+    @keyframes sipMid { 0% { opacity: 0; } 50% { opacity: 1; } 57% { opacity: 0; } 87% { opacity: 1; } 94%, 100% { opacity: 0; } }
+    @keyframes sipUp { 0% { opacity: 0; } 57% { opacity: 1; } 87%, 100% { opacity: 0; } }
+    @keyframes steam { 0% { transform: translateY(3px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-6px); opacity: 0; } }
+    .steam { animation: steam 2s ease-out infinite; }
     @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
     #eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
     @keyframes hop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-16px); } 70% { transform: translateY(0); } }
@@ -219,6 +229,7 @@
     .copied-note { font-size: 12px; color: #6e4f44; min-height: 1em; margin: 8px 0 0; }
 
     @media (max-width: 600px) {
+      .scene-wrap { padding: 0; }
       .topbar { padding: 16px; }
       .status { font-size: 8px; }
       .contact-grid { grid-template-columns: 1fr; max-width: 360px; margin: 20px auto 0; }
@@ -393,7 +404,7 @@
     </section>
 
     <section class="scene-wrap view" id="world" aria-label="Interactive island">
-      <svg id="scene" class="scene" viewBox="0 0 640 640" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Pixel island with four buildings: GitHub, Instagram, YouTube and LINE">
+      <svg id="scene" class="scene" viewBox="56 72 528 564" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Pixel island with four buildings: GitHub, Instagram, YouTube and LINE">
         <defs>
           <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#9ccc84"/>
@@ -464,8 +475,8 @@
           <circle cx="520" cy="92" r="60" fill="none" stroke="#8f88b5" stroke-opacity=".5" stroke-width="2"/>
         </g>
         <g class="drift" fill="#fff1d9" opacity="0.85" shape-rendering="crispEdges">
-          <rect x="60" y="70" width="90" height="18" rx="9"/><rect x="82" y="56" width="40" height="22" rx="8"/>
-          <rect x="350" y="34" width="70" height="14" rx="7"/><rect x="368" y="24" width="30" height="16" rx="6"/>
+          <rect x="92" y="100" width="90" height="18" rx="9"/><rect x="114" y="86" width="40" height="22" rx="8"/>
+          <rect x="330" y="96" width="70" height="14" rx="7"/><rect x="348" y="86" width="30" height="16" rx="6"/>
         </g>
 
         <g id="birds"></g>
@@ -474,7 +485,7 @@
         <g class="island-float">
         <g id="land" filter="url(#landShadow)">
         <!-- island body: a fluffy cloud. Puffs are drawn by script: belly (underside) -> rim -> flat top -->
-        <g id="cloud-island">
+        <g id="cloud-island" transform="translate(320 0) scale(.91 1) translate(-320 0)">
           <g id="cloud-belly"></g>
           <g id="cloud-rim"></g>
           <ellipse class="cloud-top" cx="320" cy="322" rx="262" ry="164"/>
@@ -629,23 +640,85 @@
       }));
     }
 
+    // student character, 24 x 44 pixels: two-block cut, smile, rolled sleeves, necktie, straight shoes
     const AVATAR = [
-      "..hhhhh..",
-      ".hhhhhhh.",
-      ".hsssssh.",
-      ".sessses.",
-      ".sssssss.",
-      ".sssmsss.",
-      "..sssss..",
-      ".wwwwwww.",
-      "wwwwwwwww",
-      "wwwwwwwww",
-      "s.bbbbb.s",
-      "..bb.bb..",
-      "..kk.kk..",
+      "........HHHHHHHH........",
+      "......HHHHHHHHLLHH......",
+      ".....HHHHHHHLLLHHHH.....",
+      "....HHHHHHLLHHHHHHHH....",
+      "....HHHHHHHHHHHHHHHH....",
+      ".....HHHHHHHHHssHHH.....",
+      ".....uHHHHHHsssHHHu.....",
+      "......uHHssssssssu......",
+      "......usHHHssHHHsu......",
+      ".....sussssssssssus.....",
+      ".....suseesssseesus.....",
+      ".....suseesssseesus.....",
+      "......sppssnnsspps......",
+      "......sssmqqqqmsss......",
+      "......ssssmmmmssss......",
+      ".......ssssssssss.......",
+      ".........cnnnnc.........",
+      "......wwwwcttcwwww......",
+      "....wwwwwwwttwwwwwww....",
+      "....wwdwwwwttwwwwdww....",
+      "....wwdwwwwttwddwdww....",
+      "....wwdwwwwTtwwwwdww....",
+      "....cccwwwwTtwwwwccc....",
+      "....dddwwwwttwwwwddd....",
+      "....ssswwwwttwwww.......",
+      "....ssswwwwttwwww.......",
+      "....ssswwwwttwwww.......",
+      "....ssswwwwwwwwww.......",
+      "....ssswwwwwwwwww.......",
+      "....ssskkkkggkkkk.......",
+      "....snsbbbbbbbbbb.......",
+      ".......bbbbbbbbbb.......",
+      ".......bBbb..bbBb.......",
+      ".......bBbb..bbBb.......",
+      ".......bBbb..bbBb.......",
+      ".......bBbb..bbBb.......",
+      ".......bBbb..bbBb.......",
+      ".......bBbb..bbBb.......",
+      ".......bBbb..bbBb.......",
+      ".......bBbb..bbBb.......",
+      ".......bBbb..bbBb.......",
+      ".......oooo..oooo.......",
+      ".......oOOo..oOOo.......",
+      ".......oooo..oooo.......",
     ];
-    // s skin, m mouth, e eye, h hair, w shirt, b pants, k shoes
-    const AVATAR_PALETTE = { h: "#211e29", s: "#e0a27a", e: "#2a2230", m: "#b5654f", w: "#f4efe6", b: "#353c52", k: "#2a2630" };
+    // H hair, L hair shine, u shaved sides, s skin, n skin shade, e eye, p blush, m lips, q teeth,
+    // w shirt, d shirt shade, c collar/cuff, t/T tie, k belt, g buckle, b/B trousers, o/O shoes,
+    // x cup outline, l lid, W cup, z cup sleeve, v steam
+    const AVATAR_PALETTE = {
+      H: "#1c1924", L: "#4a4358", u: "#85706c", s: "#e8ab82", n: "#c9875f", e: "#2a2230", p: "#e88f7d",
+      m: "#8f3f3a", q: "#ffffff", w: "#fbfaf6", d: "#c3c8d4", c: "#dde2ec", t: "#1f3f85", T: "#4a6fc0",
+      k: "#111015", g: "#e3c066", b: "#262b40", B: "#3b425e", o: "#121116", O: "#5a586a",
+      x: "#4a3129", l: "#eeeaf2", W: "#2f8f83", z: "#c48a52", v: "#a9a3bd",
+    };
+
+    // the drinking arm and cup: three poses, each a list of [column, row, pixels]
+    const CUP = [".llll.", "llllll", "xWWWWx", "xzzzzx", "xzzzzx", "xzzzzx", "xWWWWx", ".xxxx."];
+    const POSES = {
+      rest: [
+        [17, 24, ["sss", "sss", "sss", "ss."]],
+        [12, 24, CUP],
+        [16, 27, ["sss", "nnn", "sss"]],
+      ],
+      mid: [
+        [17, 21, [".sss", ".sss", "sss.", "sss."]],
+        [13, 17, CUP],
+        [16, 20, ["sss", "nnn", "sss"]],
+      ],
+      sip: [
+        // happy closed eyes while drinking
+        [7, 10, ["seessssees", "essessesse"]],
+        [16, 19, ["sss.", ".sss", ".sss", ".sss", ".sss", "sss."]],
+        [10, 14, ["llll....", "lllll...", ".xWWWx..", ".xzzzzx.", "..xzzzzx", "..xWWWx.", "...xxx.."]],
+        [15, 18, ["sss", "nnn", "sss"]],
+      ],
+    };
+    const STEAM = [12, 19, [".v..v.", "v..v..", ".v..v.", "..v..v"]];
 
     // ---- buildings ----
     // Four houses stand on the island. cx / base is the foot of each door; `top` is how far the highest point
@@ -654,8 +727,8 @@
     const BUILDINGS = [
       { key: "youtube",   label: "YOUTUBE",   w: 130, cx: 250, base: 276, top: 122 },
       { key: "line",      label: "LINE",      w: 150, cx: 392, base: 276, top: 128 },
-      { key: "github",    label: "GITHUB",    w: 150, cx: 118, base: 312, top: 126 },
-      { key: "instagram", label: "INSTAGRAM", w: 150, cx: 522, base: 312, top: 126 },
+      { key: "github",    label: "GITHUB",    w: 150, cx: 128, base: 312, top: 126 },
+      { key: "instagram", label: "INSTAGRAM", w: 150, cx: 512, base: 312, top: 126 },
     ];
 
     const LINE = "#684c43";
@@ -907,8 +980,8 @@
     const roadsG = $("#roads");
     const ROADS = [
       "M236 372 a84 36 0 1 0 168 0 a84 36 0 1 0 -168 0",   // ring round the plaza
-      "M112 320 L242 364",                                 // ring -> GitHub (soi)
-      "M522 320 L398 364",                                 // ring -> Instagram (soi)
+      "M122 320 L242 364",                                 // ring -> GitHub (soi)
+      "M512 320 L398 364",                                 // ring -> Instagram (soi)
       "M250 284 V354",                                     // ring -> YouTube
       "M392 284 V358",                                     // ring -> LINE
     ];
@@ -926,7 +999,7 @@
     };
     // lamps stand just outside the ring, spaced evenly
     const ringLen = (() => { const m = el("path", { d: ROADS[0], fill: "none", stroke: "none" }, roadsG); const n = m.getTotalLength(); const pts = []; for (let t = 22; t < n; t += n / 6) pts.push(m.getPointAtLength(t)); return pts; })();
-    ringLen.filter((p) => !(Math.abs(p.x - 320) < 36 && p.y > 372)).forEach((p) => {   // none stands in the river
+    ringLen.filter((p) => !(Math.abs(p.x - 320) < 36 && p.y > 372) && !(Math.abs(p.x - 320) < 64 && p.y < 372)).forEach((p) => {   // none stands in the river
       const vx = p.x - 320, vy = p.y - 372, m = Math.hypot(vx, vy) || 1;
       const extra = p.x > 320 ? 14 : 0;   // right-hand ring lamps sit further out, clear of the road
       lamp(p.x + (vx / m) * (13 + extra), p.y + (vy / m) * (7 + extra * 0.5));
@@ -952,14 +1025,21 @@
     BUILDINGS.forEach((b) => drawBuilding(buildings, b));
 
     const avatarG = $("#avatar");
-    const PX = 6;
-    const AX = 320 - (9 * PX) / 2, AY = 386 - 13 * PX;   // stands on the front of the plaza
-    el("ellipse", { cx: 320, cy: 388, rx: 22, ry: 5, fill: "#00000033" }, $("#decor"));
+    const PX = 3;
+    const FOOT = 400;   // stands at the front of the plaza
+    const AX = 320 - 12 * PX, AY = FOOT - AVATAR.length * PX;
+    el("ellipse", { cx: 320, cy: FOOT + 1, rx: 31, ry: 7, fill: "#00000038" }, $("#decor"));
     const hopper = el("g", {}, avatarG);
     // body (eyes drawn as skin here), then eyes in their own group so they can blink
     drawPixels(hopper, AVATAR.map((r) => r.replace(/e/g, "s")), AVATAR_PALETTE, AX, AY, PX);
     const eyesG = el("g", { id: "eyes" }, hopper);
     drawPixels(eyesG, AVATAR.map((r) => r.replace(/[^e]/g, ".")), AVATAR_PALETTE, AX, AY, PX);
+    const sprite = (parent, [col, row, pixels]) => drawPixels(parent, pixels, AVATAR_PALETTE, AX + col * PX, AY + row * PX, PX);
+    Object.entries(POSES).forEach(([name, parts]) => {
+      const g = el("g", { class: `pose pose-${name}` }, hopper);
+      parts.forEach((part) => sprite(g, part));
+      if (name === "rest") sprite(el("g", { class: "steam" }, g), STEAM);
+    });
 
     function celebrate(g) {
       g.classList.remove("pop"); void g.getBoundingClientRect(); g.classList.add("pop");
