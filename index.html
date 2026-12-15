@@ -1041,6 +1041,15 @@
       if (name === "rest") sprite(el("g", { class: "steam" }, g), STEAM);
     });
 
+    // wrist watch on the free arm: sized to the wrist (the arm is 3 pixels wide)
+    {
+      const x = AX + 4 * PX, cx = x + 1.5 * PX, cy = AY + 27.5 * PX;
+      const w = el("g", { class: "watch", "shape-rendering": "geometricPrecision" }, hopper);
+      el("rect", { x, y: cy - 1.2, width: 3 * PX, height: 2.4, fill: "#2b2530" }, w);   // strap, flush with the arm
+      el("circle", { cx, cy, r: 2.3, fill: "#ffffff", stroke: "#7b8292", "stroke-width": .8 }, w);
+      el("path", { d: `M${cx} ${cy - 1.3} V${cy} H${cx + 1}`, fill: "none", stroke: "#1c1924", "stroke-width": .55, "stroke-linecap": "round" }, w);
+    }
+
     function celebrate(g) {
       g.classList.remove("pop"); void g.getBoundingClientRect(); g.classList.add("pop");
       hopper.classList.remove("hop"); void hopper.getBoundingClientRect(); hopper.classList.add("hop");
