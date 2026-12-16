@@ -2,6 +2,20 @@
 <html lang="en">
 <head>
   <!--
+    v33 changelog (คงดีไซน์และโค้ดเดิมทั้งหมด)
+    ย้ายป้ายอวยพรของกล่องของขวัญ (🎁) ไปอยู่ที่ขอบล่างของเกาะ กึ่งกลางเกาะ เหนือข้อความ "CLICK OR TAP A BUILDING TO EXPLORE" เพื่อไม่ให้บังตัวละครและตึก
+    - JS = ค้นหา "v33: wish" ใน showWish() — ตำแหน่งคำนวณจากขอบบนของข้อความ .scene-hint (ลบ 8px) และกึ่งกลางของ SVG เกาะ แล้วบีบให้อยู่ในกรอบหน้าจอ
+    - CSS = บล็อก "v33" ท้าย <style> — เพราะป้ายอยู่ต่ำกว่ากล่องของขวัญ ลูกศรชี้ของป้ายจึงพลิกให้ชี้ "ขึ้น" ไปทางกล่องของขวัญ (เดิมชี้ลง) และให้ป้ายเด้งโตจากขอบบนที่มีลูกศร
+    - จังหวะ 4 วินาทีและการเคลียร์ timer จาก v32 ไม่เปลี่ยน
+  -->
+  <!--
+    v32 changelog (คงดีไซน์และโค้ดเดิมทั้งหมด)
+    แก้จังหวะกล่องของขวัญ Easter egg (🎁): เดิมฝากล่องปิดที่ 3.8 วินาที แต่ป้ายอวยพรอยู่ถึง 8 วินาที (กล่องปิดแล้วข้อความยังค้าง)
+    ตอนนี้ใช้ timer ตัวเดียว (giftTimer, GIFT_OPEN_MS = 4000) — ฝากล่องปิดและป้ายซ่อน "พร้อมกัน" ที่ 4 วินาที | JS = ค้นหา "v32: gift"
+    - กดกล่องซ้ำ: เคลียร์ timer เก่าก่อนทุกครั้ง แล้วนับ 4 วินาทีใหม่ (timer เก่าจึงปิดฝากล่องก่อนเวลาไม่ได้)
+    - ถ้าป้ายถูกซ่อนก่อนเวลา (คลิกที่ป้าย / กด Esc / กดตัวละคร) ฝากล่องจะปิดพร้อมกันและเคลียร์ timer ด้วย (ผ่าน hideWish)
+  -->
+  <!--
     v31 changelog (คงดีไซน์และโค้ดเดิมทั้งหมด)
     1) รูปในหน้าต่างโปรไฟล์ "OHM" (#zoom-img): เลิกดึงรูปจาก GitHub (https://github.com/omakazei.png) — ใช้รูป Base64 ตัวเดียวกับชิป @omakazei ด้านบนซ้าย (#profile-img)
        JS = ค้นหา "v31: zoomImg.src" (กำหนด src จาก #profile-img ตอนโหลด จึงไม่มีรูปซ้ำสองชุดในไฟล์ และเปลี่ยนรูปที่ชิปที่เดียวหน้าต่าง OHM ก็เปลี่ยนตาม)
@@ -976,6 +990,10 @@
     /* ===== v30: Status bar + Time box stay above the moon's glow (the island SVG overflows upward) ===== */
     .status-row { position: relative; z-index: 5; }
     .status-row .status-widget { position: relative; }
+
+    /* ===== v33: the wish sign sits at the island's bottom edge (below the gift box), so its pointer now points UP at the gift ===== */
+    .wish { transform-origin: var(--tx) 0; }
+    .wish::after { top: auto; bottom: 100%; margin: 0 0 6px; transform: scaleY(-1); }
 
     /* ===== v31: the Time box lives in the top bar, just left of the TH / Dark / Snow buttons ===== */
     .topbar > .clock-badge { flex: none; margin-left: auto; padding: 8px 11px; }          /* auto margin pushes it (and the buttons) to the right */
@@ -2282,7 +2300,8 @@
       "✨ Happy Coding & Investing! ขอให้ปีใหม่นี้มีแต่จังหวะเข้าซื้อที่แม่นยำและโค้ดที่คลีนสุดๆ 💻",
     ];
     const giftEl = $("#gift"), wishEl = $("#wish"), wishText = $("#wish-text");
-    let giftBag = [], lastWish = -1, giftTimer = null, wishTimer = null;
+    let giftBag = [], lastWish = -1, giftTimer = null;
+    const GIFT_OPEN_MS = 4000;     // v32: gift — how long the lid stays open AND the wish sign stays up (one shared timer)
 
     // random order, no repeats until all six have been shown; then reshuffle (never the same one twice in a row)
     function nextWish() {
@@ -2298,7 +2317,7 @@
       lastWish = giftBag.pop();
       return GIFT_WISHES[lastWish];
     }
-    function hideWish() { wishEl.hidden = true; clearTimeout(wishTimer); }
+    function hideWish() { wishEl.hidden = true; clearTimeout(giftTimer); giftTimer = null; closeGift(); }   // v32: gift — the sign and the lid always leave together
     function showWish(text) {
       wishText.textContent = text;
       const wrap = $(".scene-wrap").getBoundingClientRect();
@@ -2307,12 +2326,14 @@
       wishEl.style.animation = "none"; void wishEl.offsetWidth; wishEl.style.animation = "";   // replay the pop-in
       const w = wishEl.offsetWidth;
       const target = g.left + g.width / 2 - wrap.left;
-      const left = Math.min(Math.max(target, w / 2 + 4), wrap.width - w / 2 - 4);
+      // v33: wish — the sign sits at the island's bottom edge, centred, just above the "CLICK OR TAP A BUILDING..." hint (clear of the character and the buildings)
+      const sc = $("#scene").getBoundingClientRect(), hint = $(".scene-hint").getBoundingClientRect();
+      const mid = sc.left + sc.width / 2 - wrap.left;
+      const left = Math.min(Math.max(mid, w / 2 + 4), wrap.width - w / 2 - 4);
+      const floor = (hint.height ? hint.top : sc.bottom) - wrap.top - 8;   // the CSS anchors the sign by its bottom edge
       wishEl.style.left = `${left}px`;
-      wishEl.style.top = `${g.top - wrap.top - 30}px`;
+      wishEl.style.top = `${floor}px`;
       wishEl.style.setProperty("--tx", `${Math.min(Math.max(target - (left - w / 2), 22), w - 22)}px`);
-      clearTimeout(wishTimer);
-      wishTimer = setTimeout(hideWish, 8000);
     }
     // soft 8-bit sleigh bell: four quick notes, each a quiet square wave with a bright triangle overtone
     function playBell() {
@@ -2339,12 +2360,12 @@
     }
     function closeGift() { giftEl.classList.remove("open", "boom"); }
     function openGift() {
+      clearTimeout(giftTimer); giftTimer = null;                     // v32: gift — a repeat tap cancels the old timer; the 4 s start again from zero
       playBell();
       bubbleEl.hidden = true;
       giftEl.classList.remove("boom"); void giftEl.getBoundingClientRect(); giftEl.classList.add("boom", "open");
       showWish(nextWish());
-      clearTimeout(giftTimer);
-      giftTimer = setTimeout(closeGift, 3800);
+      giftTimer = setTimeout(hideWish, GIFT_OPEN_MS);                // one timer: the lid closes and the sign hides in the same moment
     }
     giftEl.addEventListener("click", openGift);
     giftEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openGift(); } });
