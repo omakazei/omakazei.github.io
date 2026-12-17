@@ -179,6 +179,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- v38: (1) lab.exe: real <img> in a retro-OS frame (.proj-shot, change src="..." per card) | (2) sky: pixel clouds (#sky-clouds, JS "v38: sky"), night stars + warm window light | (3) easter egg: random RPG speech bubble (T.quips, say, pickQuip) | CSS = block "v38" at the end of <style> -->
+  <!-- v39: (1) image slots: OHM window = <img id="zoom-img" data-src="...">, lab.exe = src="..." on each .proj-thumb; frame ratios = :root vars in CSS "v39" | (2) smoother rounded corners, springy hover / press on buttons, cards, photo frame and popups (CSS block "v39" at the end of <style>) -->
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     :root {
@@ -538,7 +540,7 @@
     .smoke { transform-box: fill-box; transform-origin: center; animation: smoke 3.2s ease-out infinite; opacity: 0; }
     @keyframes tail { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
     .tail { transform-box: fill-box; transform-origin: 0% 100%; animation: tail 2.2s ease-in-out infinite alternate; }
-    html[data-theme="dark"] .win.lit { fill: #ffd770; filter: drop-shadow(0 0 5px #ffd770aa); }
+    html[data-theme="dark"] .win.lit { fill: #ffd770; filter: drop-shadow(0 0 6px #ffbf3acc); }
 
     /* ===== v22: ambient life, lab building, status widget, speech bubble, projects modal ===== */
     .scene .hotspot { transition: transform .2s ease, filter .2s ease; }
@@ -549,7 +551,7 @@
     html[data-theme="dark"] .scene .hotspot:hover .soi-sign > rect:first-child { fill: #f5c76a; }
 
     /* night: windows glow, stars and fireflies appear (all of them stop with the Stop motion button) */
-    html[data-theme="dark"] .scene .building-body .win { fill: #ffd770; filter: drop-shadow(0 0 4px #ffd770aa); }
+    html[data-theme="dark"] .scene .building-body .win { fill: #ffd770; stroke: #c98a35; filter: drop-shadow(0 0 7px #ffbf3acc); animation: winWarm 6s ease-in-out infinite; }
     #stars, #fireflies { opacity: 0; transition: opacity 1.2s ease; }
     html[data-theme="dark"] #stars, html[data-theme="dark"] #fireflies { opacity: 1; }
     @keyframes ffDrift {
@@ -1145,6 +1147,162 @@
       .topbar > .top-actions .icon-btn { min-width: 30px; padding: 0 5px; }
       .topbar > .top-actions .icon-btn svg { width: 15px; height: 15px; }
     }
+  
+    /* ===== v38: lab.exe image frames · pixel clouds · night windows · RPG speech bubble ===== */
+
+    /* ---- lab.exe: every project picture sits in a mini retro-OS window ---- */
+    .proj-shot {
+      margin: 10px 10px 0; background: var(--cream); border: 2px solid var(--line); border-radius: 6px;
+      box-shadow: 3px 3px 0 var(--line); overflow: hidden; transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .shot-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 22px; padding: 0 5px 0 7px;
+      border-bottom: 2px solid #382b3b; background: linear-gradient(90deg, #e9865b 0%, #f4a36d 55%, #ffd17a 100%);
+      color: #382b3b; font: 7px/1 "Press Start 2P", monospace;
+    }
+    .shot-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 1px 1px 0 #ffffff66; }
+    .shot-btns { display: flex; gap: 3px; flex: none; }
+    .shot-btns i { display: block; width: 10px; height: 10px; border: 2px solid #382b3b; background: #fff1d9; box-shadow: inset 1px 1px 0 #ffffffcc; }
+    .shot-view { position: relative; margin: 5px; overflow: hidden; aspect-ratio: 16 / 9; line-height: 0; border: 2px solid var(--line); background: var(--cream); }
+    .shot-view::after {            /* sunken bevel + very faint scanlines */
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      box-shadow: inset 2px 2px 0 #382b3b40, inset -2px -2px 0 #ffffff4d;
+      background: repeating-linear-gradient(0deg, #382b3b0d 0 1px, transparent 1px 3px);
+    }
+    .proj-shot .proj-thumb { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; transform-origin: center; transition: transform .4s ease, filter .3s ease; }
+    @media (hover: hover) {
+      .proj-shot:hover { transform: translateY(-2px); box-shadow: 3px 3px 0 var(--line), 0 0 0 2px #ffd17a, 0 0 18px 3px #ffd17acc; }
+      .proj-shot:hover .proj-thumb { transform: scale(1.07); filter: saturate(1.1) brightness(1.04); }
+    }
+    html.still .proj-shot, html.still .proj-shot .proj-thumb { transition: none; }
+    @media (max-width: 480px) {
+      .proj-shot { margin: 8px 8px 0; }
+      .shot-bar { height: 18px; font-size: 6px; }
+      .shot-btns i { width: 8px; height: 8px; }
+    }
+
+    /* ---- sky: pixel clouds cross the sky slowly (transform + opacity only, so it stays smooth) ---- */
+    .pcl-a { fill: #fffdf8; }
+    .pcl-b { fill: #f1e0dc; }
+    html[data-theme="dark"] .pcl-a { fill: #8e8ac4; }
+    html[data-theme="dark"] .pcl-b { fill: #6c689f; }
+    .pcl { opacity: 0; animation: pclFly 90s linear infinite; }
+    @keyframes pclFly {
+      0% { transform: translateX(-110px); opacity: 0; }
+      8% { opacity: .92; }
+      92% { opacity: .92; }
+      100% { transform: translateX(560px); opacity: 0; }
+    }
+    html.still .pcl { animation-play-state: paused; }
+    @media (prefers-reduced-motion: reduce) { .pcl { animation-play-state: paused; } }
+
+    /* ---- night: windows glow warm yellow and breathe a little, each one out of step ---- */
+    @keyframes winWarm { 0%, 100% { opacity: 1; } 45% { opacity: .82; } 50% { opacity: .94; } 55% { opacity: .8; } 72% { opacity: 1; } }
+
+    /* ---- speech bubble: RPG dialog box (cream in Light Mode), pixel corners + stair-step tail ---- */
+    html:root body .bubble {
+      --bhi: #ffffff99;
+      max-width: min(250px, calc(100vw - 56px)); padding: 8px 18px 10px; border: 0; border-radius: 0;
+      white-space: normal; text-align: center; font: 600 13px/1.5 "Prompt", sans-serif;
+      background: var(--cream); color: var(--ink); transform-origin: 50% 100%;
+      box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink),
+                  inset 0 3px 0 var(--bhi), inset 0 -3px 0 #0000001a;
+    }
+    html[data-theme="dark"]:root body .bubble { --bhi: #ffffff1f; }
+    html:root body .bubble::after {          /* tail: 3px "pixels" drawn with box-shadows */
+      content: ""; position: absolute; top: 100%; left: calc(50% + var(--tail, 0px) - 7px); width: 3px; height: 3px;
+      background: var(--cream);
+      box-shadow: 3px 0 0 var(--cream), 6px 0 0 var(--cream), 9px 0 0 var(--cream), 12px 0 0 var(--cream),
+                  0 3px 0 var(--ink), 3px 3px 0 var(--cream), 6px 3px 0 var(--cream), 9px 3px 0 var(--cream), 12px 3px 0 var(--ink),
+                  3px 6px 0 var(--ink), 6px 6px 0 var(--cream), 9px 6px 0 var(--ink), 6px 9px 0 var(--ink);
+    }
+    html:root body .bubble::before {         /* little blinking "next" arrow, like an RPG dialog */
+      content: "▼"; position: absolute; right: 6px; bottom: 3px; font: 7px/1 "Press Start 2P", monospace; color: var(--ink);
+      animation: bubbleBlink .9s linear infinite;
+    }
+    @keyframes bubbleBlink { 0%, 49% { opacity: .8; } 50%, 100% { opacity: 0; } }
+    @keyframes bubblePop {
+      0% { transform: translate(-50%, -100%) scale(.55); opacity: 0; }
+      60% { transform: translate(-50%, -100%) scale(1.07); opacity: 1; }
+      100% { transform: translate(-50%, -100%) scale(1); opacity: 1; }
+    }
+    @keyframes bubbleBye { from { transform: translate(-50%, -100%); opacity: 1; } to { transform: translate(-50%, calc(-100% - 8px)); opacity: 0; } }
+    html:root body .bubble.pop { animation: bubblePop .28s ease-out; }
+    html:root body .bubble.bye { animation: bubbleBye .6s ease-in forwards; }
+    html.still .bubble::before { animation: none; }
+    #avatar:focus-visible { outline: 2px dashed var(--ink); outline-offset: 4px; }
+  
+    /* ===== v39: image slots · smooth corners · soft hover / press ===== */
+
+    /* ---- IMAGE FRAME SETTINGS: change the picture ratios / focus point here ---- */
+    :root {
+      --ohm-ratio: 1 / 1;      /* OHM window photo: 1 / 1 = square, 4 / 5 = portrait */
+      --ohm-pos: 50% 50%;      /* the part of the photo that stays in view (x y), e.g. 50% 30% = a little higher */
+      --shot-ratio: 16 / 9;    /* lab.exe project pictures */
+      --spring: cubic-bezier(.34, 1.45, .64, 1);   /* soft overshoot used by the hover / press animations */
+    }
+    .zoom-frame { aspect-ratio: var(--ohm-ratio); }
+    .zoom-frame img { object-position: var(--ohm-pos); }
+    .shot-view { aspect-ratio: var(--shot-ratio); }
+
+    /* ---- smoother, rounder corners ---- */
+    dialog { border-radius: 26px; }
+    .projects-sheet .retro-bar { border-radius: 24px 24px 0 0; }
+    :is(.share-btn, .nav-btn, .proj-toggle, .status-widget, .copy-btn, .proj-link, .dialog-link, .zoom-btn, .close:not(.rb-close)) { border-radius: 12px; }
+    .menu-item { border-radius: 10px; }
+    .menu-panel { border-radius: 16px; }
+    .line-btn { border-radius: 16px; }
+    .tag { border-radius: 8px; }
+    .proj-card, .contact-link { border-radius: 18px; }
+    .about-card { border-radius: 24px; }
+    .zoom-frame { border-radius: 20px; }
+    .proj-shot { border-radius: 10px; }
+    .shot-view { border-radius: 6px; }
+    @supports (corner-shape: squircle) {   /* newer browsers: continuous "squircle" curves instead of plain arcs */
+      :is(dialog, .proj-card, .contact-link, .about-card, .zoom-frame, .proj-shot, .menu-panel, .menu-item, .line-btn, .share-btn, .nav-btn, .proj-toggle, .status-widget, .copy-btn, .proj-link, .dialog-link, .zoom-btn, .close:not(.rb-close)) { corner-shape: squircle; }
+    }
+
+    /* ---- buttons: float up on hover, sink and spring back on press ---- */
+    :is(.share-btn, .nav-btn, .menu-item, .proj-toggle, .status-widget, .profile, .line-btn, .copy-btn, .dialog-link, .proj-link, .zoom-btn, .close:not(.rb-close)) {
+      transition: transform .22s var(--spring), box-shadow .22s ease, background-color .2s ease, filter .2s ease;
+    }
+    @media (hover: hover) {
+      :is(.share-btn, .nav-btn, .menu-item, .proj-toggle, .status-widget, .profile, .line-btn, .copy-btn, .dialog-link, .proj-link, .zoom-btn, .close:not(.rb-close)):hover {
+        transform: translateY(-2px); filter: brightness(1.05) saturate(1.05);
+        box-shadow: 0 calc(var(--kd) + 2px) 0 var(--ke), 0 10px 14px -6px #382b3b55, inset 0 2px 0 #ffffffb3, inset 0 -3px 0 #00000022;
+      }
+      html[data-theme="dark"] .line-btn:hover:not(:active) {
+        box-shadow: 0 calc(var(--kd) + 2px) 0 var(--ke), 0 10px 14px -6px #00000066, inset 0 2px 0 #ffffff59, inset 0 -3px 0 #00000026;
+      }
+    }
+    :is(.share-btn, .nav-btn, .menu-item, .proj-toggle, .status-widget, .profile, .line-btn, .copy-btn, .dialog-link, .proj-link, .zoom-btn, .close:not(.rb-close)):active, html[data-theme="dark"] .line-btn:active {
+      transform: translateY(var(--kd)) scale(.97); filter: brightness(.97);
+      box-shadow: 0 0 0 var(--ke), inset 0 3px 0 #00000030;
+      transition-duration: .08s;
+    }
+
+    /* ---- cards and photo frame ---- */
+    html body .contact-link, .proj-card, .zoom-frame { transition: transform .22s var(--spring), box-shadow .22s ease, filter .2s ease; }
+    @media (hover: hover) {
+      html body .contact-link:hover:not(:active) { transform: translateY(-3px); filter: brightness(1.05); }
+      .proj-card:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--line); }
+      .zoom-frame:not(.zoomed):hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--line), 0 0 0 2px #ffd17a, 0 0 18px 3px #ffd17acc; }
+    }
+    html body .contact-link:active { transform: translateY(5px) scale(.985); }
+    .zoom-frame:not(.zoomed):active { transform: translateY(3px) scale(.99); box-shadow: 0 2px 0 var(--line); }
+
+    /* ---- popup windows: chunky bottom edge, springy open ---- */
+    dialog { box-shadow: 0 7px 0 #d9a77d, 0 24px 60px #563b3b55; }
+    html[data-theme="dark"] dialog { box-shadow: 0 7px 0 #15122b, 0 24px 60px #00000080; }
+    @keyframes dialogIn39 {
+      from { opacity: 0; transform: translateY(16px) scale(.95); }
+      60% { opacity: 1; transform: translateY(-3px) scale(1.01); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes backdropIn39 { from { opacity: 0; } to { opacity: 1; } }
+    dialog[open] { animation: dialogIn39 .34s cubic-bezier(.2, .8, .3, 1); }
+    dialog[open]::backdrop { animation: backdropIn39 .25s ease-out; }
+    @media (prefers-reduced-motion: reduce) { dialog[open], dialog[open]::backdrop { animation: none; } }
   </style>
 </head>
 <body>
@@ -1257,13 +1415,11 @@
           </g>
           <circle cx="520" cy="92" r="60" fill="none" stroke="#8f88b5" stroke-opacity=".5" stroke-width="2"/>
         </g>
-        <g class="drift" fill="#fff1d9" opacity="0.85" shape-rendering="crispEdges">
-          <rect x="92" y="100" width="90" height="18" rx="9"/><rect x="114" y="86" width="40" height="22" rx="8"/>
-          <rect x="330" y="96" width="70" height="14" rx="7"/><rect x="348" y="86" width="30" height="16" rx="6"/>
-        </g>
 
         <g id="birds"></g>
         <g id="stars"></g>
+        <!-- v38: pixel-art clouds (drawn by script in "v38: sky"), they drift slowly behind the island -->
+        <g id="sky-clouds" aria-hidden="true" shape-rendering="crispEdges"></g>
         <!-- the island floats in the sky: a soft shadow far below that shrinks as it rises -->
         <ellipse class="sky-shadow" cx="320" cy="616" rx="190" ry="18" fill="#00000022"/>
         <g class="island-float">
@@ -1421,7 +1577,8 @@
     <h2>OHM</h2>
     <div class="zoom-wrap">
       <button class="zoom-frame" id="zoom-frame" type="button" aria-pressed="false" aria-label="Zoom in on face" data-i18n-aria="photo_zoom_in">
-        <img id="zoom-img" alt="OHM" />
+        <!-- 🖼️ OHM PHOTO: put your own picture in data-src="..." below, e.g. data-src="images/ohm.jpg" (square or 4:5 portrait both fit; ratio and focus point = --ohm-ratio / --ohm-pos in the CSS block "v39"). Leave data-src="" to keep the photo embedded in this file. -->
+        <img id="zoom-img" alt="OHM" data-src="" width="800" height="800" decoding="async" />
       </button>
       <button class="zoom-btn" id="zoom-btn" type="button" aria-pressed="false" data-i18n="zoom_btn">🔍 Zoom</button>
     </div>
@@ -1440,7 +1597,11 @@
     <p data-i18n="lab_desc">Web development and electronics experiments.</p>
     <div class="proj-grid" id="projects-grid">
         <article class="proj-card">
-          <img class="proj-thumb" alt="" width="320" height="180" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23d7f3ee%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%22264%22%20height%3D%22124%22%20rx%3D%228%22%20fill%3D%22%23fff8eb%22%20stroke%3D%22%23382b3b%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%22264%22%20height%3D%2222%22%20fill%3D%22%232f8f83%22%20stroke%3D%22%23382b3b%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2266%22%20width%3D%2290%22%20height%3D%2210%22%20fill%3D%22%232f8f83%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2286%22%20width%3D%22150%22%20height%3D%228%22%20fill%3D%22%23c9b4a8%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%22102%22%20width%3D%22110%22%20height%3D%228%22%20fill%3D%22%23c9b4a8%22%2F%3E%3Crect%20x%3D%22216%22%20y%3D%2266%22%20width%3D%2248%22%20height%3D%2244%22%20fill%3D%22%232f8f83%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E" />
+          <figure class="proj-shot">
+            <!-- 🖼️ CHANGE THE PICTURE HERE: replace the URL in src="..." with your own file, e.g. src="images/esp32-rfid.png" (16:9, about 1280x720 looks best). Optionally rename the title-bar text below too. If the file is missing, the old pixel drawing (data-fallback) is shown instead. -->
+            <div class="shot-bar" aria-hidden="true"><span class="shot-name">esp32-rfid.png</span><span class="shot-btns"><i></i><i></i></span></div>
+            <div class="shot-view"><img class="proj-thumb" alt="ESP32 &amp; RFID Access System" width="640" height="360" loading="lazy" decoding="async" src="https://placehold.co/640x360/d7f3ee/382b3b/png?text=ESP32+%26+RFID" data-fallback="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23d7f3ee%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%22264%22%20height%3D%22124%22%20rx%3D%228%22%20fill%3D%22%23fff8eb%22%20stroke%3D%22%23382b3b%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%22264%22%20height%3D%2222%22%20fill%3D%22%232f8f83%22%20stroke%3D%22%23382b3b%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2266%22%20width%3D%2290%22%20height%3D%2210%22%20fill%3D%22%232f8f83%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2286%22%20width%3D%22150%22%20height%3D%228%22%20fill%3D%22%23c9b4a8%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%22102%22%20width%3D%22110%22%20height%3D%228%22%20fill%3D%22%23c9b4a8%22%2F%3E%3Crect%20x%3D%22216%22%20y%3D%2266%22%20width%3D%2248%22%20height%3D%2244%22%20fill%3D%22%232f8f83%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E" onerror="this.onerror=null;this.src=this.dataset.fallback;"></div>
+          </figure>
           <div class="proj-body">
             <h3>ESP32 &amp; RFID Access System</h3>
             <p data-i18n="proj1_desc">RFID card-scanning access system with an OLED display.</p>
@@ -1449,7 +1610,11 @@
           </div>
         </article>
         <article class="proj-card">
-          <img class="proj-thumb" alt="" width="320" height="180" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23ffe3bd%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%22264%22%20height%3D%22124%22%20rx%3D%228%22%20fill%3D%22%23fff8eb%22%20stroke%3D%22%23382b3b%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%22264%22%20height%3D%2222%22%20fill%3D%22%23e9865b%22%20stroke%3D%22%23382b3b%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2266%22%20width%3D%2290%22%20height%3D%2210%22%20fill%3D%22%23e9865b%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2286%22%20width%3D%22150%22%20height%3D%228%22%20fill%3D%22%23c9b4a8%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%22102%22%20width%3D%22110%22%20height%3D%228%22%20fill%3D%22%23c9b4a8%22%2F%3E%3Crect%20x%3D%22216%22%20y%3D%2266%22%20width%3D%2248%22%20height%3D%2244%22%20fill%3D%22%23e9865b%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E" />
+          <figure class="proj-shot">
+            <!-- 🖼️ CHANGE THE PICTURE HERE: replace the URL in src="..." with your own file, e.g. src="images/developer-island.png" (16:9, about 1280x720 looks best). Optionally rename the title-bar text below too. If the file is missing, the old pixel drawing (data-fallback) is shown instead. -->
+            <div class="shot-bar" aria-hidden="true"><span class="shot-name">developer-island.png</span><span class="shot-btns"><i></i><i></i></span></div>
+            <div class="shot-view"><img class="proj-thumb" alt="Developer Island Portfolio" width="640" height="360" loading="lazy" decoding="async" src="https://placehold.co/640x360/ffe3bd/382b3b/png?text=Developer+Island" data-fallback="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%23ffe3bd%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%22264%22%20height%3D%22124%22%20rx%3D%228%22%20fill%3D%22%23fff8eb%22%20stroke%3D%22%23382b3b%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%22264%22%20height%3D%2222%22%20fill%3D%22%23e9865b%22%20stroke%3D%22%23382b3b%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2266%22%20width%3D%2290%22%20height%3D%2210%22%20fill%3D%22%23e9865b%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2286%22%20width%3D%22150%22%20height%3D%228%22%20fill%3D%22%23c9b4a8%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%22102%22%20width%3D%22110%22%20height%3D%228%22%20fill%3D%22%23c9b4a8%22%2F%3E%3Crect%20x%3D%22216%22%20y%3D%2266%22%20width%3D%2248%22%20height%3D%2244%22%20fill%3D%22%23e9865b%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E" onerror="this.onerror=null;this.src=this.dataset.fallback;"></div>
+          </figure>
           <div class="proj-body">
             <h3>Developer Island Portfolio</h3>
             <p data-i18n="proj2_desc">An interactive pixel-art portfolio website.</p>
@@ -2070,29 +2235,92 @@
       }
     })();
 
+    // ---- v38: sky — pixel-art clouds drift across the sky behind the island, plus extra pixel stars (stars only show in Dark Mode) ----
+    (() => {
+      const PX = 5;
+      const SHAPES = [
+        ["....111........", "..11111111.11..", ".1111111111111.", "111111111111111", ".1111111111111."],
+        ["...11......", ".1111111.1.", "11111111111", ".111111111."],
+        ["......111..........", "....1111111..11....", "..1111111111111111.", ".11111111111111111.", "1111111111111111111", ".111111111111111111"],
+      ];
+      // [shape, y, seconds for one crossing, negative delay so they start spread across the sky]
+      const CLOUDS = [[0, 80, 80, -12], [1, 104, 110, -62], [2, 126, 130, -35], [1, 92, 95, -85]];
+      const g = $("#sky-clouds");
+      CLOUDS.forEach(([si, y, dur, delay]) => {
+        const rows = SHAPES[si];
+        const pos = el("g", { transform: `translate(56 ${y})` }, g);
+        const fly = el("g", { class: "pcl", style: `animation-duration:${dur}s;animation-delay:${delay}s` }, pos);
+        rows.forEach((row, r) => {
+          const below = rows[r + 1] || "";
+          let c = 0;
+          while (c < row.length) {
+            if (row[c] !== "1") { c++; continue; }
+            const edge = below[c] !== "1";                       // the underside of a cloud is one shade darker
+            let e = c + 1;
+            while (e < row.length && row[e] === "1" && (below[e] !== "1") === edge) e++;
+            el("rect", { class: edge ? "pcl-b" : "pcl-a", x: c * PX, y: r * PX, width: (e - c) * PX, height: PX }, fly);
+            c = e;
+          }
+        });
+      });
+
+      let s = 233; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      const stars = $("#stars");
+      for (let i = 0; i < 24;) {
+        const x = Math.round(64 + rnd() * 512), y = Math.round(78 + rnd() * 110);
+        if (Math.hypot(x - 520, y - 92) < 110) continue;         // keep the moon clear
+        const star = el("g", {
+          class: "twinkle", fill: i % 3 ? "#ffffff" : "#fff3c4",
+          style: `animation-duration:${(2.2 + rnd() * 2.6).toFixed(1)}s;animation-delay:${(-rnd() * 4).toFixed(1)}s`,
+        }, stars);
+        el("rect", { x, y, width: 2, height: 2 }, star);
+        if (i % 3 === 0) [[-2, 0], [2, 0], [0, -2], [0, 2]].forEach(([dx, dy]) => el("rect", { x: x + dx, y: y + dy, width: 2, height: 2 }, star));   // plus-shaped pixel star
+        i++;
+      }
+    })();
+
     // easter egg: tap the little student and they say hi (speech bubble above their head)
     const bubbleEl = $("#bubble");
-    let greetIdx = 0;
-    let bubbleTimer = null;
+    // v38: RPG speech bubble — random line (never the same twice in a row), pops in, holds ~3.3 s, fades out; a new tap swaps the text and restarts it
+    let lastQuip = -1;
+    let bubbleTimer = null, bubbleFade = null;
+    const BUBBLE_SHOW_MS = 3300, BUBBLE_FADE_MS = 600;
+    function pickQuip() {
+      const list = T[lang].quips;
+      let i;
+      do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && i === lastQuip);
+      lastQuip = i;
+      return list[i];
+    }
     function say(text) {
       const wrap = $(".scene-wrap").getBoundingClientRect();
       const r = avatarG.getBoundingClientRect();
+      clearTimeout(bubbleTimer); clearTimeout(bubbleFade);
+      bubbleEl.classList.remove("pop", "bye");
       bubbleEl.textContent = text;
-      bubbleEl.style.left = `${r.left + r.width / 2 - wrap.left}px`;
-      bubbleEl.style.top = `${r.top - wrap.top - 6}px`;
       bubbleEl.hidden = false;
-      clearTimeout(bubbleTimer);
-      bubbleTimer = setTimeout(() => { bubbleEl.hidden = true; }, 2600);
+      const half = bubbleEl.offsetWidth / 2, ax = r.left + r.width / 2 - wrap.left;
+      const cx = Math.min(Math.max(ax, half + 4), wrap.width - half - 4);          // never leaves the scene on narrow phones
+      bubbleEl.style.left = `${cx}px`;
+      bubbleEl.style.top = `${r.top - wrap.top - 10}px`;
+      bubbleEl.style.setProperty("--tail", `${ax - cx}px`);                         // the tail keeps pointing at the character
+      void bubbleEl.offsetWidth; bubbleEl.classList.add("pop");                      // restart the pop-in on every tap
+      bubbleTimer = setTimeout(() => {
+        bubbleEl.classList.add("bye");
+        bubbleFade = setTimeout(() => { bubbleEl.hidden = true; bubbleEl.classList.remove("pop", "bye"); }, BUBBLE_FADE_MS);
+      }, BUBBLE_SHOW_MS);
     }
     el("rect", { class: "hit", x: AX - 8, y: AY - 8, width: 24 * PX + 16, height: AVATAR.length * PX + 16 }, avatarG);
     avatarG.classList.add("pet");
     avatarG.style.cursor = "pointer";
     avatarG.addEventListener("click", () => {
       hopper.classList.remove("hop"); void hopper.getBoundingClientRect(); hopper.classList.add("hop");
-      const list = T[lang].greets;
       hideWish();
-      say(list[greetIdx % list.length]);
-      greetIdx += 1;
+      say(pickQuip());
+    });
+    avatarG.setAttribute("tabindex", "0"); avatarG.setAttribute("role", "button"); avatarG.setAttribute("aria-label", "OHM");
+    avatarG.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); avatarG.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
     });
 
     // ---- language ----
@@ -2108,6 +2336,7 @@
         status3: "Status: Fueling up with Iced Coffee ☕",
         lab_title: "My Lab / Projects", lab_desc: "Web development and electronics experiments.",
         proj_view: "View on GitHub", proj_detail: "VIEW DETAILS", proj_hide: "HIDE DETAILS",
+        quips: ["Iced Americano is my fuel ☕", "Coding & Tinkering with Circuits ⚡", "404: Sleep not found", "Welcome to Developer Island!", "It works on my machine... 🛠️", "Learning never stops 🌱", "One more bug, then I sleep 🐛", "Try tapping the buildings 👋"],
         greets: ["Hi! Try tapping each building to explore 👋", "The lab holds my projects 🛠️", "Thanks for visiting my island! ✨", "Try Dark mode, it gets starry 🌙", "Back to coding now ☕"],
         nav_world: "World", nav_links: "Links", nav_story: "Story",
         kicker: "A LITTLE INTRODUCTION", about_h2: "Hi, I'm OHM.",
@@ -2157,6 +2386,7 @@
         status3: "สถานะ: เติมพลังด้วยกาแฟเย็น ☕",
         lab_title: "แล็บของผม / ผลงาน", lab_desc: "การทดลองด้านการพัฒนาเว็บและอิเล็กทรอนิกส์",
         proj_view: "ดูบน GitHub", proj_detail: "ดูรายละเอียด", proj_hide: "ซ่อนรายละเอียด",
+        quips: ["Iced Americano คือเชื้อเพลิงของผม ☕", "เขียนโค้ดและงัดแงะวงจรอิเล็กทรอนิกส์ ⚡", "404: ไม่พบการนอนหลับ", "ยินดีต้อนรับสู่ Developer Island!", "ในเครื่องผมมันรันได้นะ... 🛠️", "การเรียนรู้ไม่มีวันจบ 🌱", "อีกแค่บั๊กเดียวแล้วจะนอน 🐛", "ลองกดตึกแต่ละหลังดูสิ 👋"],
         greets: ["สวัสดี! ลองกดสำรวจตึกแต่ละหลังดูสิ 👋", "ตึกแล็บนั่นแหละ ที่เก็บผลงานของผม 🛠️", "ขอบคุณที่มาเยี่ยมเกาะนะ ✨", "ลองกดโหมด Dark ดูสิ มีดาวด้วย 🌙", "กลับไปเขียนโค้ดต่อล่ะ ☕"],
         nav_world: "โลก", nav_links: "ลิงก์", nav_story: "เรื่องราว",
         kicker: "แนะนำตัวสั้น ๆ", about_h2: "สวัสดี ผมคือ OHM",
@@ -2327,7 +2557,9 @@
 
     // ---- profile photo: tap the chip, then tap the photo to zoom in on the face ----
     const photoDlg = $("#photo-dialog"), zoomFrame = $("#zoom-frame"), zoomImg = $("#zoom-img"), zoomBtn = $("#zoom-btn");
-    zoomImg.src = $("#profile-img").src;   // v31: zoomImg.src — the OHM window shows the very same embedded photo as the @omakazei chip (no request to GitHub)
+    const OHM_EMBEDDED = $("#profile-img").src;                                    // the photo embedded in this file (same as the @omakazei chip)
+    zoomImg.addEventListener("error", () => { if (zoomImg.src !== OHM_EMBEDDED) zoomImg.src = OHM_EMBEDDED; });   // v39: a wrong / missing file name falls back to the embedded photo
+    zoomImg.src = zoomImg.dataset.src || OHM_EMBEDDED;                              // v39: your own file goes in data-src="..." on <img id="zoom-img"> (HTML)   // v31: zoomImg.src — the OHM window shows the very same embedded photo as the @omakazei chip (no request to GitHub)
     const FACE = { x: 52, y: 50 };      // where the face sits in the photo (percent)
     const ZOOM = 1.35;                  // keep in step with .zoom-frame.zoomed img { scale }
     let zoomed = false, origin = { ...FACE }, drag = null, dragged = false;
