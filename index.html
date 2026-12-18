@@ -728,6 +728,13 @@
     .scene .lamp-head { transition: fill .6s ease, filter .6s ease; }
     html[data-theme="dark"] .scene .lamp-head { fill: #fff0b0; filter: drop-shadow(0 0 3px #ffd770); }
 
+    /* ===== v40: voxel Christmas tree ===== */
+    #xmas-tree { pointer-events: none; }
+    .tree-aura { opacity: 0; transition: opacity .8s ease; }
+    html[data-theme="dark"] .tree-aura { opacity: .75; }
+    .tree-star { filter: drop-shadow(0 0 2px #ffd23f); }
+    html[data-theme="dark"] .tree-star { filter: drop-shadow(0 0 4px #ffe27a) drop-shadow(0 0 9px #ffb52e); }
+
     /* ===== v25: Christmas theme · Pixel 3D (voxel) ===== */
 
     /* ---- title: extruded pixel letters + a santa hat on the "D" ---- */
@@ -1303,6 +1310,11 @@
     dialog[open] { animation: dialogIn39 .34s cubic-bezier(.2, .8, .3, 1); }
     dialog[open]::backdrop { animation: backdropIn39 .25s ease-out; }
     @media (prefers-reduced-motion: reduce) { dialog[open], dialog[open]::backdrop { animation: none; } }
+
+    /* v41: log-cabin buildings - window glow halos (soft by day, strong at night) + warm gradient panes */
+    .cab-halo { opacity: .22; pointer-events: none; }
+    html[data-theme="dark"] .scene .building-body .cab-halo { opacity: .95; }
+    html[data-theme="dark"] .scene .building-body .win.cab { fill: url(#cab-pane-n); stroke: #e08a1c; }
   </style>
 </head>
 <body>
@@ -1393,6 +1405,10 @@
             <feDropShadow dx="0" dy="18" stdDeviation="11" flood-color="#8a6a7a" flood-opacity=".24"/>
           </filter>
           <g id="xb-red"><rect x="-8" y="-8" width="16" height="16" fill="#ff5a4a" style="opacity:calc(var(--xl-halo,0) * .35)"/><rect x="-5.5" y="-5.5" width="11" height="11" fill="#ff5a4a" style="opacity:var(--xl-halo,0)"/><rect x="-2" y="-2" width="6" height="6" fill="#7a1418"/><rect x="-3" y="-3" width="6" height="6" fill="#e8392e"/><rect x="-3" y="-3" width="3" height="2" fill="#ffffff" fill-opacity=".62"/></g><g id="xb-green"><rect x="-8" y="-8" width="16" height="16" fill="#4be08a" style="opacity:calc(var(--xl-halo,0) * .35)"/><rect x="-5.5" y="-5.5" width="11" height="11" fill="#4be08a" style="opacity:var(--xl-halo,0)"/><rect x="-2" y="-2" width="6" height="6" fill="#145a2e"/><rect x="-3" y="-3" width="6" height="6" fill="#2fb566"/><rect x="-3" y="-3" width="3" height="2" fill="#ffffff" fill-opacity=".62"/></g><g id="xb-gold"><rect x="-8" y="-8" width="16" height="16" fill="#ffd96a" style="opacity:calc(var(--xl-halo,0) * .35)"/><rect x="-5.5" y="-5.5" width="11" height="11" fill="#ffd96a" style="opacity:var(--xl-halo,0)"/><rect x="-2" y="-2" width="6" height="6" fill="#8a5a00"/><rect x="-3" y="-3" width="6" height="6" fill="#ffcf3a"/><rect x="-3" y="-3" width="3" height="2" fill="#ffffff" fill-opacity=".62"/></g>
+        <g id="xb-cyan"><rect x="-8" y="-8" width="16" height="16" fill="#6ee7ff" style="opacity:calc(var(--xl-halo,0) * .35)"/><rect x="-5.5" y="-5.5" width="11" height="11" fill="#6ee7ff" style="opacity:var(--xl-halo,0)"/><rect x="-2" y="-2" width="6" height="6" fill="#0b4f66"/><rect x="-3" y="-3" width="6" height="6" fill="#2ec4e8"/><rect x="-3" y="-3" width="3" height="2" fill="#ffffff" fill-opacity=".62"/></g>
+          <linearGradient id="cab-pane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".55" stop-color="#ffd54f"/><stop offset="1" stop-color="#ff9800"/></linearGradient>
+          <linearGradient id="cab-pane-n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffd54f"/><stop offset="1" stop-color="#ff9800"/></linearGradient>
+          <radialGradient id="cab-glow"><stop offset="0" stop-color="#ffc247" stop-opacity=".95"/><stop offset=".55" stop-color="#ffb52e" stop-opacity=".45"/><stop offset="1" stop-color="#ffb52e" stop-opacity="0"/></radialGradient>
         </defs>
 
         <!-- sky -->
@@ -1482,6 +1498,7 @@
         <g id="roads"></g>
         <g id="buildings"></g>
         <g id="xmas-front"></g>
+        <g id="xmas-tree" aria-hidden="true" shape-rendering="crispEdges"></g>
         <!-- gift box easter egg -->
         <g id="gift" class="gift" role="button" tabindex="0" aria-label="Open the gift box" data-i18n-aria="gift_label" transform="translate(452 410)"><ellipse class="gift-shadow" cx="0" cy="-1" rx="22" ry="6" fill="#00000030"/><g class="gift-float"><rect class="hit" x="-30" y="-58" width="60" height="64"/><g class="gift-art" shape-rendering="crispEdges"><g class="gift-body"><rect x="-2" y="-40" width="4" height="2" fill="#4a1a22"/><rect x="-6" y="-38" width="4" height="2" fill="#4a1a22"/><rect x="-2" y="-38" width="4" height="2" fill="#5a1219"/><rect x="2" y="-38" width="4" height="2" fill="#4a1a22"/><rect x="-10" y="-36" width="4" height="2" fill="#4a1a22"/><rect x="-6" y="-36" width="12" height="2" fill="#5a1219"/><rect x="6" y="-36" width="4" height="2" fill="#4a1a22"/><rect x="-14" y="-34" width="4" height="2" fill="#4a1a22"/><rect x="-10" y="-34" width="20" height="2" fill="#5a1219"/><rect x="10" y="-34" width="4" height="2" fill="#4a1a22"/><rect x="-18" y="-32" width="4" height="2" fill="#4a1a22"/><rect x="-14" y="-32" width="28" height="2" fill="#5a1219"/><rect x="14" y="-32" width="4" height="2" fill="#4a1a22"/><rect x="-20" y="-30" width="2" height="2" fill="#4a1a22"/><rect x="-18" y="-30" width="36" height="2" fill="#5a1219"/><rect x="18" y="-30" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-28" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-28" width="2" height="2" fill="#d8362b"/><rect x="-18" y="-28" width="36" height="2" fill="#5a1219"/><rect x="18" y="-28" width="2" height="2" fill="#9a1d22"/><rect x="20" y="-28" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-26" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-26" width="6" height="2" fill="#d8362b"/><rect x="-14" y="-26" width="28" height="2" fill="#5a1219"/><rect x="14" y="-26" width="6" height="2" fill="#9a1d22"/><rect x="20" y="-26" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-24" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-24" width="8" height="2" fill="#d8362b"/><rect x="-12" y="-24" width="2" height="2" fill="#f5c030"/><rect x="-10" y="-24" width="20" height="2" fill="#5a1219"/><rect x="10" y="-24" width="2" height="2" fill="#c78a1d"/><rect x="12" y="-24" width="8" height="2" fill="#9a1d22"/><rect x="20" y="-24" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-22" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-22" width="8" height="2" fill="#d8362b"/><rect x="-12" y="-22" width="4" height="2" fill="#f5c030"/><rect x="-8" y="-22" width="2" height="2" fill="#d8362b"/><rect x="-6" y="-22" width="12" height="2" fill="#5a1219"/><rect x="6" y="-22" width="2" height="2" fill="#9a1d22"/><rect x="8" y="-22" width="4" height="2" fill="#c78a1d"/><rect x="12" y="-22" width="8" height="2" fill="#9a1d22"/><rect x="20" y="-22" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-20" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-20" width="8" height="2" fill="#d8362b"/><rect x="-12" y="-20" width="4" height="2" fill="#f5c030"/><rect x="-8" y="-20" width="6" height="2" fill="#d8362b"/><rect x="-2" y="-20" width="4" height="2" fill="#5a1219"/><rect x="2" y="-20" width="6" height="2" fill="#9a1d22"/><rect x="8" y="-20" width="4" height="2" fill="#c78a1d"/><rect x="12" y="-20" width="8" height="2" fill="#9a1d22"/><rect x="20" y="-20" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-18" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-18" width="8" height="2" fill="#d8362b"/><rect x="-12" y="-18" width="4" height="2" fill="#f5c030"/><rect x="-8" y="-18" width="8" height="2" fill="#d8362b"/><rect x="0" y="-18" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-18" width="4" height="2" fill="#c78a1d"/><rect x="12" y="-18" width="8" height="2" fill="#9a1d22"/><rect x="20" y="-18" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-16" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-16" width="8" height="2" fill="#d8362b"/><rect x="-12" y="-16" width="4" height="2" fill="#f5c030"/><rect x="-8" y="-16" width="8" height="2" fill="#d8362b"/><rect x="0" y="-16" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-16" width="4" height="2" fill="#c78a1d"/><rect x="12" y="-16" width="8" height="2" fill="#9a1d22"/><rect x="20" y="-16" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-14" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-14" width="8" height="2" fill="#d8362b"/><rect x="-12" y="-14" width="4" height="2" fill="#f5c030"/><rect x="-8" y="-14" width="8" height="2" fill="#d8362b"/><rect x="0" y="-14" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-14" width="4" height="2" fill="#c78a1d"/><rect x="12" y="-14" width="8" height="2" fill="#9a1d22"/><rect x="20" y="-14" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-12" width="2" height="2" fill="#4a1a22"/><rect x="-18" y="-12" width="6" height="2" fill="#d8362b"/><rect x="-12" y="-12" width="4" height="2" fill="#f5c030"/><rect x="-8" y="-12" width="8" height="2" fill="#d8362b"/><rect x="0" y="-12" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-12" width="4" height="2" fill="#c78a1d"/><rect x="12" y="-12" width="6" height="2" fill="#9a1d22"/><rect x="18" y="-12" width="2" height="2" fill="#4a1a22"/><rect x="-18" y="-10" width="4" height="2" fill="#4a1a22"/><rect x="-14" y="-10" width="2" height="2" fill="#d8362b"/><rect x="-12" y="-10" width="4" height="2" fill="#f5c030"/><rect x="-8" y="-10" width="8" height="2" fill="#d8362b"/><rect x="0" y="-10" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-10" width="4" height="2" fill="#c78a1d"/><rect x="12" y="-10" width="2" height="2" fill="#9a1d22"/><rect x="14" y="-10" width="4" height="2" fill="#4a1a22"/><rect x="-14" y="-8" width="4" height="2" fill="#4a1a22"/><rect x="-10" y="-8" width="2" height="2" fill="#f5c030"/><rect x="-8" y="-8" width="8" height="2" fill="#d8362b"/><rect x="0" y="-8" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-8" width="2" height="2" fill="#c78a1d"/><rect x="10" y="-8" width="4" height="2" fill="#4a1a22"/><rect x="-10" y="-6" width="4" height="2" fill="#4a1a22"/><rect x="-6" y="-6" width="6" height="2" fill="#d8362b"/><rect x="0" y="-6" width="6" height="2" fill="#9a1d22"/><rect x="6" y="-6" width="4" height="2" fill="#4a1a22"/><rect x="-6" y="-4" width="4" height="2" fill="#4a1a22"/><rect x="-2" y="-4" width="2" height="2" fill="#d8362b"/><rect x="0" y="-4" width="2" height="2" fill="#9a1d22"/><rect x="2" y="-4" width="4" height="2" fill="#4a1a22"/><rect x="-2" y="-2" width="4" height="2" fill="#4a1a22"/></g><g class="gift-glow"><rect x="-2" y="-36" width="4" height="2" fill="#ff9f2e"/><rect x="-6" y="-34" width="4" height="2" fill="#ff9f2e"/><rect x="-2" y="-34" width="4" height="2" fill="#ffe9a0"/><rect x="2" y="-34" width="4" height="2" fill="#ff9f2e"/><rect x="-10" y="-32" width="4" height="2" fill="#ff9f2e"/><rect x="-6" y="-32" width="12" height="2" fill="#ffe9a0"/><rect x="6" y="-32" width="4" height="2" fill="#ff9f2e"/><rect x="-14" y="-30" width="4" height="2" fill="#ff9f2e"/><rect x="-10" y="-30" width="20" height="2" fill="#ffe9a0"/><rect x="10" y="-30" width="4" height="2" fill="#ff9f2e"/><rect x="-14" y="-28" width="4" height="2" fill="#ff9f2e"/><rect x="-10" y="-28" width="20" height="2" fill="#ffe9a0"/><rect x="10" y="-28" width="4" height="2" fill="#ff9f2e"/><rect x="-10" y="-26" width="4" height="2" fill="#ff9f2e"/><rect x="-6" y="-26" width="12" height="2" fill="#ffe9a0"/><rect x="6" y="-26" width="4" height="2" fill="#ff9f2e"/><rect x="-6" y="-24" width="4" height="2" fill="#ff9f2e"/><rect x="-2" y="-24" width="4" height="2" fill="#ffe9a0"/><rect x="2" y="-24" width="4" height="2" fill="#ff9f2e"/><rect x="-2" y="-22" width="4" height="2" fill="#ff9f2e"/></g><g class="gift-burst"><rect class="cf" x="-2" y="-32" width="4" height="4" fill="#e0392e" style="--bx:-13px;--by:-30px;--r:-184deg;--t:1.11s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#2fa05a" style="--bx:-3px;--by:-33px;--r:130deg;--t:1.00s"/><rect class="cf" x="-2" y="-32" width="4" height="4" fill="#ffc93c" style="--bx:9px;--by:-72px;--r:-274deg;--t:1.08s"/><rect class="cf" x="-2" y="-32" width="4" height="4" fill="#ffffff" style="--bx:-19px;--by:-30px;--r:274deg;--t:0.98s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#ff7d68" style="--bx:19px;--by:-47px;--r:244deg;--t:0.87s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#5fd68a" style="--bx:12px;--by:-74px;--r:289deg;--t:0.98s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#e0392e" style="--bx:24px;--by:-28px;--r:-143deg;--t:1.00s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#2fa05a" style="--bx:38px;--by:-55px;--r:303deg;--t:1.03s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#ffc93c" style="--bx:-46px;--by:-36px;--r:171deg;--t:1.15s"/><rect class="cf" x="-2" y="-32" width="4" height="4" fill="#ffffff" style="--bx:13px;--by:-54px;--r:401deg;--t:0.95s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#ff7d68" style="--bx:-16px;--by:-75px;--r:-157deg;--t:0.88s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#5fd68a" style="--bx:40px;--by:-39px;--r:-397deg;--t:1.11s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#e0392e" style="--bx:-30px;--by:-45px;--r:231deg;--t:0.93s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#2fa05a" style="--bx:-4px;--by:-43px;--r:233deg;--t:0.98s"/><rect class="cf" x="-2" y="-32" width="4" height="4" fill="#ffc93c" style="--bx:38px;--by:-64px;--r:362deg;--t:1.05s"/><rect class="cf" x="-2" y="-32" width="4" height="4" fill="#ffffff" style="--bx:32px;--by:-31px;--r:-173deg;--t:1.02s"/><rect class="cf" x="-2" y="-32" width="4" height="4" fill="#ff7d68" style="--bx:-40px;--by:-36px;--r:-139deg;--t:1.08s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#5fd68a" style="--bx:38px;--by:-64px;--r:-304deg;--t:0.83s"/></g><g class="gift-lid"><rect x="-2" y="-50" width="4" height="2" fill="#4a1a22"/><rect x="-8" y="-48" width="6" height="2" fill="#4a1a22"/><rect x="-2" y="-48" width="4" height="2" fill="#ff7d68"/><rect x="2" y="-48" width="8" height="2" fill="#4a1a22"/><rect x="-10" y="-46" width="2" height="2" fill="#4a1a22"/><rect x="-8" y="-46" width="8" height="2" fill="#c78a1d"/><rect x="0" y="-46" width="2" height="2" fill="#ff7d68"/><rect x="2" y="-46" width="8" height="2" fill="#c78a1d"/><rect x="10" y="-46" width="2" height="2" fill="#4a1a22"/><rect x="-14" y="-44" width="4" height="2" fill="#4a1a22"/><rect x="-10" y="-44" width="2" height="2" fill="#c78a1d"/><rect x="-8" y="-44" width="4" height="2" fill="#f5c030"/><rect x="-4" y="-44" width="2" height="2" fill="#ffe27a"/><rect x="-2" y="-44" width="2" height="2" fill="#f5c030"/><rect x="0" y="-44" width="2" height="2" fill="#c78a1d"/><rect x="2" y="-44" width="2" height="2" fill="#f5c030"/><rect x="4" y="-44" width="2" height="2" fill="#ffe27a"/><rect x="6" y="-44" width="4" height="2" fill="#f5c030"/><rect x="10" y="-44" width="2" height="2" fill="#c78a1d"/><rect x="12" y="-44" width="2" height="2" fill="#4a1a22"/><rect x="-18" y="-42" width="4" height="2" fill="#4a1a22"/><rect x="-14" y="-42" width="2" height="2" fill="#ff7d68"/><rect x="-12" y="-42" width="2" height="2" fill="#ffe27a"/><rect x="-10" y="-42" width="2" height="2" fill="#c78a1d"/><rect x="-8" y="-42" width="2" height="2" fill="#f5c030"/><rect x="-6" y="-42" width="2" height="2" fill="#ffe27a"/><rect x="-4" y="-42" width="2" height="2" fill="#f5c030"/><rect x="-2" y="-42" width="2" height="2" fill="#ff7d68"/><rect x="0" y="-42" width="2" height="2" fill="#c78a1d"/><rect x="2" y="-42" width="2" height="2" fill="#ff7d68"/><rect x="4" y="-42" width="2" height="2" fill="#f5c030"/><rect x="6" y="-42" width="2" height="2" fill="#ffe27a"/><rect x="8" y="-42" width="2" height="2" fill="#f5c030"/><rect x="10" y="-42" width="2" height="2" fill="#c78a1d"/><rect x="12" y="-42" width="2" height="2" fill="#ff7d68"/><rect x="14" y="-42" width="4" height="2" fill="#4a1a22"/><rect x="-22" y="-40" width="4" height="2" fill="#4a1a22"/><rect x="-18" y="-40" width="10" height="2" fill="#ff7d68"/><rect x="-8" y="-40" width="4" height="2" fill="#c78a1d"/><rect x="-4" y="-40" width="2" height="2" fill="#f5c030"/><rect x="-2" y="-40" width="2" height="2" fill="#ffe27a"/><rect x="0" y="-40" width="2" height="2" fill="#f5c030"/><rect x="2" y="-40" width="2" height="2" fill="#ffe27a"/><rect x="4" y="-40" width="2" height="2" fill="#f5c030"/><rect x="6" y="-40" width="6" height="2" fill="#c78a1d"/><rect x="12" y="-40" width="6" height="2" fill="#ff7d68"/><rect x="18" y="-40" width="4" height="2" fill="#4a1a22"/><rect x="-24" y="-38" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-38" width="16" height="2" fill="#ff7d68"/><rect x="-6" y="-38" width="6" height="2" fill="#c78a1d"/><rect x="0" y="-38" width="2" height="2" fill="#f5c030"/><rect x="2" y="-38" width="6" height="2" fill="#c78a1d"/><rect x="8" y="-38" width="14" height="2" fill="#ff7d68"/><rect x="22" y="-38" width="2" height="2" fill="#4a1a22"/><rect x="-24" y="-36" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-36" width="4" height="2" fill="#d8362b"/><rect x="-18" y="-36" width="10" height="2" fill="#ff7d68"/><rect x="-8" y="-36" width="16" height="2" fill="#ffe27a"/><rect x="8" y="-36" width="10" height="2" fill="#ff7d68"/><rect x="18" y="-36" width="4" height="2" fill="#9a1d22"/><rect x="22" y="-36" width="2" height="2" fill="#4a1a22"/><rect x="-24" y="-34" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-34" width="8" height="2" fill="#d8362b"/><rect x="-14" y="-34" width="2" height="2" fill="#ff7d68"/><rect x="-12" y="-34" width="8" height="2" fill="#ffe27a"/><rect x="-4" y="-34" width="8" height="2" fill="#ff7d68"/><rect x="4" y="-34" width="8" height="2" fill="#ffe27a"/><rect x="12" y="-34" width="2" height="2" fill="#ff7d68"/><rect x="14" y="-34" width="8" height="2" fill="#9a1d22"/><rect x="22" y="-34" width="2" height="2" fill="#4a1a22"/><rect x="-24" y="-32" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-32" width="8" height="2" fill="#d8362b"/><rect x="-14" y="-32" width="4" height="2" fill="#f5c030"/><rect x="-10" y="-32" width="2" height="2" fill="#ffe27a"/><rect x="-8" y="-32" width="16" height="2" fill="#ff7d68"/><rect x="8" y="-32" width="2" height="2" fill="#ffe27a"/><rect x="10" y="-32" width="4" height="2" fill="#c78a1d"/><rect x="14" y="-32" width="8" height="2" fill="#9a1d22"/><rect x="22" y="-32" width="2" height="2" fill="#4a1a22"/><rect x="-24" y="-30" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-30" width="8" height="2" fill="#d8362b"/><rect x="-14" y="-30" width="6" height="2" fill="#f5c030"/><rect x="-8" y="-30" width="2" height="2" fill="#d8362b"/><rect x="-6" y="-30" width="12" height="2" fill="#ff7d68"/><rect x="6" y="-30" width="2" height="2" fill="#9a1d22"/><rect x="8" y="-30" width="6" height="2" fill="#c78a1d"/><rect x="14" y="-30" width="8" height="2" fill="#9a1d22"/><rect x="22" y="-30" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-28" width="4" height="2" fill="#4a1a22"/><rect x="-18" y="-28" width="4" height="2" fill="#d8362b"/><rect x="-14" y="-28" width="6" height="2" fill="#f5c030"/><rect x="-8" y="-28" width="6" height="2" fill="#d8362b"/><rect x="-2" y="-28" width="4" height="2" fill="#ff7d68"/><rect x="2" y="-28" width="6" height="2" fill="#9a1d22"/><rect x="8" y="-28" width="6" height="2" fill="#c78a1d"/><rect x="14" y="-28" width="4" height="2" fill="#9a1d22"/><rect x="18" y="-28" width="4" height="2" fill="#4a1a22"/><rect x="-18" y="-26" width="4" height="2" fill="#4a1a22"/><rect x="-14" y="-26" width="6" height="2" fill="#f5c030"/><rect x="-8" y="-26" width="8" height="2" fill="#d8362b"/><rect x="0" y="-26" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-26" width="6" height="2" fill="#c78a1d"/><rect x="14" y="-26" width="4" height="2" fill="#4a1a22"/><rect x="-14" y="-24" width="4" height="2" fill="#4a1a22"/><rect x="-10" y="-24" width="2" height="2" fill="#f5c030"/><rect x="-8" y="-24" width="8" height="2" fill="#d8362b"/><rect x="0" y="-24" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-24" width="2" height="2" fill="#c78a1d"/><rect x="10" y="-24" width="4" height="2" fill="#4a1a22"/><rect x="-10" y="-22" width="4" height="2" fill="#4a1a22"/><rect x="-6" y="-22" width="6" height="2" fill="#d8362b"/><rect x="0" y="-22" width="6" height="2" fill="#9a1d22"/><rect x="6" y="-22" width="4" height="2" fill="#4a1a22"/><rect x="-6" y="-20" width="4" height="2" fill="#4a1a22"/><rect x="-2" y="-20" width="2" height="2" fill="#d8362b"/><rect x="0" y="-20" width="2" height="2" fill="#9a1d22"/><rect x="2" y="-20" width="4" height="2" fill="#4a1a22"/><rect x="-2" y="-18" width="4" height="2" fill="#4a1a22"/></g></g></g></g>
 
@@ -1822,59 +1839,260 @@
       }
     }
 
-    // GitHub: a cosy home for a tinkerer, with a chimney, a garage and a screen glowing in the attic
-    function designWorkshop(body, b, h) {
-      const { x, y, w } = b;
-      el("rect", { x: x + 6, y: y + 36, width: w - 12, height: h - 36, fill: "#6f7f94", stroke: LINE, "stroke-width": 4 }, body);
-      for (let i = 0; i < 4; i++) el("line", { x1: x + 8, y1: y + 52 + i * 16, x2: x + w - 8, y2: y + 52 + i * 16, stroke: "#8494a8", "stroke-width": 2 }, body);
-      el("rect", { x: x + w - 46, y: y, width: 14, height: 30, fill: "#9b5a47", stroke: LINE, "stroke-width": 3 }, body);
-      el("rect", { x: x + w - 48, y: y - 4, width: 18, height: 6, fill: "#7d4637", stroke: LINE, "stroke-width": 2 }, body);
-      [0, 1, 2].forEach((i) => el("circle", { class: "smoke", style: `animation-delay:${i * 1.05}s`, cx: x + w - 39, cy: y - 8, r: 4, fill: "#e9e6ee" }, body));
-      roof(body, b, "#8a4f3f", y - 6, y + 42);
-      el("circle", { class: "win", cx: x + w / 2 - 14, cy: y + 26, r: 8, fill: "#9fe8d8", stroke: LINE, "stroke-width": 3 }, body);
-      el("line", { x1: x + w / 2 - 22, y1: y + 26, x2: x + w / 2 - 6, y2: y + 26, stroke: LINE, "stroke-width": 2 }, body);
-      el("line", { x1: x + w / 2 - 14, y1: y + 18, x2: x + w / 2 - 14, y2: y + 34, stroke: LINE, "stroke-width": 2 }, body);
-      lit(body, x + 12, y + 58, 34, 28);
-      curtains(body, x + 12, y + 58, 34, 28, "#d9574a");
-      flowerBox(body, x + 10, y + 88, 38, ["#ff8fa3", "#fff4df"]);
-      el("rect", { x: x + 56, y: y + 74, width: 24, height: h - 74, fill: "#a46a3f", stroke: LINE, "stroke-width": 3 }, body);
-      el("circle", { cx: x + 75, cy: y + 100, r: 1.8, fill: "#ffd17a" }, body);
-      el("rect", { x: x + 61, y: y + 80, width: 14, height: 10, fill: "#ffe6a6", stroke: LINE, "stroke-width": 1.5 }, body);
-      plate(body, x + 60, y + 62);
-      el("circle", { class: "win lit", cx: x + 50, cy: y + 82, r: 2.6, fill: "#ffd17a" }, body);
-      doormat(body, x + 68, y + h);
-      el("rect", { x: x + w - 56, y: y + 76, width: 44, height: h - 76, fill: "#4a5568", stroke: LINE, "stroke-width": 3 }, body);
-      for (let i = 0; i < 4; i++) el("rect", { x: x + w - 56, y: y + 84 + i * 9, width: 44, height: 2, fill: "#66728a" }, body);
-      mailbox(body, x + w + 10, y + h);
+    // ===== v41: warm 16-bit log cabins - plank walls, snowy pitched roofs, glowing windows, wreathed doors =====
+    const WOOD = { dk: "#5d3a1a", md: "#7c4d25", lt: "#9e6333", hi: "#c08545" };
+    const SNOWC = { w: "#ffffff", m: "#e8f0ff", s: "#b9cbea", d: "#8da5d2" };
+    const XC = ["red", "gold", "green", "cyan", "gold"];   // fairy-light colours for the cabins
+    const rc = (p, x, y, w, h, fill, o) => el("rect", Object.assign({ x, y, width: w, height: h, fill }, o), p);
+    const dly = () => `animation-delay:${(Math.random() * 4).toFixed(2)}s`;
+
+    // fluffy snow lump resting on a surface line (x,y = left end of the line, w wide, rises about hgt)
+    function snowLump(p, x, y, w, hgt = 4) {
+      const n = Math.max(2, Math.round(w / 7)), sw = w / n;
+      let d = `M${x} ${y + 2} V${y}`;
+      for (let k = 0; k < n; k++) d += ` q${sw / 2} ${-2 * (hgt + (k % 2) * 1.5)} ${sw} 0`;
+      d += ` V${y + 2} Z`;
+      el("path", { d, fill: SNOWC.w }, p);
+      rc(p, x, y + 0.5, w, 2, SNOWC.s);
+    }
+    const blob = (p, cx, cy, r) => {
+      el("circle", { cx, cy: cy + 1.6, r, fill: SNOWC.s }, p);
+      el("circle", { cx, cy, r, fill: SNOWC.w }, p);
+    };
+
+    // horizontal timber planks with grain, butt joints and a dark outline
+    function plankWall(p, x, y0, w, y1) {
+      rc(p, x, y0, w, y1 - y0, WOOD.md);
+      const rows = Math.ceil((y1 - y0) / 9);
+      for (let i = 0; i < rows; i++) {
+        const ry = y0 + i * 9, rh = Math.min(9, y1 - ry);
+        rc(p, x, ry, w, rh, i % 2 ? WOOD.md : WOOD.lt);
+        rc(p, x, ry, w, 1.5, WOOD.hi, { opacity: ".45" });
+        rc(p, x, ry + rh - 1.5, w, 1.5, WOOD.dk);
+        for (let gx = x + 9 + ((i * 13) % 19); gx < x + w - 14; gx += 31) rc(p, gx, ry + 3.5, 7, 1.2, WOOD.dk, { opacity: ".4" });
+        const jx = x + 14 + ((i * 47) % Math.max(12, w - 30));
+        rc(p, jx, ry, 1.5, rh - 1.5, WOOD.dk, { opacity: ".7" });
+      }
+      el("rect", { x, y: y0, width: w, height: y1 - y0, fill: "none", stroke: LINE, "stroke-width": 3 }, p);
+    }
+    const beam = (p, x, y0, y1) => {   // vertical corner post
+      rc(p, x, y0, 7, y1 - y0, WOOD.dk, { stroke: LINE, "stroke-width": 2 });
+      rc(p, x + 1.5, y0 + 1, 2, y1 - y0 - 2, WOOD.lt);
+    };
+    function plinth(p, x, y, w) {   // stone foot of the cabin
+      rc(p, x - 2, y, w + 4, 8, "#7d7787", { stroke: LINE, "stroke-width": 2 });
+      rc(p, x - 1, y + 1, w + 2, 2, "#a8a2b6");
+      for (let k = 7; k < w - 4; k += 11 + (k % 3)) rc(p, x + k, y + 2, 1.5, 6, "#4f4a58");
+    }
+    function drifts(p, b, h) {   // little snow banks around the foot of the walls
+      const by = b.y + h;
+      [[b.x + 6, 15], [b.x + b.w - 6, 15], [b.x + b.w / 2 + 28, 9]].forEach(([dx, rx]) => {
+        el("ellipse", { cx: dx, cy: by + 1.5, rx, ry: 4.5, fill: SNOWC.s }, p);
+        el("ellipse", { cx: dx, cy: by, rx, ry: 4.5, fill: SNOWC.w }, p);
+      });
     }
 
-    // Instagram: a cottage with shutters, flower boxes, a wreath, a picket fence and a cat on the roof
-    function designCafe(body, b, h) {
-      const { x, y, w } = b;
-      el("rect", { x: x + 6, y: y + 36, width: w - 12, height: h - 36, fill: "#d98a5a", stroke: LINE, "stroke-width": 4 }, body);
-      roof(body, b, "#b8472f", y - 4, y + 42);
-      el("circle", { class: "win lit", cx: x + w / 2, cy: y + 26, r: 8, fill: "#ffe6a6", stroke: LINE, "stroke-width": 3 }, body);
-      for (let i = 0; i < 9; i++) {
-        const [l, r] = roofX(b, y + 40, y - 4, y + 42);
-        el("circle", { class: "win lit", style: `animation-delay:${(i * 0.3).toFixed(1)}s`, cx: l + 6 + (i * (r - l - 12)) / 8, cy: y + 44, r: 2.2, fill: "#ffd17a" }, body);
-      }
-      [x + 14, x + w - 46].forEach((wx, k) => {
-        el("rect", { x: wx - 8, y: y + 58, width: 7, height: 32, fill: "#4f8a5a", stroke: LINE, "stroke-width": 2 }, body);
-        el("rect", { x: wx + 32 + 1, y: y + 58, width: 7, height: 32, fill: "#4f8a5a", stroke: LINE, "stroke-width": 2 }, body);
-        lit(body, wx, y + 58, 32, 32);
-        curtains(body, wx, y + 58, 32, 32, k ? "#fff4df" : "#f4b6c2");
-        flowerBox(body, wx - 2, y + 92, 36, ["#ff7a9a", "#ffd17a", "#fff4df"]);
+    function wreath(p, cx, cy, r = 6.5) {   // green ring, red + gold berries, red bow
+      el("circle", { cx, cy, r, fill: "none", stroke: "#1b5e2b", "stroke-width": 5 }, p);
+      el("circle", { cx, cy, r, fill: "none", stroke: "#43b05a", "stroke-width": 2.4, "stroke-dasharray": "3 2" }, p);
+      [[-1, 0], [0.55, -0.85], [0.7, 0.7], [-0.65, -0.75]].forEach(([ux, uy], i) => el("circle", { cx: cx + ux * r, cy: cy + uy * r, r: 1.5, fill: i % 2 ? "#ffd54f" : "#e8392e" }, p));
+      const by = cy + r + 1;
+      el("path", { d: `M${cx} ${by} l-5 -3.5 v7 Z M${cx} ${by} l5 -3.5 v7 Z`, fill: "#e8392e", stroke: "#7a1418", "stroke-width": 1 }, p);
+      rc(p, cx - 1.5, by - 1.5, 3, 3, "#b71c1c");
+    }
+    function lantern(p, x, y) {   // small wall lantern that throws warm light
+      el("circle", { class: "cab-halo", cx: x, cy: y, r: 12, fill: "url(#cab-glow)" }, p);
+      rc(p, x - 1, y - 9, 2, 4, "#2a1a0e");
+      rc(p, x - 4, y - 6, 8, 12, "#2a1a0e");
+      el("rect", { class: "win lit cab", style: dly(), x: x - 2.5, y: y - 4.5, width: 5, height: 8, fill: "url(#cab-pane)" }, p);
+      rc(p, x - 4, y - 8, 8, 2, SNOWC.w);
+    }
+
+    // glowing golden-amber paned window: halo, optional shutters, wooden frame, cross bars, sill / flower box, snow on top
+    function cabWin(p, x, y, w, h, o = {}) {
+      rc(p, x - 9, y - 9, w + 18, h + 18, "url(#cab-glow)", { class: "cab-halo" });
+      if (o.shut) [x - 7, x + w + 1].forEach((sx) => {
+        rc(p, sx, y - 2, 6, h + 4, o.shut, { stroke: LINE, "stroke-width": 1.5 });
+        for (let k = 0; k < 4; k++) rc(p, sx + 1, y + 1 + k * ((h + 1) / 4), 4, 1.2, "#00000050");
       });
-      const cx = x + w / 2;
-      el("rect", { x: cx - 12, y: y + 72, width: 24, height: h - 72, fill: "#5b8a8a", stroke: LINE, "stroke-width": 3 }, body);
-      el("circle", { cx, cy: y + 86, r: 6, fill: "none", stroke: "#ff7a9a", "stroke-width": 2.6 }, body);
-      el("circle", { cx: cx + 7, cy: y + 100, r: 1.8, fill: "#ffd17a" }, body);
-      doormat(body, cx, y + h);
-      [cx - 20, cx + 20].forEach((lx) => el("circle", { class: "win lit", cx: lx, cy: y + 84, r: 2.6, fill: "#ffd17a" }, body));
-      for (let i = 0; i < 4; i++) el("rect", { x: x - 26 + i * 7, y: y + h - 16, width: 4, height: 16, fill: "#f4efe6", stroke: LINE, "stroke-width": 1.5 }, body);
-      el("rect", { x: x - 26, y: y + h - 12, width: 25, height: 2.5, fill: "#e0d6c4" }, body);
-      mailbox(body, x + w + 10, y + h);
-      // the cat on the roof
+      rc(p, x - 3, y - 3, w + 6, h + 6, WOOD.dk, { stroke: LINE, "stroke-width": 2 });
+      el("rect", { class: "win lit cab", style: dly(), x, y, width: w, height: h, fill: "url(#cab-pane)", stroke: "#a85a12", "stroke-width": 1.5 }, p);
+      rc(p, x + w / 2 - 1, y, 2, h, WOOD.dk);
+      rc(p, x, y + h / 2 - 1, w, 2, WOOD.dk);
+      rc(p, x + 2, y + 2, 5, 2, "#fff6c2", { opacity: ".85" });
+      rc(p, x + 2, y + 2, 2, 6, "#fff6c2", { opacity: ".85" });
+      if (o.box) flowerBox(p, x - 4, y + h + 3, w + 8, o.box);
+      else rc(p, x - 5, y + h + 3, w + 10, 4, WOOD.lt, { stroke: LINE, "stroke-width": 1.5 });
+      snowLump(p, x - 5, y - 3, w + 10, 3.5);
+    }
+    function cabRound(p, cx, cy, r) {   // round attic window
+      el("circle", { class: "cab-halo", cx, cy, r: r + 10, fill: "url(#cab-glow)" }, p);
+      el("circle", { cx, cy, r: r + 3, fill: WOOD.dk, stroke: LINE, "stroke-width": 2 }, p);
+      el("circle", { class: "win lit cab", style: dly(), cx, cy, r, fill: "url(#cab-pane)", stroke: "#a85a12", "stroke-width": 1.5 }, p);
+      rc(p, cx - 1, cy - r, 2, r * 2, WOOD.dk);
+      rc(p, cx - r, cy - 1, r * 2, 2, WOOD.dk);
+    }
+    // plank front door: frame, cross rail, brass knob, snowy lintel, stone step and a Christmas wreath
+    function cabDoor(p, cx, y, h, o = {}) {
+      const dw = o.w || 24, dh = o.h || 44, dx = cx - dw / 2, dy = y + h - dh;
+      rc(p, dx - 4, dy - 4, dw + 8, dh + 4, WOOD.dk, { stroke: LINE, "stroke-width": 2.5 });
+      for (let k = 0; k * 6 < dw; k++) {
+        const kw = Math.min(6, dw - k * 6);
+        rc(p, dx + k * 6, dy, kw, dh, k % 2 ? WOOD.md : WOOD.lt);
+        rc(p, dx + k * 6 + kw - 1, dy, 1, dh, WOOD.dk);
+      }
+      rc(p, dx, dy + dh * 0.5, dw, 3, WOOD.dk);
+      rc(p, dx, dy + dh * 0.5, dw, 1, WOOD.hi, { opacity: ".6" });
+      el("rect", { x: dx, y: dy, width: dw, height: dh, fill: "none", stroke: LINE, "stroke-width": 2 }, p);
+      el("circle", { cx: dx + dw - 4.5, cy: dy + dh * 0.68, r: 1.8, fill: "#ffd54f" }, p);
+      rc(p, dx - 7, dy - 9, dw + 14, 5, WOOD.lt, { stroke: LINE, "stroke-width": 1.5 });
+      if (!o.noSnow) snowLump(p, dx - 7, dy - 9, dw + 14, 3.5);
+      rc(p, dx - 4, y + h - 2, dw + 8, 3, "#8a8494", { stroke: LINE, "stroke-width": 1 });
+      wreath(p, cx, dy + (o.wy || 15), o.wr || 6.5);
+    }
+    function barnDoor(p, x, y, w, h) {   // wide braced workshop door hung from a rail
+      rc(p, x - 3, y - 3, w + 6, h + 3, WOOD.dk, { stroke: LINE, "stroke-width": 2.5 });
+      for (let k = 0; k * 7 < w; k++) {
+        const kw = Math.min(7, w - k * 7);
+        rc(p, x + k * 7, y, kw, h, k % 2 ? WOOD.md : WOOD.lt);
+        rc(p, x + k * 7 + kw - 1, y, 1, h, WOOD.dk);
+      }
+      rc(p, x + w / 2 - 1, y, 2, h, WOOD.dk);
+      el("path", { d: `M${x + 2} ${y + 2} L${x + w / 2 - 2} ${y + h - 2} M${x + w / 2 - 2} ${y + 2} L${x + 2} ${y + h - 2} M${x + w / 2 + 2} ${y + 2} L${x + w - 2} ${y + h - 2} M${x + w - 2} ${y + 2} L${x + w / 2 + 2} ${y + h - 2}`, stroke: WOOD.dk, "stroke-width": 2.4, fill: "none" }, p);
+      el("rect", { x, y, width: w, height: h, fill: "none", stroke: LINE, "stroke-width": 2 }, p);
+      rc(p, x - 4, y - 8, w + 8, 4, "#4a4a58", { stroke: LINE, "stroke-width": 1.5 });
+      snowLump(p, x - 4, y - 8, w + 8, 3.5);
+      [x + 4, x + w - 8].forEach((rx) => rc(p, rx, y - 6, 4, 4, "#8a8a98"));
+    }
+    function shrub(p, x, y) {   // snowy little fir with baubles
+      rc(p, x - 2, y - 3, 4, 4, "#4a3129");
+      el("path", { d: `M${x - 10} ${y - 2} L${x} ${y - 24} L${x + 10} ${y - 2} Z`, fill: "#2e7d46", stroke: LINE, "stroke-width": 2, "stroke-linejoin": "round" }, p);
+      el("path", { d: `M${x - 5} ${y - 13} L${x} ${y - 24} L${x + 5} ${y - 13} L${x + 2.5} ${y - 14.5} L${x} ${y - 11.5} L${x - 2.5} ${y - 14.5} Z`, fill: SNOWC.w }, p);
+      [[-3, -8], [3, -5], [-1, -3]].forEach(([dx, dy], i) => el("circle", { cx: x + dx, cy: y + dy, r: 1.4, fill: i % 2 ? "#ffd54f" : "#e8392e" }, p));
+    }
+    const mail2 = (p, x, y) => { mailbox(p, x, y); snowLump(p, x - 8, y - 28, 16, 3); };
+
+    // brick chimney whose foot hides behind the roof; snow cap on top (smoke optional)
+    function cabChimney(body, b, cxp, topY, roofTop, roofBase, smoke) {
+      const cw = 15, half = b.w / 2 + 6, mid = b.x + b.w / 2;
+      const ry = (xx) => roofTop + (roofBase - roofTop) * Math.min(1, Math.abs(xx - mid) / half);
+      const bot = Math.max(ry(cxp), ry(cxp + cw)) + 8;
+      rc(body, cxp, topY, cw, bot - topY, "#a8442e", { stroke: LINE, "stroke-width": 2.5 });
+      for (let yy = topY + 5, r = 0; yy < bot; yy += 5, r++) {
+        rc(body, cxp, yy, cw, 1.2, "#6e2a1e");
+        for (let xx = cxp + 3 + (r % 2) * 4; xx < cxp + cw - 1; xx += 8) rc(body, xx, yy - 4.5, 1.2, 4.5, "#6e2a1e");
+      }
+      rc(body, cxp + 2, topY + 2, 3, bot - topY - 4, "#c8644a", { opacity: ".5" });
+      rc(body, cxp - 2, topY - 3, cw + 4, 5, "#5a2a20", { stroke: LINE, "stroke-width": 2 });
+      snowLump(body, cxp - 2, topY - 3, cw + 4, 4.5);
+      if (smoke) [0, 1, 2].forEach((i) => el("circle", { class: "smoke", style: `animation-delay:${i * 1.05}s`, cx: cxp + cw / 2, cy: topY - 10, r: 4, fill: "#e9e6ee" }, body));
+    }
+
+    // pitched shingle roof, wooden eave beam, thick fluffy snow that overhangs the eaves
+    function cabRoof(body, b, top, base, col) {
+      const { x, w } = b, H = base - top;
+      const L = [x - 6, base], P = [x + w / 2, top], R = [x + w + 6, base];
+      const tri = `M${L} L${P} L${R} Z`;
+      const cid = "cab-rc-" + b.key;
+      el("path", { d: tri }, el("clipPath", { id: cid }, body));
+      el("path", { d: tri, fill: col.a, stroke: LINE, "stroke-width": 4, "stroke-linejoin": "round" }, body);
+      const sg = el("g", { "clip-path": `url(#${cid})` }, body);
+      for (let yy = top + 10, r = 0; yy < base + 2; yy += 8, r++) {
+        rc(sg, x - 8, yy, w + 16, 1.6, col.d);
+        for (let xx = x - 8 + (r % 2) * 6; xx < x + w + 8; xx += 12) rc(sg, xx, yy - 8, 1.4, 8, col.d, { opacity: ".7" });
+      }
+      rc(body, x - 8, base - 2, w + 16, 6, WOOD.dk, { stroke: LINE, "stroke-width": 2 });
+      rc(body, x - 7, base - 1, w + 14, 1.5, WOOD.hi, { opacity: ".5" });
+      const rim = (dy, sw, c) => el("path", { d: `M${L[0] - 1} ${L[1] + dy} L${P[0]} ${P[1] + dy} L${R[0] + 1} ${R[1] + dy}`, fill: "none", stroke: c, "stroke-width": sw, "stroke-linecap": "round", "stroke-linejoin": "round" }, body);
+      rim(3.5, 10, SNOWC.s);
+      const y0 = top + H * 0.55;
+      const [l0, r0] = roofX(b, y0, top, base);
+      const n = Math.max(4, Math.round((r0 - l0) / 13)), sw = (r0 - l0) / n;
+      let d = `M${l0} ${y0}`;
+      for (let k = 0; k < n; k++) d += ` q${sw / 2} ${10 + (k % 2) * 4} ${sw} 0`;
+      d += ` L${P[0]} ${P[1]} Z`;
+      el("path", { d, fill: SNOWC.s, transform: "translate(0 2.5)" }, body);
+      el("path", { d, fill: SNOWC.w }, body);
+      rim(1.5, 8, SNOWC.w);
+      [[0.1, 5.2], [0.36, 4.4], [0.62, 3.8]].forEach(([t, r]) => {
+        blob(body, L[0] + (P[0] - L[0]) * t - 2.5, L[1] + (P[1] - L[1]) * t + 2, r);
+        blob(body, R[0] + (P[0] - R[0]) * t + 2.5, R[1] + (P[1] - R[1]) * t + 2, r);
+      });
+      el("ellipse", { cx: L[0] - 1, cy: base + 2, rx: 8, ry: 5, fill: SNOWC.s }, body);
+      el("ellipse", { cx: L[0] - 1, cy: base + 0.5, rx: 8, ry: 5, fill: SNOWC.w }, body);
+      el("ellipse", { cx: R[0] + 1, cy: base + 2, rx: 8, ry: 5, fill: SNOWC.s }, body);
+      el("ellipse", { cx: R[0] + 1, cy: base + 0.5, rx: 8, ry: 5, fill: SNOWC.w }, body);
+    }
+
+    // chimney + plank walls + corner posts + stone foot + roof + snow banks (everything except windows / doors)
+    function cabinBase(body, b, h, o) {
+      const { x, y, w } = b, top = y + o.top, base = y + 42;
+      if (o.chim) cabChimney(body, b, o.chim.x, y + o.chim.top, top, base, o.chim.smoke);
+      const wx = x + 5, ww = w - 10, wb = y + h - 8;
+      plankWall(body, wx, y + 38, ww, wb);
+      beam(body, wx - 1, y + 38, wb);
+      beam(body, wx + ww - 6, y + 38, wb);
+      plinth(body, wx, wb, ww);
+      cabRoof(body, b, top, base, o.roof);
+      drifts(body, b, h);
+    }
+
+    // soft ground shadow: a blurred pool plus a skewed cast shadow falling toward the front-right
+    function cabShadow(p, b, cx, by) {
+      const w = b.w;
+      el("ellipse", { cx: cx + 4, cy: by + 9, rx: w / 2 + 24, ry: 13, fill: "#1e1650", opacity: ".14" }, p);
+      el("ellipse", { cx: cx + 3, cy: by + 7, rx: w / 2 + 14, ry: 9, fill: "#1e1650", opacity: ".2" }, p);
+      el("path", { d: `M${b.x + 4} ${by} L${b.x + w - 4} ${by} L${b.x + w + 24} ${by + 11} L${b.x + 22} ${by + 11} Z`, fill: "#1e1650", opacity: ".24" }, p);
+    }
+
+    // fairy lights: red / gold / green / cyan bulbs along both snowy roof edges plus a sagging garland under the front eave
+    function cabinLights(body, b, top, base) {
+      const set = xmasSet(body);
+      set.pal = XC;
+      const L = [b.x - 6, base], P = [b.x + b.w / 2, top], R = [b.x + b.w + 6, base];
+      const n = Math.max(4, Math.round(Math.hypot(P[0] - L[0], P[1] - L[1]) / 14));
+      const pts = [];
+      for (let k = 0; k <= n; k++) pts.push([L[0] + ((P[0] - L[0]) * k) / n, L[1] + ((P[1] - L[1]) * k) / n + 1]);
+      for (let k = 1; k <= n; k++) pts.push([P[0] + ((R[0] - P[0]) * k) / n, P[1] + ((R[1] - P[1]) * k) / n + 1]);
+      el("path", { d: `M${L[0]} ${L[1] + 1} L${P[0]} ${P[1] + 1} L${R[0]} ${R[1] + 1}` }, set.wire);
+      pts.forEach(([x, y]) => xmasBulb(set, x, y, 1.1));
+      const ey = base + 6, x1 = b.x - 2, x2 = b.x + b.w + 2;
+      const m = Math.max(2, Math.round((x2 - x1) / 24)), sw = (x2 - x1) / m;
+      let d = `M${x1} ${ey}`;
+      for (let s = 0; s < m; s++) {
+        const xa = x1 + s * sw;
+        d += ` Q${xa + sw / 2} ${ey + 10} ${xa + sw} ${ey}`;
+        [0.25, 0.5, 0.75].forEach((u) => xmasBulb(set, xa + sw * u, ey + 20 * u * (1 - u) + 2, 1));
+      }
+      el("path", { d }, set.wire);
+    }
+
+    // GitHub: log workshop with a smoking chimney, a round attic window and a braced barn door
+    function designWorkshop(body, b, h) {
+      const { x, y, w } = b, cx = x + w / 2;
+      cabinBase(body, b, h, { top: -6, roof: { a: "#7a3d2c", d: "#5a2a1f" }, chim: { x: x + w - 46, top: 2, smoke: true } });
+      cabRound(body, cx, y + 27, 8);
+      cabWin(body, x + 16, y + 60, 28, 26, { shut: "#2f6b45" });
+      cabDoor(body, x + 70, y, h);
+      lantern(body, x + 91, y + 84);
+      barnDoor(body, x + 98, y + 80, 38, h - 80);
+      mail2(body, x + w + 10, y + h);
+    }
+
+    // Instagram: cottage cabin with shutters, flower boxes, a picket fence and a cat on the roof
+    function designCafe(body, b, h) {
+      const { x, y, w } = b, cx = x + w / 2;
+      cabinBase(body, b, h, { top: -4, roof: { a: "#8d3a2b", d: "#652a1f" }, chim: { x: x + 24, top: 4 } });
+      cabRound(body, cx, y + 27, 8);
+      [x + 18, x + w - 50].forEach((wx, k) => cabWin(body, wx, y + 60, 32, 26, { shut: k ? "#2f6b45" : "#b3392d", box: ["#e8392e", "#fff4df", "#2fa05a"] }));
+      cabDoor(body, cx, y, h, { wr: 7 });
+      for (let i = 0; i < 4; i++) {
+        const fx = x - 26 + i * 7;
+        rc(body, fx, y + h - 16, 4, 16, "#f4efe6", { stroke: LINE, "stroke-width": 1.5 });
+        rc(body, fx - 0.5, y + h - 18.5, 5, 3, SNOWC.w);
+      }
+      rc(body, x - 26, y + h - 12, 25, 2.5, "#e0d6c4");
+      mail2(body, x + w + 10, y + h);
       const cxp = x + w / 2 + 26, cyp = y + 14;
       el("path", { class: "tail", d: `M${cxp - 8} ${cyp} q-10 -2 -9 -12`, fill: "none", stroke: "#2f2a36", "stroke-width": 3, "stroke-linecap": "round" }, body);
       el("ellipse", { cx: cxp, cy: cyp - 5, rx: 9, ry: 6, fill: "#2f2a36" }, body);
@@ -1883,75 +2101,50 @@
       el("circle", { cx: cxp + 11, cy: cyp - 10.5, r: 1, fill: "#ffd17a" }, body);
     }
 
-    // YouTube: a modern two-storey home for a creator, with a balcony, a dish and an ON AIR light
+    // YouTube: creator's cabin with a glowing ON AIR lamp in the gable, a roof dish and two snowy firs
     function designStudio(body, b, h) {
-      const { x, y, w } = b;
-      el("rect", { x, y: y + 28, width: w, height: 36, fill: "#b9714f", stroke: LINE, "stroke-width": 4 }, body);
-      el("rect", { x, y: y + 62, width: w, height: h - 62, fill: "#a9604a", stroke: LINE, "stroke-width": 4 }, body);
-      el("rect", { x: x - 8, y: y + 18, width: w + 16, height: 12, fill: "#3b3340", stroke: LINE, "stroke-width": 4 }, body);
-      el("rect", { x: x + w / 2 - 24, y: y - 2, width: 48, height: 20, fill: "#2b2430", stroke: LINE, "stroke-width": 3 }, body);
-      el("path", { d: `M${x + w / 2 - 17} ${y + 4} l0 8 l8 -4 Z`, fill: "#ff4b4b" }, body);
-      el("text", { class: "blink-dot", x: x + w / 2 - 5, y: y + 12, "font-family": "Press Start 2P, monospace", "font-size": 6, fill: "#ff6b6b" }, body).textContent = "ON AIR";
-      el("path", { d: `M${x + 10} ${y + 18} q10 -16 22 -6 M${x + 21} ${y + 12} L${x + 21} ${y + 18}`, fill: "none", stroke: "#cfd4de", "stroke-width": 3, "stroke-linecap": "round" }, body);
-      lit(body, x + 12, y + 36, w - 24, 22, "#ffe6a6");
-      curtains(body, x + 12, y + 36, w - 24, 22, "#7a86b8");
-      el("rect", { x: x - 4, y: y + 62, width: w + 8, height: 5, fill: "#3b3340" }, body);
-      for (let i = 0; i < 9; i++) el("rect", { x: x - 2 + i * ((w + 4) / 8), y: y + 56, width: 2, height: 7, fill: "#3b3340" }, body);
-      lit(body, x + 10, y + 76, 28, 24);
-      curtains(body, x + 10, y + 76, 28, 24, "#f4b6c2");
-      lit(body, x + w - 38, y + 76, 28, 24);
-      curtains(body, x + w - 38, y + 76, 28, 24, "#f4b6c2");
-      const cx = x + w / 2;
-      el("rect", { x: cx - 11, y: y + 78, width: 22, height: h - 78, fill: "#2d3a55", stroke: LINE, "stroke-width": 3 }, body);
-      el("rect", { x: cx - 8, y: y + 82, width: 5, height: h - 88, fill: "#4f6287" }, body);
-      el("circle", { cx: cx + 6, cy: y + 102, r: 1.6, fill: "#ffd17a" }, body);
-      plate(body, cx - 8, y + 66);
-      doormat(body, cx, y + h);
-      [x + 2, x + w - 14].forEach((px, i) => {
-        el("rect", { x: px, y: y + h - 14, width: 12, height: 14, fill: "#8a5a42", stroke: LINE, "stroke-width": 2 }, body);
-        el("circle", { cx: px + 6, cy: y + h - 18, r: 7, fill: i ? "#4f8a5a" : "#3f7d5c" }, body);
-      });
-      mailbox(body, x + w + 10, y + h);
+      const { x, y, w } = b, cx = x + w / 2;
+      cabinBase(body, b, h, { top: -2, roof: { a: "#a63a2c", d: "#7a281e" }, chim: { x: x + 18, top: 8 } });
+      const dx = x + w - 28, dy = y + 17;
+      rc(body, dx - 1, dy, 2.5, 7, "#8a8fa0");
+      el("path", { d: `M${dx - 8} ${dy - 7} Q${dx - 5} ${dy + 3} ${dx + 6} ${dy - 1} Z`, fill: "#dfe4ee", stroke: LINE, "stroke-width": 1.5, "stroke-linejoin": "round" }, body);
+      rc(body, dx + 1, dy - 9, 1.5, 7, "#8a8fa0");
+      rc(body, cx - 26, y + 17, 52, 13, "#2b2430", { stroke: LINE, "stroke-width": 2.5 });
+      el("circle", { class: "blink-dot", cx: cx - 20, cy: y + 23.5, r: 2.6, fill: "#ff4b4b" }, body);
+      el("text", { x: cx - 14, y: y + 26, "font-family": "Press Start 2P, monospace", "font-size": 6, fill: "#ff9a8a" }, body).textContent = "ON AIR";
+      cabWin(body, x + 14, y + 60, 28, 26, { shut: "#a8322a" });
+      cabWin(body, x + w - 42, y + 60, 28, 26, { shut: "#a8322a" });
+      cabDoor(body, cx, y, h);
+      shrub(body, x + 8, y + h + 1);
+      shrub(body, x + w - 8, y + h + 1);
+      mail2(body, x + w + 10, y + h);
     }
-    // LINE: a cream cottage with a green roof and a speech bubble in the gable
+
+    // LINE: green-roofed cabin with a LINE-green speech bubble in the gable
     function designChat(body, b, h) {
-      const { x, y, w } = b;
-      const cx = x + w / 2;
-      el("rect", { x: x + 6, y: y + 36, width: w - 12, height: h - 36, fill: "#f1e7d0", stroke: LINE, "stroke-width": 4 }, body);
-      roof(body, b, "#2fb86e", y - 6, y + 42);
+      const { x, y, w } = b, cx = x + w / 2;
+      cabinBase(body, b, h, { top: -6, roof: { a: "#2f6a47", d: "#1f4d33" }, chim: { x: x + w - 40, top: 4 } });
       el("path", {
         d: `M${cx - 10} ${y + 8} H${cx + 10} Q${cx + 17} ${y + 8} ${cx + 17} ${y + 15} V${y + 23} Q${cx + 17} ${y + 30} ${cx + 10} ${y + 30} H${cx - 2} L${cx - 8} ${y + 37} V${y + 30} H${cx - 10} Q${cx - 17} ${y + 30} ${cx - 17} ${y + 23} V${y + 15} Q${cx - 17} ${y + 8} ${cx - 10} ${y + 8} Z`,
-        fill: "#ffffff", stroke: LINE, "stroke-width": 2.5, "stroke-linejoin": "round",
+        fill: "#2fd06c", stroke: LINE, "stroke-width": 2.5, "stroke-linejoin": "round",
       }, body);
-      [-8, 0, 8].forEach((dx, i) => el("circle", { class: "blink-dot", style: `animation-delay:${i * 0.25}s`, cx: cx + dx, cy: y + 19, r: 2.2, fill: "#2fb86e" }, body));
-      [x + 14, x + w - 44].forEach((wx) => {
-        lit(body, wx, y + 60, 30, 28);
-        curtains(body, wx, y + 60, 30, 28, "#8fd8ae");
-        flowerBox(body, wx - 2, y + 90, 34, ["#ff8fa3", "#fff4df", "#ffd17a"]);
-      });
-      el("rect", { x: cx - 12, y: y + 74, width: 24, height: h - 74, fill: "#1fa35c", stroke: LINE, "stroke-width": 3 }, body);
-      el("rect", { x: cx - 8, y: y + 78, width: 5, height: h - 84, fill: "#4cc98a" }, body);
-      el("circle", { cx: cx + 6, cy: y + 100, r: 1.8, fill: "#ffd17a" }, body);
-      plate(body, cx - 8, y + 60);
-      doormat(body, cx, y + h);
-      [cx - 20, cx + 20].forEach((lx) => el("circle", { class: "win lit", cx: lx, cy: y + 84, r: 2.6, fill: "#ffd17a" }, body));
+      [-8, 0, 8].forEach((dx, i) => el("circle", { class: "blink-dot", style: `animation-delay:${i * 0.25}s`, cx: cx + dx, cy: y + 19, r: 2.2, fill: "#ffffff" }, body));
+      [x + 14, x + w - 42].forEach((wx) => cabWin(body, wx, y + 60, 28, 26, { shut: "#2fb86e", box: ["#e8392e", "#fff4df", "#ffd54f"] }));
+      cabDoor(body, cx, y, h);
     }
-    // My Lab: a narrow tech tower with a circuit band under the roof, glowing screens and a blinking antenna
+
+    // My Lab: narrow tower cabin with a roof dish, a blinking beacon and one wide glowing window
     function designLab(body, b, h) {
-      const { x, y, w } = b;
-      const cx = x + w / 2;
-      el("rect", { x: x + 6, y: y + 36, width: w - 12, height: h - 36, fill: "#5d6b8a", stroke: LINE, "stroke-width": 4 }, body);
-      roof(body, b, "#2f3e5c", y - 6, y + 42);
-      el("path", { d: `M${x + 8} ${y + 48} H${x + w - 8}`, fill: "none", stroke: "#9fe8d8", "stroke-width": 1.6, opacity: ".8" }, body);
-      [x + 8, x + w - 8].forEach((px) => el("circle", { cx: px, cy: y + 48, r: 2, fill: "#ffd17a" }, body));
-      lit(body, x + 8, y + 56, 14, 20, "#9fe8d8");
-      lit(body, x + w - 22, y + 56, 14, 20, "#9fe8d8");
-      el("rect", { x: cx - 8, y: y + 80, width: 16, height: h - 80, fill: "#2a3450", stroke: LINE, "stroke-width": 3 }, body);
-      lit(body, cx - 5, y + 86, 10, 8, "#ffd17a");
-      el("circle", { cx: cx + 4, cy: y + 102, r: 1.4, fill: "#ffd17a" }, body);
-      el("line", { x1: cx, y1: y - 6, x2: cx, y2: y - 22, stroke: LINE, "stroke-width": 3 }, body);
-      el("circle", { class: "blink-dot", cx, cy: y - 24, r: 3, fill: "#ff6b6b" }, body);
-      doormat(body, cx, y + h);
+      const { x, y, w } = b, cx = x + w / 2;
+      cabinBase(body, b, h, { top: -6, roof: { a: "#4a4668", d: "#322e4e" }, chim: { x: x + 8, top: 4 } });
+      const dx = x + 46, dy = y + 8;
+      rc(body, dx - 1, dy, 2.5, 6, "#8a8fa0");
+      el("path", { d: `M${dx - 8} ${dy - 6} Q${dx - 5} ${dy + 4} ${dx + 6} ${dy} Z`, fill: "#dfe4ee", stroke: LINE, "stroke-width": 1.5, "stroke-linejoin": "round" }, body);
+      el("line", { x1: dx, y1: dy - 3, x2: dx + 3, y2: dy - 11, stroke: LINE, "stroke-width": 1.6 }, body);
+      el("circle", { class: "blink-dot", cx: dx + 3, cy: dy - 12, r: 2.2, fill: "#ff6b6b" }, body);
+      cabRound(body, cx, y + 30, 5.5);
+      cabWin(body, x + 17, y + 56, 30, 14, {});
+      cabDoor(body, cx, y, h, { w: 18, h: 34, wr: 5, wy: 12, noSnow: true });
     }
     const DESIGNS = { github: designWorkshop, instagram: designCafe, youtube: designStudio, line: designChat, lab: designLab };
 
@@ -1963,7 +2156,8 @@
     }
     function xmasBulb(set, x, y, s = 1) {
       const i = set.n++;
-      el("use", { href: "#xb-" + XL_COLORS[i % 3], transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})` }, i % 2 ? set.b : set.a);
+      const pal = set.pal || XL_COLORS;
+      el("use", { href: "#xb-" + pal[i % pal.length], transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})` }, i % 2 ? set.b : set.a);
     }
     // bulbs along both slopes of a pitched roof (same geometry as roof() above)
     function xmasRoof(body, b, top, base) {
@@ -1985,11 +2179,11 @@
       for (let k = 0; k <= n; k++) xmasBulb(set, x1 + ((x2 - x1) * k) / n, y, 1.2);
     }
     const XMAS_ROOF = {
-      github: (g, b) => xmasRoof(g, b, b.y - 6, b.y + 42),
-      instagram: (g, b) => xmasRoof(g, b, b.y - 4, b.y + 42),
-      line: (g, b) => xmasRoof(g, b, b.y - 6, b.y + 42),
-      lab: (g, b) => xmasRoof(g, b, b.y - 6, b.y + 42),
-      youtube: xmasEave,
+      github: (g, b) => cabinLights(g, b, b.y - 6, b.y + 42),
+      instagram: (g, b) => cabinLights(g, b, b.y - 4, b.y + 42),
+      line: (g, b) => cabinLights(g, b, b.y - 6, b.y + 42),
+      lab: (g, b) => cabinLights(g, b, b.y - 6, b.y + 42),
+      youtube: (g, b) => cabinLights(g, b, b.y - 2, b.y + 42),
     };
 
     // name board floating just above the roof, with a small pointer toward the house
@@ -2012,7 +2206,7 @@
       const h = 120, px = b.cx, py = b.base;
       b.x = px - b.w / 2; b.y = py - h;
       const place = el("g", { transform: `translate(${px} ${py}) scale(${S}) translate(${-px} ${-py})` }, g);
-      el("ellipse", { cx: px, cy: py + 10, rx: b.w / 2 + 14, ry: 10, fill: "#00000028" }, place);
+      cabShadow(place, b, px, py);
       el("rect", { class: "hit", x: b.x - 16, y: b.y - 24, width: b.w + 32, height: h + 48 }, place);
       const body = el("g", { class: "building-body" }, place);
       DESIGNS[b.key](body, b, h);
@@ -2175,6 +2369,148 @@
         if (gap(x, y)) continue;
         xmasBulb(y < CY ? back : front, x, y);
       }
+    })();
+
+    // ---- v41: 16-bit RPG pine on the bottom-left lawn (2-unit pixels) ----
+    (() => {
+      const root = $("#xmas-tree"), P = 2, CX = 198, BASE = 440, Y0 = BASE - 120 * P;
+      const grad = (id, color, a) => {
+        const g = el("radialGradient", { id }, $("#scene defs"));
+        [["0", a], [".5", a * 0.6], ["1", 0]].forEach(([o, v]) => el("stop", { offset: o, "stop-color": color, "stop-opacity": v }, g));
+      };
+      const PAL = {
+        1: "#0b2e1b", 2: "#1b5e36", 3: "#2e8b57", 4: "#66bb6a", o: "#07190f", t: "#8d5a36", u: "#6b3f24", v: "#432415",
+        W: "#ffffff", S: "#cfe9fb", g: "#ffd54f", a: "#ff8f00", y: "#fff59d", k: "#ffca28", e: "#e08a00",
+        r: "#d32f2f", h: "#ff7b72", d: "#8e0f1e", j: "#ffe082", l: "#ffb300", m: "#a86200",
+        b: "#2f7fe0", B: "#7ec3ff", n: "#1c4f99", G: "#35a853", H: "#7fe08f", I: "#1d6b33",
+      };
+      const key = (x, y) => x + "," + y, at = (k) => k.split(",").map(Number);
+      const G = new Map();
+      const put = (x, y, c, m = G) => m.set(key(x, y), c);
+      const stamp = (rows, x, y, m) => rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== ".") put(x + i, y + j, c, m); }));
+      const hash = (x, y) => Math.abs((x * 73 + y * 151 + x * y * 7) % 97);
+      // one <path> per colour keeps thousands of pixels light on the DOM
+      const paint = (map, parent) => {
+        const d = {};
+        map.forEach((c, k) => { const [x, y] = at(k); d[c] = (d[c] || "") + `M${CX + x * P - 1} ${Y0 + y * P}h${P}v${P}h${-P}z`; });
+        for (const c in d) el("path", { d: d[c], fill: PAL[c] }, parent);
+      };
+
+      for (let y = 98; y < 120; y++) {
+        const w = y < 115 ? 4 : y - 110;
+        for (let x = -w; x <= w; x++) put(x, y, x < -1 ? "t" : x < 2 && (y + x * 2) % 5 ? "u" : "v");
+      }
+
+      // drooping bough sprigs, stacked into six overlapping tiers (bottom first)
+      const SIDE = [".......444..", "....4433332.", "..443332222.", ".43322222111", "433222211...", "432.21..1...", "43..1.......", "3..........."];
+      const FLIP = SIDE.map((r) => [...r].reverse().join("").replace(/4/g, (_, i) => (i % 3 ? "3" : "4")));
+      const MID = ["....444....", "..4433344..", ".433222334.", "43222122233", "321.212.123", "2..1...1..2"];
+      [[72, 108, 31], [60, 93, 26], [48, 78, 22], [36, 63, 18], [25, 49, 14], [14, 34, 9]].forEach(([a, b, w], i) => {
+        const T = new Map(), snow = new Map(), half = (y) => Math.round((w * (y - a)) / (b - a));
+        for (let y = a; y <= b - 5; y++) {
+          const h = Math.max(1, half(y) - 4);
+          for (let x = -h; x <= h; x++) put(x, y, hash(x, y) < 40 ? "1" : "2", T);
+        }
+        for (let y = a + 4; y <= b - 3; y += 5) {
+          const h = Math.max(0, half(y + 3) - 5), n = h ? Math.ceil(h / 4) + 1 : 1;
+          for (let k = 0; k < n; k++) {
+            const x = (n > 1 ? Math.round(-h + (2 * h * k) / (n - 1)) : 0) + (hash(k, y) % 3) - 1;
+            const yy = y + (hash(y, k + i) % 4) - 2;
+            const s = x < -3 ? SIDE : x > 3 ? FLIP : MID;
+            stamp(s, x - (s === MID ? 5 : 6), yy - 3, T);
+            const end = k === 0 || k === n - 1;
+            if (end ? hash(x, yy) % 4 : hash(x, yy) < 16)
+              stamp(hash(k, yy) % 2 ? [".WWW.", "WWSSW", "S...."] : ["WW..", "SWWW", "..S."], x - (x < -3 ? 3 : x > 3 ? 1 : 2), yy - (s === MID ? 4 : 2), snow);
+          }
+        }
+        snow.forEach((c, k) => T.set(k, c));
+        T.forEach((_, k) => {   // crevice shadow thrown onto whatever is underneath
+          const [x, y] = at(k);
+          for (let n = 1; n <= 4; n++) {
+            const q = key(x, y + n);
+            if (!T.has(q) && G.has(q) && (n < 3 || (x + y) & 1)) G.set(q, "tuv".includes(G.get(q)) ? "v" : "1");
+          }
+        });
+        T.forEach((c, k) => G.set(k, c));
+      });
+
+      // wavy gold ribbon spiralling down the front
+      [[-7, 27, 10, 37], [-13, 42, 17, 57], [-20, 60, 22, 79], [-27, 81, 28, 101]].forEach(([x1, y1, x2, y2]) => {
+        for (let x = x1; x <= x2; x++) {
+          const t = (x - x1) / (x2 - x1);
+          const y = Math.round(y1 + (y2 - y1) * t + 4 * Math.sin(Math.PI * t) + 1.3 * Math.sin(Math.PI * t * 5));
+          [...(t < 0.1 || t > 0.9 ? "ga" : "ygga1")].forEach((c, j) => { if (G.has(key(x, y + j))) put(x, y + j, c); });
+        }
+      });
+
+      // red and gold baubles with a 1px glint
+      const RED = [".ooo.", "oWhro", "ohrdo", "orddo", ".ooo."];
+      const GOLD = RED.map((r) => r.replace(/h/g, "j").replace(/r/g, "l").replace(/d/g, "m"));
+      [[1, 23], [-7, 33], [7, 45], [-8, 49], [-1, 63], [13, 62], [-15, 72], [8, 67], [-7, 84], [16, 83], [-21, 95], [3, 87], [-9, 99], [21, 92]]
+        .forEach(([x, y], i) => stamp(i % 2 ? GOLD : RED, x - 2, y, G));
+
+      const edge = [];
+      G.forEach((_, k) => {
+        const [x, y] = at(k);
+        [key(x + 1, y), key(x - 1, y), key(x, y + 1), key(x, y - 1)].forEach((q) => { if (!G.has(q)) edge.push(q); });
+      });
+      edge.forEach((q) => G.set(q, "o"));
+
+      // ground: aura, three stepped shadows, then the star's halo behind the tree
+      grad("treeAura", "#dbe66a", 0.65);
+      grad("treeHalo", "#ffb928", 0.95);
+      el("ellipse", { class: "tree-aura", cx: CX, cy: BASE - 2, rx: 84, ry: 28, fill: "url(#treeAura)" }, root);
+      [[39, 9, 0.14], [31, 7, 0.2], [22, 5, 0.3]].forEach(([rx, ry, o]) => {
+        let d = "";
+        for (let y = -ry; y <= ry; y++) {
+          const w = Math.round(rx * Math.sqrt(1 - (y / (ry + 0.5)) ** 2)) * P;
+          d += `M${CX - w} ${BASE - P + y * P}h${2 * w}v${P}h${-2 * w}z`;
+        }
+        el("path", { d, fill: "#0d1f18", "fill-opacity": o }, root);
+      });
+      el("circle", { cx: CX, cy: Y0 + 22, r: 46, fill: "url(#treeHalo)" }, root);
+      paint(G, root);
+
+      // fairy lights tucked into the needles (blink, dark-mode glow and Stop motion come from .xl)
+      const groups = ["xl xl-a", "xl xl-b"].map((c) => el("g", { class: c }, root));
+      const COL = ["#ffffff", "#ffe57a", "#ff5a4a", "#5cf0ff"], used = [];
+      for (let i = 1; i < 900 && used.length < 48; i++) {
+        const x = Math.round(((i * 0.618) % 1) * 56 - 28), y = Math.round(22 + ((i * 0.755) % 1) * 82);
+        if (!/^[123]$/.test(G.get(key(x, y))) || used.some(([u, v]) => Math.hypot(u - x, v - y) < 6)) continue;
+        const n = used.push([x, y]), fill = COL[n % 4], g = groups[n % 2], px = CX + x * P - 1, py = Y0 + y * P;
+        el("rect", { x: px - 3, y: py - 3, width: 10, height: 10, fill, style: "opacity:calc(.2 + var(--xl-halo,0) * .4)" }, g);
+        el("rect", { x: px, y: py, width: 4, height: 4, fill }, g);
+      }
+
+      // radiant star
+      const star = new Map();
+      const pts = Array.from({ length: 10 }, (_, i) => {
+        const r = i % 2 ? 4.8 : 11.5, t = (i * Math.PI) / 5 - Math.PI / 2;
+        return [r * Math.cos(t), 11 + r * Math.sin(t)];
+      });
+      const inside = (x, y) => pts.reduce((c, [x1, y1], i) => {
+        const [x2, y2] = pts[(i + 9) % 10];
+        return (y1 > y) !== (y2 > y) && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1 ? !c : c;
+      }, false);
+      for (let y = 0; y <= 21; y++) for (let x = -11; x <= 11; x++) if (inside(x, y)) {
+        const rim = !(inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1));
+        put(x, y, rim ? "e" : Math.hypot(x, y - 11) < 4.5 ? "y" : "k", star);
+      }
+      [[-11, 2], [11, 2], [-15, 13], [15, 13]].forEach(([x, y]) => stamp([".y.", "yWy", ".y."], x - 1, y - 1, star));
+      paint(star, el("g", { class: "tree-star" }, root));
+
+      // gift boxes against the trunk: red, blue, green, gold
+      const gifts = new Map();
+      [[-28, 122, 13, 11, "rhd", "g"], [-14, 125, 10, 8, "bBn", "W"], [6, 124, 11, 10, "GHI", "g"], [19, 121, 10, 8, "lja", "r"]]
+        .forEach(([x, bottom, w, h, [c, hi, lo], rib]) => {
+          const top = bottom - h;
+          for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) {
+            const out = i < 0 || j < 0 || i === w || j === h;
+            put(x + i, top + j, out ? "o" : Math.abs(i - (w - 1) / 2) < 1.5 ? rib : j < 2 ? hi : j === 2 || i > w - 4 ? lo : c, gifts);
+          }
+          stamp(["oo...oo", "oggoggo", ".ogggo."].map((r) => r.replace(/g/g, rib)), x + Math.floor(w / 2) - 3, top - 3, gifts);
+        });
+      paint(gifts, root);
     })();
 
     const avatarG = $("#avatar");
