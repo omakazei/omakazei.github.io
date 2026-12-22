@@ -1436,6 +1436,21 @@
     .isl-star.plus { background: #fff3c4; box-shadow: var(--s) 0 #fff3c4, calc(var(--s) * -1) 0 #fff3c4, 0 var(--s) #fff3c4, 0 calc(var(--s) * -1) #fff3c4; }
     @keyframes islTwinkle { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
     html.still .isl-img, html.still .isl-float, html.still .isl-glow, html.still .isl-glow i, html.still .isl-star { animation-play-state: paused; }
+ @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+#avatar { animation: bob 1.8s ease-in-out infinite; }
+.pose-mid, .pose-sip { opacity: 0; }
+.pose-rest { animation: sipRest 5s step-end infinite; }
+.pose-mid { animation: sipMid 5s step-end infinite; }
+.pose-sip { animation: sipUp 5s step-end infinite; }
+@keyframes sipRest { 0% { opacity: 1; } 50% { opacity: 0; } 94%, 100% { opacity: 1; } }
+@keyframes sipMid { 0% { opacity: 0; } 50% { opacity: 1; } 57% { opacity: 0; } 87% { opacity: 1; } 94%, 100% { opacity: 0; } }
+@keyframes sipUp { 0% { opacity: 0; } 57% { opacity: 1; } 87%, 100% { opacity: 0; } }
+@keyframes steam { 0% { transform: translateY(3px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-6px); opacity: 0; } }
+.steam { animation: steam 2s ease-out infinite; }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+#eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+ @keyframes hop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-16px); } 70% { transform: translateY(0); } }
+ .hop { animation: hop .6s ease-out; 
   </style>
 </head>
 <body>
@@ -1487,6 +1502,136 @@
         </div>
         <div class="isl-stars" aria-hidden="true"></div>
         <div class="isl-float">
+          
+<!-- ตัวละครเดิมจาก v40 (พร้อมแอนิเมชันยกแก้วจิบกาแฟ 3 จังหวะ + นาฬิกาข้อมือ) -->
+<svg id="avatar-v40-layer" viewBox="260 230 120 165" style="position: absolute; left: 50%; top: 53%; transform: translate(-50%, -50%); width: 105px; height: 145px; z-index: 15; overflow: visible; cursor: pointer; filter: drop-shadow(0 4px 3px rgba(0,0,0,0.45));">
+  <ellipse cx="320" cy="381" rx="35" ry="7.5" fill="#00000040"/>
+  <g id="avatar" shape-rendering="crispEdges"></g>
+</svg>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (parent) parent.appendChild(node);
+    return node;
+  };
+  function drawPixels(parent, rows, palette, x, y, px) {
+    rows.forEach((row, r) => [...row].forEach((ch, c) => {
+      if (ch === ".") return;
+      el("rect", { x: x + c * px, y: y + r * px, width: px, height: px, fill: palette[ch] }, parent);
+    }));
+  }
+
+  const AVATAR = [
+    "........HHHHHHHH........",
+    "......HHHHHHHHLLHH......",
+    ".....HHHHHHHLLLHHHH.....",
+    "....HHHHHHLLHHHHHHHH....",
+    "....HHHHHHHHHHHHHHHH....",
+    ".....HHHHHHHHHssHHH.....",
+    ".....uHHHHHHsssHHHu.....",
+    "......uHHssssssssu......",
+    "......usHHHssHHHsu......",
+    ".....sussssssssssus.....",
+    ".....suseesssseesus.....",
+    ".....suseesssseesus.....",
+    "......sppssnnsspps......",
+    "......sssmqqqqmsss......",
+    "......ssssmmmmssss......",
+    ".......ssssssssss.......",
+    ".........cnnnnc.........",
+    "......wwwwcttcwwww......",
+    "....wwwwwwwttwwwwwww....",
+    "....wwdwwwwttwwwwdww....",
+    "....wwdwwwwttwddwdww....",
+    "....wwdwwwwTtwwwwdww....",
+    "....cccwwwwTtwwwwccc....",
+    "....dddwwwwttwwwwddd....",
+    "....ssswwwwttwwww.......",
+    "....ssswwwwttwwww.......",
+    "....ssswwwwttwwww.......",
+    "....ssswwwwwwwwww.......",
+    "....ssswwwwwwwwww.......",
+    "....ssskkkkggkkkk.......",
+    "....snsbbbbbbbbbb.......",
+    ".......bbbbbbbbbb.......",
+    ".......bBbb..bbBb.......",
+    ".......bBbb..bbBb.......",
+    ".......bBbb..bbBb.......",
+    ".......bBbb..bbBb.......",
+    ".......bBbb..bbBb.......",
+    ".......bBbb..bbBb.......",
+    ".......bBbb..bbBb.......",
+    ".......bBbb..bbBb.......",
+    ".......bBbb..bbBb.......",
+    ".......oooo..oooo.......",
+    ".......oOOo..oOOo.......",
+    ".......oooo..oooo.......",
+  ];
+  const AVATAR_PALETTE = {
+    H: "#1c1924", L: "#4a4358", u: "#85706c", s: "#e8ab82", n: "#c9875f", e: "#2a2230", p: "#e88f7d",
+    m: "#8f3f3a", q: "#ffffff", w: "#fbfaf6", d: "#c3c8d4", c: "#dde2ec", t: "#1f3f85", T: "#4a6fc0",
+    k: "#111015", g: "#e3c066", b: "#262b40", B: "#3b425e", o: "#121116", O: "#5a586a",
+    x: "#4a3129", l: "#eeeaf2", W: "#2f8f83", z: "#c48a52", v: "#a9a3bd",
+  };
+  const CUP = [".llll.", "llllll", "xWWWWx", "xzzzzx", "xzzzzx", "xzzzzx", "xWWWWx", ".xxxx."];
+  const POSES = {
+    rest: [
+      [17, 24, ["sss", "sss", "sss", "ss."]],
+      [12, 24, CUP],
+      [16, 27, ["sss", "nnn", "sss"]],
+    ],
+    mid: [
+      [17, 21, [".sss", ".sss", "sss.", "sss."]],
+      [13, 17, CUP],
+      [16, 20, ["sss", "nnn", "sss"]],
+    ],
+    sip: [
+      [7, 10, ["seessssees", "essessesse"]],
+      [16, 19, ["sss.", ".sss", ".sss", ".sss", ".sss", "sss."]],
+      [10, 14, ["llll....", "lllll...", ".xWWWx..", ".xzzzzx.", "..xzzzzx", "..xWWWx.", "...xxx.."]],
+      [15, 18, ["sss", "nnn", "sss"]],
+    ],
+  };
+  const STEAM = [12, 19, [".v..v.", "v..v..", ".v..v.", "..v..v"]];
+
+  const avatarG = document.getElementById("avatar");
+  if (!avatarG) return;
+  const PX = 3, FOOT = 380;
+  const AX = 320 - 12 * PX, AY = FOOT - AVATAR.length * PX;
+  const SC = 1.15;
+  const scaleG = el("g", { transform: `translate(320 ${FOOT}) scale(${SC}) translate(-320 ${-FOOT})` }, avatarG);
+  const hopper = el("g", {}, scaleG);
+
+  drawPixels(hopper, AVATAR.map((r) => r.replace(/e/g, "s")), AVATAR_PALETTE, AX, AY, PX);
+  const eyesG = el("g", { id: "eyes" }, hopper);
+  drawPixels(eyesG, AVATAR.map((r) => r.replace(/[^e]/g, ".")), AVATAR_PALETTE, AX, AY, PX);
+  const sprite = (parent, [col, row, pixels]) => drawPixels(parent, pixels, AVATAR_PALETTE, AX + col * PX, AY + row * PX, PX);
+
+  Object.entries(POSES).forEach(([name, parts]) => {
+    const g = el("g", { class: `pose pose-${name}` }, hopper);
+    parts.forEach((part) => sprite(g, part));
+    if (name === "rest") sprite(el("g", { class: "steam" }, g), STEAM);
+  });
+
+  // นาฬิกาข้อมือ
+  const x = AX + 4 * PX, cx = x + 1.5 * PX, cy = AY + 27.5 * PX;
+  const w = el("g", { class: "watch", "shape-rendering": "geometricPrecision" }, hopper);
+  el("rect", { x, y: cy - 1.2, width: 3 * PX, height: 2.4, fill: "#2b2530" }, w);
+  el("circle", { cx, cy, r: 2.3, fill: "#ffffff", stroke: "#7b8292", "stroke-width": .8 }, w);
+  el("path", { d: `M${cx} ${cy - 1.3} V${cy} H${cx + 1}`, fill: "none", stroke: "#1c1924", "stroke-width": .55, "stroke-linecap": "round" }, w);
+
+  // กดที่ตัวละครแล้วกระโดดดึ๋ง (Hop)
+  document.getElementById("avatar-v40-layer").addEventListener("click", () => {
+    hopper.classList.remove("hop");
+    void hopper.getBoundingClientRect();
+    hopper.classList.add("hop");
+  });
+})();
+</script>
           <div class="isl-moon" aria-hidden="true"></div>
           <div class="isl-house" data-panel="lab" style="left:39.062%;top:11.168%;width:21.81%;height:24.227%">
             <button class="isl-btn" type="button" aria-label="Open MY LAB projects" style="left:40.299%;top:0%">MY LAB</button>
