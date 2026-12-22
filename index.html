@@ -9,6 +9,22 @@
 </script>
 <head>
   <!--
+    v43 changelog (ฉากเกาะเปลี่ยนจาก SVG เป็นรูปภาพ island-bg.png)
+    1) แทนที่ฉากเกาะ SVG เดิมด้วยรูป island-bg.png (1536x1024) | ไฟล์ HTML ต้องอยู่โฟลเดอร์เดียวกับ island-bg.png (src="island-bg.png")
+       - HTML = div.isl-stage ประกอบด้วย 3 ชั้น: (ก) .isl-art = พื้นฟ้า + รูป + เฉดสีกลางคืน + แสงหน้าต่าง (ข) .isl-stars ดาว (ค) .isl-float = ป้ายและจุดกด ที่ลอยขึ้นลงพร้อมรูป
+       - ขนาดทุกอย่างใช้หน่วย cqw (1cqw = 1 เปอร์เซ็นต์ของความกว้างฉาก) และตำแหน่งเป็นเปอร์เซ็นต์ของฉาก จึงตรงตำแหน่งเดิมทั้งมือถือและคอมพิวเตอร์
+    2) ป้ายลิงก์ 5 ป้าย (MY LAB, YOUTUBE, LINE, GITHUB, INSTAGRAM) ลอยอยู่เหนือหลังคาบ้านแต่ละหลัง ปลายลูกศรชี้ลงที่หลังคา
+       - แต่ละบ้านคือ div.isl-house (พื้นที่กดครอบทั้งหลัง) ข้างในมีปุ่ม .isl-btn | ขยับตำแหน่ง = แก้ left, top, width, height ของบ้าน (ในเปอร์เซ็นต์ของฉาก) หรือ left, top ของป้าย (เปอร์เซ็นต์ของบ้าน)
+       - กดป้ายหรือกดตัวบ้านก็เปิดหน้าต่างเดิม (openBuilding) | MY LAB เปิดรายการโปรเจกต์เหมือนเดิม
+       - ตัวละคร (#avatar) กดแล้วมีฟองคำพูด และกองของขวัญใต้ต้นคริสต์มาส (#gift) กดแล้วมีคำอวยพร + กระดาษสี ทำงานเหมือนเดิม โดยเป็นจุดกดโปร่งใสวางทับรูป
+       - คำทักทาย "สวัสดี! ยินดีต้อนรับสู่ DEV.OMAKAZEI!" เปลี่ยนจากป้ายถาวรในฉาก เป็นฟองคำพูดที่ขึ้นครั้งเดียวหลังเปิดหน้า
+    3) พื้นหลังหน้าเว็บกลมกลืนกับขอบรูป
+       - body เปลี่ยนเป็นไล่สีพระอาทิตย์ตก (ส้มแซลมอน, ชมพูกุหลาบรอบเกาะ, พีช, ครีม) | ใต้รูปมีแถบฟ้าเต็มความกว้างที่สร้างจากสีขอบรูปจริง (ภาพพื้นหลังเล็ก 96x72 พิกเซล ฝังเป็น data URI + ไล่สีขอบซ้ายขวา)
+       - ขอบรูปจางหาแถบฟ้า (mask) และแถบฟ้าจางหาสีพื้นหลังหน้าเว็บ ไม่เห็นเส้นขอบสี่เหลี่ยม | ข้อความ .scene-hint เข้มขึ้นให้อ่านง่ายบนสีใหม่
+       - Dark Mode = เฉดม่วงคราม (multiply) เข้มขึ้นทางขอบเพื่อให้เข้ากับท้องฟ้ากลางคืน, หน้าต่างและโคมเรืองแสง, ดวงจันทร์ทับดวงอาทิตย์, ดาวระยิบ
+    4) ลบโค้ดที่ไม่ใช้แล้ว: SVG ฉากเกาะ และสคริปต์วาดบ้าน ถนน ตัวละคร นก หิ่งห้อย เมฆ (CSS เก่าของ .scene ยังอยู่แต่ไม่มีผล)
+  -->
+  <!--
     v37 changelog (คงโค้ดและดีไซน์เดิมทั้งหมด)
     1) ย้ายปุ่ม "❄️ Snow" เข้าไปในเมนู 3 ขีด: เอาออกจากแถบปุ่มด้านบน แล้วใส่เป็นตัวเลือกในดรอปดาวน์ของเมนู (ใต้ "Stop motion")
        แถบปุ่มด้านบนจึงเหลือ 4 ปุ่ม (TH, Dark, Share, Menu) เรียงแถวเดียวกับชิป @omakazei ทั้งบนจอคอมและมือถือ (เลิกแบ่ง 2 แถวแบบ v34/v36)
@@ -1323,6 +1339,103 @@
     .mist-px { animation: mistUp 2.6s ease-out infinite; }
     @keyframes mistUp { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: .9; } 100% { transform: translateY(-14px); opacity: 0; } }
     html.still .mist-px { animation: none; opacity: .6; }
+  
+    /* ===== v43: the island is now a PICTURE (island-bg.png) instead of the SVG scene =====
+       Stage = picture + a little sky above (room for the MY LAB sign) and below (room to fade). All sizes use cqw (1cqw = 1% of the stage width),
+       so the five signs, the character and the gift box keep their place on a phone and on a desktop. */
+    .isl-stage { position: relative; width: 100%; aspect-ratio: 1536 / 1164; container-type: inline-size; -webkit-tap-highlight-color: transparent; }
+    @keyframes islFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.9cqw); } }
+
+    /* sky + picture + night tint: full-width, isolated, and faded top and bottom into the page background */
+    .isl-art {
+      position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; overflow: hidden; isolation: isolate; pointer-events: none;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7.732%, #000 95.704%, transparent 100%);
+              mask-image: linear-gradient(to bottom, transparent 0, #000 7.732%, #000 95.704%, transparent 100%);
+    }
+    .isl-sky { position: absolute; top: 0; bottom: 0; }
+    .isl-sky-l { left: 0; width: calc(50% - 50cqw); background: linear-gradient(to bottom, #b87895 0, #b87895 7.73%, #c97b8d 12.62%, #d87f83 17.51%, #e88575 22.39%, #f59461 27.28%, #f79e59 32.17%, #ef9169 37.06%, #d58585 41.94%, #d18b91 46.83%, #e79f8b 51.72%, #d99190 56.61%, #c58396 61.49%, #ca8393 66.38%, #cd8994 71.27%, #e49c90 76.16%, #e79b8f 81.04%, #e9a18f 85.93%, #e59b8e 90.82%, #c88795 95.70%, #c88795 100%); }
+    .isl-sky-r { right: 0; width: calc(50% - 50cqw); background: linear-gradient(to bottom, #b27fa7 0, #b27fa7 7.73%, #d0879a 12.62%, #c6819b 17.51%, #c27d98 22.39%, #d5818e 27.28%, #dc8588 32.17%, #ea8c7e 37.06%, #df8c8b 41.94%, #e19990 46.83%, #e69d8f 51.72%, #d68f96 56.61%, #db9394 61.49%, #d08f98 66.38%, #e29e90 71.27%, #e9958b 76.16%, #e08e8f 81.04%, #e2918f 85.93%, #cb8895 90.82%, #b3819c 95.70%, #b3819c 100%); }
+    .isl-sky-c { left: calc(50% - 50cqw); width: 100cqw; background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABICAIAAACGBWc0AAAVW0lEQVR42u1cW3bdSJIDIpOye8ezkdnL7My2LjMwH/HI5JWq//qc/rBLpWPrvkgwHgAiKP7f//zvBCYw6ROa8It+2fox7p/j/jlfH+Oetgi4ePt4yVwUNMwHnQRAhzkMJEnBbo1Pv/749anrpekYAiUCAAhA3H8HQIpAfAkAGM8VucAFvNxux3K6IIGCQQRIEBBNpMD47gIAQRAIGXxAF9cPWxfXgBMiIMST7Ya93D41PmVLdFB5GAJg+Pvn3/75C9BfgP4C9BegvwD9F/+ZH/QBTGhSE7rgk+uiX/CL64Jf9Ekn4CAJCosEZPRBt2zzcETXJSADwSUOwA2+AMHA3ddVzb67fbRePHo8ADp5C8P8Ble08KIMlk+h6KJF2xYgMnp8/MuKu3xwXVyTzng02jx1S8Nk0pDdMs8en0c6L/igJnBBkz7hs94roLngRgeC54CGIQIogIKXwKECyAwLZsCim5EuCV7oMJlPwRFQBKnBF4wcnOTtvI0LkIrAQFYvEQma0BSGSh4jQgaNAujDkgflpxQPmrLp9pLdoIs6DmROrklMqIIoQ6bAWhbxQQAcBAWvCDJ6x4VgHUEEBBNNNIJOKUIk/nuywYqgkzhC8UTCwSVOw+1cxgQIohogKoKoIyg/QvFsO9jvx5MoAlywJRsywxjyBXNVBBGA5qRPIPIrwmfQJ1b8ZcBBBz1fQRhBxf/xUL4Td4pxgi53uNOB5cFpI6EKgz4TVCDwTH0mTMYC3mCe15YQWSmWALEA6uuvik2f0KyEmM8IsqLvmRWQ9yWkAMzJNYGRACliJ6AZHT4VQRAyClgRTeXPdyiQsIgvkxsIUu859ADoHZ39LwEkZKCDBik+uqXGN1VVccp1WNrfOz9Th7QikSRB/dOUGooaxDU6xaCRAK3BtcPniKA8ZlTlgQDr96x/RhiLcMIIj+fsQMmz2OXwSPv9QFQTIXJFWVwESlljEi9KGRh6nN6GKrLdjK0DpbzIt+LL4rvHQxWs87I1gHHUoJE1aI0Mn7UjqKtqRkAA56UyeQSsM2FygqgizTirKBGNi3am5blXHRHokgsuSnIREiM96rURJFE7jjKk7HL5URGL9Mj0wBm2wFt8yT6dL9mtDodEaE7eAziyzCuIHKGl90syxRKFiKAj9c5qWwA5U3KznpFBqCjaeaB5TbFLuKKKSxUUlSKZH/s1lCTG5dIzgtQVm6QBpmoV9blLvMGX4yW+xFt05WWPK/6IoAFNKqrPSHQKo0wx7fTICK2AkkDLBAFMZvDBFS6HYIVO5g6DPZF1uc+HdjMDaarOXrF6tjzGQciUoSp1lqqiEFkN1Oht3LsCSS6dTwIkzGmvIIoDmPBBDfikwxZswe4KIkCEGdx2DYqfZ/WMgGKyc3KSnnDaBiijHi4a8gkVRDxKx4MrUmR2zV3GuDsRBffqGhaxmNmFpkID2Xy4PzRr1ACG5JDKZVImqOY1PgdQGGlQM46kARoHQDLQmuhUQBlkgAFJFCEHZMTlIuQqgIo5B5YSHUhipg4iCkc6Ao5gyumW7azZpYSOJ1FkgyQSLAZz0Q3OKpyCGZxQsDbACBuCN1MF5pzvAOEEaNwwhzVAcT364nXIDygiqwAywTHYABUPqrML6y8SvtLwAAgboPiYqtN19XetCq4RPmdi1A08sDdp0C/6hIyezERRZc0gwmhmbgNcpLqBEHNeGyCD+njAhREYrTyGRKcB8gpSAh7Uf0eQCwRMJjcMZane6iDPueKoO40eVmwLgogjZDUuRAFWtzZvonhW8J1iTYPFYAyig0OiBA25YKI4RC8lJGCO69OAAVhziAiiTLGF4Y8UU4qGzVo3QFYACY5iJtH1T1oXdSttZBdZrOTJEnl61lQVl7OTK0EhZGcEdY0FoARoVIVlNEeSsvi7O4fBQ08yLPKEY3LettnbCdCBkVWkyJ8p1tS/zPTmf6Fr9Uayn4S7rPajL8XpscMn2oFFiEWK4ZSkLGQlmUeFbmafAMEkg4wyphCj4IIVQyDrCQfxjQOaHH6w2TeA4kuw6h4yyN8BUqm/luwRU3S4Yw8seIjRdDgCIKkZJpksFF3UI/pMegMoBF5kismcbpliFYsZv/GmIjyAiA8ywlVl1ZxOmlNmQvdKAVO2a9pRQ4ur8q0saAfCqcGTxvHhxLXAlt7lVlS0Vrc8WCKVaoDtAEgK0lhqvgiZRJEUnWA6FYyA3m1eoKL/uFWRFuOqCJQ7DBiEw1TXRaU1pvzg5qkJLL9LkB3s9FmDdPg5/cOG4RRnzS33ld0Njbux63AGdh4CDNQeRs1GOnWsJyFqllDhA5BZg2bTAJGkiUuSSRpBFSG3GI3VR02tmVIyC4btIi1CC2LZGqgCdHSxiJb8eXV6Gdyq5RVFEh4IliFxOhQNaNSfozgGRvXJ6RYmbzbQYVbaTTg1cbz0ZDBKsi2C3cWSzTGlRrMIzPX6UFlUsyg56OCALZjtLpZYMLXFo0gXcNnFsmnkX/LnPFKSu3i1b/PMQz5T9rCM9DTX0jvyNltxghhBpJHS+sj68lFMGA7PVGktlvV1vu4fI7GXoEFZwMyVjcyLZGzvmPuTkknzYNIsgCY0gSbZb+eVADVdxHHxgzXZU5s9wkx464nlo5UfExnJVP95dekH3nU6JFnV8NlNQMzP188BDGqlHxR8wS3JdPWyBiiT5S2CCqDAaAM0gOFRjPns9aLAJazQEF8oooVtyOQ5R5+IsqV6kxArrJafmZcpliwgvFdP620rvfT+m9Q4tsGcWuz3+peVzigprwEf5tPXCKLoLae5ba9dg9JBPwAyaErj1kwhRsTZWrkmUqKzxPXUq6wOZ0RwEz46Zxz5Nua92FAbHcx++LDuJzTgu30kznbLXmWYLXHVWcWr56/1M4UYVXLMB33Ip60BD4eIpne+95AaPLQYAbs1bp+3xoIJRsJIo1gsx8WFAAhLhwPLJAmUjBgEmVSEB8uqk6/weU/SLD2n2hDc6SPUSjoK5uANe8Fu8CUucFWzjEiYn/5jEAua0mKVVvkwX74GfGEN03DZYYmxhVtKQitGm8ro1rgxbwyXBVVhViPVxsxGZ2V36YGGiIwdx7afk30L7SGFWvfiNV2TK9Cq6SviLXSxNwdwmot32zrkXUKs+f9cnDWDaRdVlYlMkkFXlINDbiqnCfEycwQICdDCWBiO4cwIiq+2EZxw0asGJUA80jhIHwHGten4yHOOSh1keOfXdt/iGZllqicKZAIWgUjIJFMQ+qZlPRfjsKD3hEgnjHQyTkkwsERoPO0cRhk3gWQXoJhqiCbzGM+AWW7ze4zJonHS4qjBc4KU3kzUINIoi24TXUdh16af7xVP5xyJB1+NNxykMUhHXSQkOx+CVyN/46zz+tBgWa7EAAYxKKMGMQzTMIhhjYGO3lpUVTLswugZ7inzBZCss80KGu5CBAIVdjL7DUtbYlCjkCIPFadyTtV2fbf+fGYcjtrxYJCYx6zA6lBbhvr5VsT88TPJ3OwCRLd4L2qYBjVzxe0U5I/xAQAoZ/fJFCWTljwJAhURMSorXVySiSZV74ipm7pajbxI+dra1MukyolWemnaE+etTnVY9xoxlT8rjDDxBaD2pKPN//xwg2I0Fj3eEiPP6XsIeraLx8MU7OmbPfitRPkVrrNcZETQ2MMaDMlUxsxRc7uXDyKieCa44hYAKhWBaBB+DpHaKKgqlYW/DzvLQpDpdJGt7XTKlVwEwLymGzDSc5NRA27lj+TSRAPEg8uedkeq8y1/snS3SRSF9q0CAgaacBgo4NMm4PMnTzpd8lGPhYz3UeShtfd5Y8udMCpdkCM8cj9TDHpOrd4+6ZyMnp+6Z2TolvrURiyLi+lZ5ArGlvtyeksNbb3HU9MTyyJUaKfl0lNlT/V0bmWUhUKkIyYiKvQxyAMlrhqoxlAsiKsf5zrXzcMocwFGa5ofQc5vIujYP2i7Y0NtSGJqfnQxIwfTW1sx8HX0kcUsoaZoWsSAZHJSlFlwKFYBytbdEOvIskgxSgDlRdUgD7KKbPP+BpDbHbS+JIug+ftzjEqxEdlIGdyycMjIKNWDh27c+YwTnV4+XrKlsWBJFMmuKZH9S7jF2/kSXgr+ypYx4ZIMyolJuWVJKt8kk+tEx/fgKARoxo/KVDFK8KK7GbYLdnvqjFdF0M5acv76UwClqyRjBiRBsw3QzCjo6XK4uXUZt36lyxZsaZwRNAizBggu3sqZ760cTp6CeAAeOWq5TZBiBWUaBkBeGIX8aIirJKqHqWoOtsdt55fye7NWQJh/XsPeAXJDWv6kRgF0G0apzYzhsNgfcrGGMLKlcEyYBrBhKL282DWICLozxRAcv1K05hoGE9zFHEDUgauVVnUmnUoV+n45Bl9spSLJ5dQ04U8t9lq0WmNRlGOawUkYjXSnueRU1DsrNk2mco9kDkNXJfM9hV+uTikumW1nzAX3+r57B5uLBgfHF7O7Yj8KDCu9uYlU0K7SYt3Btn+SBmKOD4Xu9GE76GDSmF67K17OiwQnTXLW2iZAgztjNGV7o0N19XgMrI5llGMUUIuVp1dd5Ec9gIB6M09tvu5OyY7fvv5qTEsrIic5PHw17laibpZUet78bvaSAFFF4RWOZQ5iaq6/dU5fogrl/fHS+XDT1+/mJTo9CfVeS09xUPueeX56Epnn0pXOx7X9tD2aP7ZhnAwlQQrFDDzV3FGGHrJOM1pDNa8eLe+vMsI7gI9PPgzywggb2ZPY7vOpANYpWZGLxCBq+SG2Rd1iewoe2z37+qSUV6bqVvOp2FmHlWqWvSzIUorh/lSn52mYbbFqOARORebJ/B6rf9/tzH3Db/dVV7s3x1bBHuq5zjnBg4iG0PVjgcrZRJh55h0FmdSM7WtBVmtHes7l+hPihSc6t2wJqwmeIGI+goKPiUmz5WQSPVlmz4QfU4aD9B+zM/bC1BfVsM2BvXS5o4PPKUEO89EbdAmtgZ5+CaqHk3tAJDvGetjHtdfXNtfN5Yg9XCPm3pvE++glNuHLbhZIWESv2hY6d8E3z+tu0sTEFC6RxXmGExQq1OPEW5A0URRNRo0hM42hlPVdnQQ3rBoYmvaqY3YxSpLV4KsFcEZQjH7DyVdPoaMF77v/JgeLeu55C48ZdFlgoInpnJ0Y1bLAs57mRalxqBmGYRQhjgYopxPLPObfXpkfNXFCFzVN1/AP0zXUL98AOVdYzafOaKUNdSKnbUalK6BcUV+wIc3KsnlOECKCxsjJdFhlVhy0B0wMophnmHYajzmzpBjE+1ZocsBjqS0dRgxiWkSBACwRnotEkFNcJWSMKX0u6sP8YygAmnZaCOGEczp3kVZ5RkyAgkC7N70+x7hB1nyJt2yKdxrkR5Em5vWhk0kbDzc+yALDM8M0XBEFvbpyVOUCaPMgx24g4XsVQJAwlF6+Yu0CzNkQ8ngmddE/qMv0MTSG5xZOb0Mob6Ex0vxBjrefJxEc9nyoAIqsGKBRCzBscttPmj8+0lG0AAjtNCfLY7hWpst0mSbL4Dr7PcrTxa6ermKxYZ6apu1rOAQwObfDUPsBIEw5pIuviz5Ox+FJwfaoTngQJDwMs+2ySttzjtUXYcglWi7d1xWICPp5pWHWABGVvfU2ZgVQm2d4AqTcHNkBBUjypvmWPnfKhzAViUEMYfTqfNneFqOGiOjHinRN1vVsRY4mWI+xeD+k725z0DF0jy/P8O/R2rxGbKihwyfanQ4ZZHUxn97r+x5BE7VgZc7dV7q0nbDG7isfNvHh9WVkouRPrR3pGErEot9e9+OmFNjTr/1QCwltG2v1l/PWVoUJUIm0WkDco3486NHm+4QO4+V8SJs4a6/+kNorR+9CwcO/xrl/aVBubeZKW52zelm8AeIToHc2VxO4olXnyoiIYM9u7Sgsz9v2+oatGUHVM0NrESHt2Tvzag3gcR1OVrenbnsWXNYc5ZIxb39Jx5phucrL96pFdB08pbfx04HehA9v9/J8If9f7vdp+7wActFlLcR6hJnLFOEHufN9Pe6pyHspzXL4z2eNPI/vYQwVN2FRxaM37OTnNq7yVyck5auxVrBbbV0vfefu8Hn4eO608bn1IuwlQ4jn/aCs9Zkiin1bE48dW+x7C/JtPaOV9r0VdcQOC6PcA+RzUtPBTx2bP3uQflTeHJPxy3xDRz16H3q87aMrjSX//ra0FDOG+C0bbzMVEZMDfbvbeVOpqsvnh4WbZNyyY9+Udkhd9G1IRymPmZ/tXaqjRO07EAmFuGHXWSZXQdypE12iJb3XilUnTt9J1J0kTACPmwmPFVV9GSsljOkotoqaY5TdUfNMfLntLmmcgaO3X583w6nYVdzZGJ3yXFQymB1NUCkpYsrOvrfrbUOztY4dXzscy3u1Klp4TtRQzYFHrOFL4z2Wvc+UzLGPBUBSG0Mtq0ojN0D5e1cey2D63v/tbcG0OnpqZGdc5UZvz0z1AHwbMd9oaX3ZYvzefHmOFbUFZA1F2hUK9wPrbPPA7Lti+j6qXnuu/ZFYNqgeon84grc9gmMlhXtGfFxPj/E8lnM5l7CKrLQqWOQNLeKyXZZ2W/DK7kebfzoJihs26Z5+ciRvQBMO2e3WM6hYWfJaAgIx190cXuGuhNl3bg8aBSNFGi57XrbjUqRrWdvvOqyjVVLOakLrwufia/Fz8dP5mUujAGDiyF9HABqHbMAv5JLy/lwHFuHE4oqlfgDtooR/7lzO23Oew7ohSxU1MRRbQsxXcqfruCl7/vk003G7F8X0a1HLcTTqNrjBh5ZpsClHDrbXidHjrpvM0EHepjUw4zOE2/HH+WvZ72W/nZ+wWxbLXyYN2BW835I4SPgYp5oHHFq8F5cXQEoXy0rNyxEArQSob5zlygiyhuZ21Ix3V9T56491kW6ntSMoxoxGTNMaXMPvBKiLRc7t1hlB2Mw4zNNhGqZ7aZaafxVAv5b9cvuU3dnSU6y+4Avygb5f2z0XcaIILMdavBdv53JoA4QNUISGc2WK7RK0etacfDosIRy/hIoi5q/PN4CSii1xOVbc7UdcQ+5aix/jDaCOHSyZ990R59YqYdQcWBYAKQFa/L3st9vvAsgPgC7Q6bEikuxnaCntJEnLWQBhrfy1HgWQW93lcTtvt+8BigWCjqAGSGUmkfPP/Y8A3c6FjMwlSK4BSaNMuQQonCfv/MJT0eaA35EDhoogfjo/3f4sfjr/iHdt0ho45DGNG8KgT+d0I2O3orZ/PaPjjumzlzlPDJrlzY5cjkgxV035mDWoClCgk0+L3VvVLTV/fz3O398f9Beg/+if/wdjYo71ofpFFwAAAABJRU5ErkJggg==") 0 0 / 100% 100% no-repeat; }
+    .isl-img {
+      position: absolute; left: calc(50% - 50cqw); width: 100cqw; top: 7.732%; height: 87.973%; display: block; user-select: none; will-change: transform;
+      --feather: linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 5%, #000 96%, transparent 100%);
+      -webkit-mask-image: var(--feather); mask-image: var(--feather); -webkit-mask-composite: source-in; mask-composite: intersect;
+      animation: islFloat 7s ease-in-out infinite;
+    }
+
+    /* page background: a sunset sky that matches the picture's edges (rose around the island, peach below, cream at the bottom) */
+    body { background: linear-gradient(180deg, #f2a98c 0, #e99d90 360px, #d98c9a 600px, #d58a9a 1000px, #e29c98 1300px, #f3b79d 1700px, #fbd3b0 2200px, #fff1d9 100%); }
+    .scene-hint { color: #4a2f2a; }
+    html[data-theme="dark"] .scene-hint { color: var(--muted); }
+
+    /* everything that floats together with the picture */
+    .isl-float { position: absolute; inset: 0; animation: islFloat 7s ease-in-out infinite; will-change: transform; }
+
+    /* the five houses: invisible tap areas + a sign that floats just over each roof */
+    .isl-house { position: absolute; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .isl-btn {
+      --bw: clamp(2px, .4cqw, 3px); --lip: clamp(2px, .45cqw, 4px); --ah: .9em; --lift: 0px;
+      --tr: translate(-50%, calc(-100% - var(--lip) - var(--bw) - var(--ah) + 1px - var(--lift)));
+      position: absolute; z-index: 2; transform: var(--tr);
+      padding: .75em .85em .85em; border: var(--bw) solid var(--line); background: #fff7e8; color: #4b3d3c;
+      font: 400 clamp(7px, 1.5cqw, 10px)/1 "Press Start 2P", monospace; letter-spacing: 0; white-space: nowrap; cursor: pointer; touch-action: manipulation;
+      box-shadow: 0 var(--lip) 0 0 #c9a36e, 0 var(--lip) 0 var(--bw) var(--line), 0 calc(var(--lip) + var(--bw) + 3px) 5px #3c1e2847, inset 0 2px 0 #ffffff;
+      transition: transform .18s ease, background-color .18s ease;
+    }
+    .isl-btn::before { content: ""; position: absolute; inset: -.9em -.5em -1.2em; }   /* bigger tap area than the sign itself */
+    .isl-btn::after {
+      content: ""; position: absolute; left: 50%; top: calc(100% + var(--lip) + var(--bw) - 1px); width: 1.5em; height: var(--ah); transform: translateX(-50%); background: var(--line);
+      clip-path: polygon(0 0, 100% 0, 100% 33.3%, 80% 33.3%, 80% 66.6%, 60% 66.6%, 60% 100%, 40% 100%, 40% 66.6%, 20% 66.6%, 20% 33.3%, 0 33.3%);
+    }
+    .isl-house:hover .isl-btn, .isl-btn:focus-visible { --lift: 3px; background: #ffe9a0; }
+    html[data-theme="dark"] .isl-house:hover .isl-btn, html[data-theme="dark"] .isl-btn:focus-visible { background: #f5c76a; }
+    .isl-btn:focus-visible { outline: 2px dashed var(--ink); outline-offset: 4px; }
+    .isl-btn:active { --lift: 0px; }
+    @keyframes islPop { 0%, 100% { transform: var(--tr) scale(1); } 40% { transform: var(--tr) scale(1.12); } }
+    .isl-btn.isl-pop { animation: islPop .45s ease-out; }
+
+    /* the character (tap = speech bubble) and the presents under the tree (tap = wish) are invisible hot spots over the picture */
+    .isl-hero, .isl-gift { position: absolute; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+    #avatar.isl-hero { animation: none; border-radius: 28%; }   /* beats the old "#avatar" bob rule */
+    .isl-hero:focus-visible, .isl-gift:focus-visible { outline: 2px dashed var(--ink); outline-offset: 4px; }
+    .isl-gift::before { content: ""; position: absolute; inset: -14% -6%; border-radius: 50%; opacity: 0; transition: opacity .3s ease; pointer-events: none;
+      background: radial-gradient(closest-side, #ffe6a0b3, #ffc24a59 55%, #ffc24a00); }
+    .isl-gift:hover::before, .isl-gift:focus-visible::before { opacity: .55; }
+    .isl-gift.open::before { opacity: 1; animation: giftGlow .9s ease-in-out infinite alternate; }
+    .isl-gift .cf { position: absolute; left: 50%; top: 22%; width: max(4px, .9cqw); aspect-ratio: 1; pointer-events: none; }
+
+    /* ---- night (Dark Mode): indigo tint that deepens toward the edges, glowing windows, moon over the sun, stars ---- */
+    .isl-night {
+      position: absolute; inset: 0; mix-blend-mode: multiply; opacity: 0; transition: opacity .8s ease;
+      background: radial-gradient(ellipse 60cqw 50cqw at calc(50% + .8cqw) 52.4%, rgb(165, 158, 228) 0%, rgb(120, 112, 200) 60%, rgb(36, 44, 100) 100%);
+    }
+    html[data-theme="dark"] .isl-night { opacity: 1; }
+    .isl-glow { position: absolute; top: 0; bottom: 0; left: calc(50% - 50cqw); width: 100cqw; mix-blend-mode: screen; opacity: 0; transition: opacity 1s ease; animation: islFloat 7s ease-in-out infinite; }
+    html[data-theme="dark"] .isl-glow { opacity: 1; }
+    .isl-glow i {
+      position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 198, 100, calc(.9 * var(--k))) 0, rgba(255, 162, 62, calc(.42 * var(--k))) 32%, rgba(255, 140, 40, 0) 68%);
+      animation: islFlicker 6s ease-in-out infinite;
+    }
+    @keyframes islFlicker { 0%, 100% { opacity: 1; } 45% { opacity: .82; } 50% { opacity: .94; } 55% { opacity: .8; } 72% { opacity: 1; } }
+    .isl-moon {
+      position: absolute; left: 6.706%; top: 29.21%; width: 10.156%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+      opacity: 0; transition: opacity 1s ease;
+      background: radial-gradient(circle at 34% 30%, #fffdf6 0, #ece7fb 45%, #c9c1ea 100%);
+      box-shadow: 0 0 2.6cqw .9cqw #d6ceff61, inset -.8cqw -.6cqw 1.2cqw #786eaa59;
+    }
+    .isl-moon::before {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle at 36% 38%, #968ebe73 0 11%, transparent 12%), radial-gradient(circle at 66% 58%, #968ebe66 0 8%, transparent 9%),
+                  radial-gradient(circle at 44% 74%, #968ebe66 0 6%, transparent 7%), radial-gradient(circle at 70% 28%, #968ebe59 0 5%, transparent 6%);
+    }
+    html[data-theme="dark"] .isl-moon { opacity: 1; }
+    .isl-stars { --s: max(2px, .32cqw); position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+    html[data-theme="dark"] .isl-stars { opacity: 1; }
+    .isl-star { position: absolute; width: var(--s); aspect-ratio: 1; background: #fff; animation: islTwinkle 3s ease-in-out infinite; }
+    .isl-star.plus { background: #fff3c4; box-shadow: var(--s) 0 #fff3c4, calc(var(--s) * -1) 0 #fff3c4, 0 var(--s) #fff3c4, 0 calc(var(--s) * -1) #fff3c4; }
+    @keyframes islTwinkle { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+    html.still .isl-img, html.still .isl-float, html.still .isl-glow, html.still .isl-glow i, html.still .isl-star { animation-play-state: paused; }
   </style>
 </head>
 <body>
@@ -1364,175 +1477,36 @@
       </button>
         <span class="clock-badge" id="clock" title="Local time"><span class="clock-label" data-i18n="clock_label">Time:</span><time id="clock-time" datetime="00:00"><span id="clock-h">--</span><span class="clock-colon">:</span><span id="clock-m">--</span></time></span>
       </div>
-      <svg id="scene" class="scene" viewBox="56 72 528 564" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Pixel island with five buildings: GitHub, Instagram, YouTube, LINE and My Lab">
-        <defs>
-          <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#9ccc84"/>
-            <stop offset="1" stop-color="#5e9a72"/>
-          </linearGradient>
-          <linearGradient id="earth" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#a66a4e"/>
-            <stop offset="1" stop-color="#6e4538"/>
-          </linearGradient>
-          <radialGradient id="sunBloom">
-            <stop offset="0" stop-color="#fffbe6" stop-opacity=".95"/>
-            <stop offset=".18" stop-color="#fff0b0" stop-opacity=".7"/>
-            <stop offset=".45" stop-color="#ffe08c" stop-opacity=".26"/>
-            <stop offset=".75" stop-color="#ffd27e" stop-opacity=".08"/>
-            <stop offset="1" stop-color="#ffd27e" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="sunHalo">
-            <stop offset=".4" stop-color="#fffdf0" stop-opacity=".95"/>
-            <stop offset=".7" stop-color="#fff3b8" stop-opacity=".45"/>
-            <stop offset="1" stop-color="#ffe88a" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="sunRay" gradientUnits="userSpaceOnUse" cx="520" cy="106" r="185">
-            <stop offset=".2" stop-color="#fffbe0" stop-opacity=".75"/>
-            <stop offset=".5" stop-color="#fff0b0" stop-opacity=".24"/>
-            <stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="moonHalo"><stop offset="0.5" stop-color="#e9e4ff" stop-opacity="0.35"/><stop offset="1" stop-color="#e9e4ff" stop-opacity="0"/></radialGradient>
-          <radialGradient id="moonG" cx="0.38" cy="0.36" r="0.75"><stop offset="0" stop-color="#fbfaff"/><stop offset="0.6" stop-color="#dcd6ef"/><stop offset="1" stop-color="#9d95bf"/></radialGradient>
-          <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stop-color="#ffffff"/>
-            <stop offset=".6" stop-color="#fffdf1"/>
-            <stop offset=".88" stop-color="#fff4b4"/>
-            <stop offset="1" stop-color="#ffe98f"/>
-          </radialGradient>
-          <linearGradient id="cliffShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f14" stop-opacity="0"/><stop offset="1" stop-color="#1a0f14" stop-opacity=".38"/></linearGradient>
-          <linearGradient id="riverGrad" gradientUnits="userSpaceOnUse" x1="0" y1="398" x2="0" y2="486">
-            <stop offset="0" stop-color="#5cbcba"/><stop offset=".7" stop-color="#3f9fb4"/><stop offset="1" stop-color="#7fd0cc"/>
-          </linearGradient>
-          <linearGradient id="fallGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#8fd8d1"/><stop offset=".5" stop-color="#bdeee6" stop-opacity=".95"/><stop offset="1" stop-color="#e9fffb" stop-opacity="0"/>
-          </linearGradient>
-          <linearGradient id="cloudTop" x1="0" y1="0" x2="0" y2="1">
-            <stop class="ct-a" offset="0" stop-color="#fffdf8"/><stop class="ct-b" offset="1" stop-color="#f6ebe6"/>
-          </linearGradient>
-          <filter id="landShadow" x="-15%" y="-15%" width="130%" height="150%">
-            <feDropShadow dx="0" dy="18" stdDeviation="11" flood-color="#8a6a7a" flood-opacity=".24"/>
-          </filter>
-          <g id="xb-red"><rect x="-8" y="-8" width="16" height="16" fill="#ff5a4a" style="opacity:calc(var(--xl-halo,0) * .35)"/><rect x="-5.5" y="-5.5" width="11" height="11" fill="#ff5a4a" style="opacity:var(--xl-halo,0)"/><rect x="-2" y="-2" width="6" height="6" fill="#7a1418"/><rect x="-3" y="-3" width="6" height="6" fill="#e8392e"/><rect x="-3" y="-3" width="3" height="2" fill="#ffffff" fill-opacity=".62"/></g><g id="xb-green"><rect x="-8" y="-8" width="16" height="16" fill="#4be08a" style="opacity:calc(var(--xl-halo,0) * .35)"/><rect x="-5.5" y="-5.5" width="11" height="11" fill="#4be08a" style="opacity:var(--xl-halo,0)"/><rect x="-2" y="-2" width="6" height="6" fill="#145a2e"/><rect x="-3" y="-3" width="6" height="6" fill="#2fb566"/><rect x="-3" y="-3" width="3" height="2" fill="#ffffff" fill-opacity=".62"/></g><g id="xb-gold"><rect x="-8" y="-8" width="16" height="16" fill="#ffd96a" style="opacity:calc(var(--xl-halo,0) * .35)"/><rect x="-5.5" y="-5.5" width="11" height="11" fill="#ffd96a" style="opacity:var(--xl-halo,0)"/><rect x="-2" y="-2" width="6" height="6" fill="#8a5a00"/><rect x="-3" y="-3" width="6" height="6" fill="#ffcf3a"/><rect x="-3" y="-3" width="3" height="2" fill="#ffffff" fill-opacity=".62"/></g>
-        <g id="xb-cyan"><rect x="-8" y="-8" width="16" height="16" fill="#6ee7ff" style="opacity:calc(var(--xl-halo,0) * .35)"/><rect x="-5.5" y="-5.5" width="11" height="11" fill="#6ee7ff" style="opacity:var(--xl-halo,0)"/><rect x="-2" y="-2" width="6" height="6" fill="#0b4f66"/><rect x="-3" y="-3" width="6" height="6" fill="#2ec4e8"/><rect x="-3" y="-3" width="3" height="2" fill="#ffffff" fill-opacity=".62"/></g>
-          <linearGradient id="cab-pane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".55" stop-color="#ffd54f"/><stop offset="1" stop-color="#ff9800"/></linearGradient>
-          <linearGradient id="cab-pane-n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffd54f"/><stop offset="1" stop-color="#ff9800"/></linearGradient>
-          <radialGradient id="cab-glow"><stop offset="0" stop-color="#ffc247" stop-opacity=".95"/><stop offset=".55" stop-color="#ffb52e" stop-opacity=".45"/><stop offset="1" stop-color="#ffb52e" stop-opacity="0"/></radialGradient>
-        </defs>
-
-        <!-- sky -->
-        <g id="sun-art">
-          <circle class="sun-bloom" cx="520" cy="106" r="165" fill="url(#sunBloom)"/>
-          <g class="sun-rays-a"><path d="M563.9 108.9 L703.6 128.5 L563.3 113.8Z M556.6 130.5 L667.7 217.3 L553.6 134.4Z M539.4 145.5 L592.3 276.3 L534.9 147.4Z M517.1 149.9 L497.5 289.6 L512.2 149.3Z M495.5 142.6 L408.7 253.7 L491.6 139.6Z M480.5 125.4 L349.7 178.3 L478.6 120.9Z M476.1 103.1 L336.4 83.5 L476.7 98.2Z M483.4 81.5 L372.3 -5.3 L486.4 77.6Z M500.6 66.5 L447.7 -64.3 L505.1 64.6Z M522.9 62.1 L542.5 -77.6 L527.8 62.7Z M544.5 69.4 L631.3 -41.7 L548.4 72.4Z M559.5 86.6 L690.3 33.7 L561.4 91.1Z" fill="url(#sunRay)"/></g>
-          <g class="sun-rays-b"><path d="M561.5 120.8 L640.5 154.7 L560.1 124.2Z M548.5 139.5 L600.0 208.4 L545.6 141.8Z M527.9 149.3 L538.1 234.7 L524.3 149.8Z M505.2 147.5 L471.3 226.5 L501.8 146.1Z M486.5 134.5 L417.6 186.0 L484.2 131.6Z M476.7 113.9 L391.3 124.1 L476.2 110.3Z M478.5 91.2 L399.5 57.3 L479.9 87.8Z M491.5 72.5 L440.0 3.6 L494.4 70.2Z M512.1 62.7 L501.9 -22.7 L515.7 62.2Z M534.8 64.5 L568.7 -14.5 L538.2 65.9Z M553.5 77.5 L622.4 26.0 L555.8 80.4Z M563.3 98.1 L648.7 87.9 L563.8 101.7Z" fill="url(#sunRay)"/></g>
-          <circle class="sun-pulse" cx="520" cy="106" r="70" fill="url(#sunHalo)"/>
-          <circle id="sun-disk" cx="520" cy="106" r="40" fill="url(#sun)"/>
-        </g>
-        <g id="moon-art" class="moon-drift">
-          <circle cx="520" cy="92" r="96" fill="url(#moonHalo)"/>
-          <circle cx="520" cy="92" r="60" fill="url(#moonG)"/>
-          <g fill="#b3acd0" opacity=".55">
-            <circle cx="506" cy="80" r="11"/><circle cx="532" cy="104" r="7"/><circle cx="500" cy="108" r="5"/>
-            <circle cx="538" cy="70" r="4.5"/><circle cx="520" cy="122" r="6"/><circle cx="550" cy="96" r="3"/>
-          </g>
-          <g fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5">
-            <circle cx="506" cy="80" r="11.5"/><circle cx="532" cy="104" r="7.5"/>
-          </g>
-          <circle cx="520" cy="92" r="60" fill="none" stroke="#8f88b5" stroke-opacity=".5" stroke-width="2"/>
-        </g>
-
-        <g id="birds"></g>
-        <g id="stars"></g>
-        <!-- v38: pixel-art clouds (drawn by script in "v38: sky"), they drift slowly behind the island -->
-        <g id="sky-clouds" aria-hidden="true" shape-rendering="crispEdges"></g>
-        <!-- the island floats in the sky: a soft shadow far below that shrinks as it rises -->
-        <ellipse class="sky-shadow" cx="320" cy="616" rx="190" ry="18" fill="#00000022"/>
-        <g class="island-float">
-        <g id="land" filter="url(#landShadow)">
-        <!-- island body: a fluffy cloud. Puffs are drawn by script: belly (underside) -> rim -> flat top -->
-        <g id="cloud-island" transform="translate(320 0) scale(.91 1) translate(-320 0)">
-          <g id="cloud-belly"></g>
-          <g id="cloud-rim"></g>
-          <ellipse class="cloud-top" cx="320" cy="322" rx="262" ry="164"/>
-        </g>
-
-        <!-- plaza (the roads are drawn by script on top of it) -->
-        <ellipse cx="320" cy="372" rx="68" ry="26" fill="#e9c78f" stroke="#b38c67" stroke-width="5"/>
-        <ellipse cx="320" cy="372" rx="52" ry="17" fill="none" stroke="#ad8966" stroke-width="2.5" stroke-dasharray="6 6"/>
-
-        <g id="river-left" transform="translate(-50 0)">
-        <!-- river: starts under the plaza, runs to the front and pours off the island right in the middle -->
-        <defs><clipPath id="fallClip"><path d="M288 484h4v8h-4zM288 492h4v16h-4zM288 508h4v8h-4zM288 516h4v8h-4zM288 524h4v16h-4zM288 540h4v8h-4zM292 484h4v8h-4zM292 492h4v12h-4zM292 504h4v8h-4zM292 512h4v16h-4zM292 528h4v8h-4zM292 536h4v8h-4zM296 484h4v16h-4zM296 500h4v12h-4zM296 512h4v8h-4zM296 520h4v16h-4zM296 536h4v8h-4zM300 484h4v16h-4zM300 500h4v16h-4zM300 516h4v16h-4zM300 532h4v8h-4zM300 540h4v8h-4zM304 484h4v8h-4zM304 492h4v16h-4zM304 508h4v16h-4zM304 524h4v16h-4zM304 540h4v12h-4zM308 484h4v12h-4zM308 496h4v16h-4zM308 512h4v12h-4zM308 524h4v8h-4zM308 532h4v16h-4zM308 548h4v4h-4zM312 484h4v16h-4zM312 500h4v12h-4zM312 512h4v12h-4zM312 524h4v8h-4zM312 532h4v16h-4zM312 548h4v4h-4zM316 484h4v12h-4zM316 496h4v8h-4zM316 504h4v16h-4zM316 520h4v12h-4zM316 532h4v16h-4zM316 548h4v4h-4zM320 484h4v8h-4zM320 492h4v12h-4zM320 504h4v16h-4zM320 520h4v8h-4zM320 528h4v16h-4zM320 544h4v12h-4zM324 484h4v16h-4zM324 500h4v16h-4zM324 516h4v8h-4zM324 524h4v12h-4zM324 536h4v16h-4zM328 484h4v8h-4zM328 492h4v12h-4zM328 504h4v16h-4zM328 520h4v12h-4zM328 532h4v12h-4zM328 544h4v8h-4zM328 552h4v4h-4zM332 484h4v8h-4zM332 492h4v16h-4zM332 508h4v16h-4zM332 524h4v12h-4zM332 536h4v8h-4zM332 544h4v8h-4zM336 484h4v8h-4zM336 492h4v8h-4zM336 500h4v16h-4zM336 516h4v12h-4zM336 528h4v8h-4zM336 536h4v12h-4zM340 484h4v16h-4zM340 500h4v12h-4zM340 512h4v16h-4zM340 528h4v16h-4zM340 544h4v4h-4zM344 484h4v12h-4zM344 496h4v12h-4zM344 508h4v12h-4zM344 520h4v8h-4zM344 528h4v8h-4zM344 536h4v12h-4zM348 484h4v12h-4zM348 496h4v8h-4zM348 504h4v8h-4zM348 512h4v8h-4zM348 520h4v8h-4zM348 528h4v16h-4z"/></clipPath></defs>
-        <path d="M300 398 C297 430 291 460 287 486 L353 486 C349 460 343 430 340 398 Z" fill="url(#riverGrad)"/>
-        <g class="shimmer" fill="none" stroke="#e6fbf7" stroke-width="1.8" stroke-linecap="round" opacity=".8">
-          <path d="M304 456 q5 -3 10 0"/><path d="M326 448 q5 -3 10 0"/><path d="M310 478 q4 -2 8 0"/><path d="M330 472 q4 -2 8 0"/><path d="M316 438 q4 -2 8 0"/>
-        </g>
-        <g shape-rendering="crispEdges"><rect x="288" y="484" width="4" height="8" fill="#0288d1"/><rect x="288" y="492" width="4" height="16" fill="#29b6f6"/><rect x="288" y="508" width="4" height="8" fill="#b3e5fc"/><rect x="288" y="516" width="4" height="8" fill="#0288d1"/><rect x="288" y="524" width="4" height="16" fill="#29b6f6"/><rect x="288" y="540" width="4" height="8" fill="#29b6f6"/><rect x="292" y="484" width="4" height="8" fill="#0288d1"/><rect x="292" y="492" width="4" height="12" fill="#29b6f6"/><rect x="292" y="504" width="4" height="8" fill="#29b6f6"/><rect x="292" y="512" width="4" height="16" fill="#0288d1"/><rect x="292" y="528" width="4" height="8" fill="#ffffff"/><rect x="292" y="536" width="4" height="8" fill="#29b6f6"/><rect x="296" y="484" width="4" height="16" fill="#ffffff"/><rect x="296" y="500" width="4" height="12" fill="#29b6f6"/><rect x="296" y="512" width="4" height="8" fill="#29b6f6"/><rect x="296" y="520" width="4" height="16" fill="#29b6f6"/><rect x="296" y="536" width="4" height="8" fill="#0288d1"/><rect x="300" y="484" width="4" height="16" fill="#29b6f6"/><rect x="300" y="500" width="4" height="16" fill="#0288d1"/><rect x="300" y="516" width="4" height="16" fill="#29b6f6"/><rect x="300" y="532" width="4" height="8" fill="#ffffff"/><rect x="300" y="540" width="4" height="8" fill="#29b6f6"/><rect x="304" y="484" width="4" height="8" fill="#b3e5fc"/><rect x="304" y="492" width="4" height="16" fill="#29b6f6"/><rect x="304" y="508" width="4" height="16" fill="#29b6f6"/><rect x="304" y="524" width="4" height="16" fill="#29b6f6"/><rect x="304" y="540" width="4" height="12" fill="#b3e5fc"/><rect x="308" y="484" width="4" height="12" fill="#b3e5fc"/><rect x="308" y="496" width="4" height="16" fill="#b3e5fc"/><rect x="308" y="512" width="4" height="12" fill="#0288d1"/><rect x="308" y="524" width="4" height="8" fill="#29b6f6"/><rect x="308" y="532" width="4" height="16" fill="#29b6f6"/><rect x="308" y="548" width="4" height="4" fill="#ffffff"/><rect x="312" y="484" width="4" height="16" fill="#b3e5fc"/><rect x="312" y="500" width="4" height="12" fill="#b3e5fc"/><rect x="312" y="512" width="4" height="12" fill="#ffffff"/><rect x="312" y="524" width="4" height="8" fill="#29b6f6"/><rect x="312" y="532" width="4" height="16" fill="#0288d1"/><rect x="312" y="548" width="4" height="4" fill="#0288d1"/><rect x="316" y="484" width="4" height="12" fill="#0288d1"/><rect x="316" y="496" width="4" height="8" fill="#29b6f6"/><rect x="316" y="504" width="4" height="16" fill="#ffffff"/><rect x="316" y="520" width="4" height="12" fill="#0288d1"/><rect x="316" y="532" width="4" height="16" fill="#0288d1"/><rect x="316" y="548" width="4" height="4" fill="#b3e5fc"/><rect x="320" y="484" width="4" height="8" fill="#29b6f6"/><rect x="320" y="492" width="4" height="12" fill="#b3e5fc"/><rect x="320" y="504" width="4" height="16" fill="#29b6f6"/><rect x="320" y="520" width="4" height="8" fill="#0288d1"/><rect x="320" y="528" width="4" height="16" fill="#ffffff"/><rect x="320" y="544" width="4" height="12" fill="#b3e5fc"/><rect x="324" y="484" width="4" height="16" fill="#0288d1"/><rect x="324" y="500" width="4" height="16" fill="#0288d1"/><rect x="324" y="516" width="4" height="8" fill="#b3e5fc"/><rect x="324" y="524" width="4" height="12" fill="#29b6f6"/><rect x="324" y="536" width="4" height="16" fill="#29b6f6"/><rect x="328" y="484" width="4" height="8" fill="#29b6f6"/><rect x="328" y="492" width="4" height="12" fill="#29b6f6"/><rect x="328" y="504" width="4" height="16" fill="#29b6f6"/><rect x="328" y="520" width="4" height="12" fill="#0288d1"/><rect x="328" y="532" width="4" height="12" fill="#29b6f6"/><rect x="328" y="544" width="4" height="8" fill="#b3e5fc"/><rect x="328" y="552" width="4" height="4" fill="#b3e5fc"/><rect x="332" y="484" width="4" height="8" fill="#0288d1"/><rect x="332" y="492" width="4" height="16" fill="#29b6f6"/><rect x="332" y="508" width="4" height="16" fill="#0288d1"/><rect x="332" y="524" width="4" height="12" fill="#0288d1"/><rect x="332" y="536" width="4" height="8" fill="#29b6f6"/><rect x="332" y="544" width="4" height="8" fill="#29b6f6"/><rect x="336" y="484" width="4" height="8" fill="#29b6f6"/><rect x="336" y="492" width="4" height="8" fill="#b3e5fc"/><rect x="336" y="500" width="4" height="16" fill="#29b6f6"/><rect x="336" y="516" width="4" height="12" fill="#0288d1"/><rect x="336" y="528" width="4" height="8" fill="#29b6f6"/><rect x="336" y="536" width="4" height="12" fill="#b3e5fc"/><rect x="340" y="484" width="4" height="16" fill="#ffffff"/><rect x="340" y="500" width="4" height="12" fill="#29b6f6"/><rect x="340" y="512" width="4" height="16" fill="#b3e5fc"/><rect x="340" y="528" width="4" height="16" fill="#29b6f6"/><rect x="340" y="544" width="4" height="4" fill="#b3e5fc"/><rect x="344" y="484" width="4" height="12" fill="#0288d1"/><rect x="344" y="496" width="4" height="12" fill="#29b6f6"/><rect x="344" y="508" width="4" height="12" fill="#0288d1"/><rect x="344" y="520" width="4" height="8" fill="#29b6f6"/><rect x="344" y="528" width="4" height="8" fill="#29b6f6"/><rect x="344" y="536" width="4" height="12" fill="#29b6f6"/><rect x="348" y="484" width="4" height="12" fill="#ffffff"/><rect x="348" y="496" width="4" height="8" fill="#29b6f6"/><rect x="348" y="504" width="4" height="8" fill="#ffffff"/><rect x="348" y="512" width="4" height="8" fill="#b3e5fc"/><rect x="348" y="520" width="4" height="8" fill="#0288d1"/><rect x="348" y="528" width="4" height="16" fill="#29b6f6"/></g>
-        <g clip-path="url(#fallClip)">
-          <rect class="fall-streak" style="animation-delay:0s" x="294" y="484" width="3" height="16" fill="#ffffff"/>
-          <rect class="fall-streak" style="animation-delay:0.35s" x="301" y="484" width="2" height="12" fill="#9fe3dc"/>
-          <rect class="fall-streak" style="animation-delay:0.7s" x="307" y="484" width="3" height="16" fill="#ffffff"/>
-          <rect class="fall-streak" style="animation-delay:0.2s" x="314" y="484" width="2" height="12" fill="#9fe3dc"/>
-          <rect class="fall-streak" style="animation-delay:0.55s" x="320" y="484" width="3" height="16" fill="#ffffff"/>
-          <rect class="fall-streak" style="animation-delay:0.9s" x="327" y="484" width="2" height="12" fill="#9fe3dc"/>
-          <rect class="fall-streak" style="animation-delay:0.15s" x="333" y="484" width="3" height="16" fill="#ffffff"/>
-          <rect class="fall-streak" style="animation-delay:0.6s" x="340" y="484" width="2" height="12" fill="#9fe3dc"/>
-          <rect class="fall-streak" style="animation-delay:0.45s" x="345" y="484" width="3" height="16" fill="#ffffff"/>
-        </g>
-        <g fill="#eafffb"><circle class="drip" style="animation-delay:0s" cx="314" cy="546" r="1.8"/><circle class="drip" style="animation-delay:.5s" cx="326" cy="549" r="1.5"/><circle class="drip" style="animation-delay:.9s" cx="320" cy="551" r="1.7"/></g>
-        <g shape-rendering="crispEdges"><rect x="256" y="494" width="4" height="4" fill="#9c8f86"/><rect x="256" y="498" width="4" height="4" fill="#2a1f1a"/><rect x="256" y="502" width="4" height="4" fill="#6a5446"/><rect x="256" y="506" width="4" height="4" fill="#6a5446"/><rect x="256" y="490" width="4" height="4" fill="#ffffff"/><rect x="256" y="504" width="4" height="4" fill="#2a1f1a"/><rect x="260" y="486" width="4" height="4" fill="#9c8f86"/><rect x="260" y="490" width="4" height="4" fill="#4f3a2c"/><rect x="260" y="494" width="4" height="4" fill="#5b5862"/><rect x="260" y="498" width="4" height="4" fill="#7a7580"/><rect x="260" y="502" width="4" height="4" fill="#3d2b22"/><rect x="260" y="500" width="4" height="4" fill="#2a1f1a"/><rect x="264" y="490" width="4" height="4" fill="#9c8f86"/><rect x="264" y="494" width="4" height="4" fill="#5b5862"/><rect x="264" y="498" width="4" height="4" fill="#2a1f1a"/><rect x="264" y="502" width="4" height="4" fill="#3d2b22"/><rect x="264" y="506" width="4" height="4" fill="#3d2b22"/><rect x="264" y="510" width="4" height="4" fill="#2a1f1a"/><rect x="264" y="486" width="4" height="4" fill="#ffffff"/><rect x="264" y="508" width="4" height="4" fill="#2a1f1a"/><rect x="268" y="486" width="4" height="4" fill="#9c8f86"/><rect x="268" y="490" width="4" height="4" fill="#7a7580"/><rect x="268" y="494" width="4" height="4" fill="#4f3a2c"/><rect x="268" y="498" width="4" height="4" fill="#5b5862"/><rect x="268" y="502" width="4" height="4" fill="#7a7580"/><rect x="268" y="506" width="4" height="4" fill="#6a5446"/><rect x="268" y="510" width="4" height="4" fill="#7a7580"/><rect x="268" y="514" width="4" height="4" fill="#2a1f1a"/><rect x="268" y="482" width="4" height="4" fill="#ffffff"/><rect x="268" y="512" width="4" height="4" fill="#2a1f1a"/><rect x="272" y="486" width="4" height="4" fill="#9c8f86"/><rect x="272" y="490" width="4" height="4" fill="#5b5862"/><rect x="272" y="494" width="4" height="4" fill="#4f3a2c"/><rect x="272" y="498" width="4" height="4" fill="#6a5446"/><rect x="272" y="502" width="4" height="4" fill="#4f3a2c"/><rect x="272" y="506" width="4" height="4" fill="#4f3a2c"/><rect x="272" y="510" width="4" height="4" fill="#2a1f1a"/><rect x="272" y="514" width="4" height="4" fill="#5b5862"/><rect x="272" y="518" width="4" height="4" fill="#3d2b22"/><rect x="272" y="522" width="4" height="4" fill="#3d2b22"/><rect x="272" y="526" width="4" height="4" fill="#5b5862"/><rect x="272" y="530" width="4" height="4" fill="#4f3a2c"/><rect x="272" y="528" width="4" height="4" fill="#2a1f1a"/><rect x="276" y="486" width="4" height="4" fill="#9c8f86"/><rect x="276" y="490" width="4" height="4" fill="#7a7580"/><rect x="276" y="494" width="4" height="4" fill="#2a1f1a"/><rect x="276" y="498" width="4" height="4" fill="#4f3a2c"/><rect x="276" y="502" width="4" height="4" fill="#6a5446"/><rect x="276" y="506" width="4" height="4" fill="#5b5862"/><rect x="276" y="510" width="4" height="4" fill="#4f3a2c"/><rect x="276" y="514" width="4" height="4" fill="#5b5862"/><rect x="276" y="518" width="4" height="4" fill="#4f3a2c"/><rect x="276" y="522" width="4" height="4" fill="#3d2b22"/><rect x="276" y="526" width="4" height="4" fill="#6a5446"/><rect x="276" y="530" width="4" height="4" fill="#7a7580"/><rect x="276" y="482" width="4" height="4" fill="#ffffff"/><rect x="276" y="528" width="4" height="4" fill="#2a1f1a"/><rect x="280" y="478" width="4" height="4" fill="#9c8f86"/><rect x="280" y="482" width="4" height="4" fill="#6a5446"/><rect x="280" y="486" width="4" height="4" fill="#7a7580"/><rect x="280" y="490" width="4" height="4" fill="#7a7580"/><rect x="280" y="494" width="4" height="4" fill="#6a5446"/><rect x="280" y="498" width="4" height="4" fill="#3d2b22"/><rect x="280" y="502" width="4" height="4" fill="#4f3a2c"/><rect x="280" y="506" width="4" height="4" fill="#4f3a2c"/><rect x="280" y="510" width="4" height="4" fill="#7a7580"/><rect x="280" y="514" width="4" height="4" fill="#6a5446"/><rect x="280" y="518" width="4" height="4" fill="#4f3a2c"/><rect x="280" y="522" width="4" height="4" fill="#4f3a2c"/><rect x="280" y="526" width="4" height="4" fill="#6a5446"/><rect x="280" y="530" width="4" height="4" fill="#3d2b22"/><rect x="280" y="534" width="4" height="4" fill="#7a7580"/><rect x="280" y="474" width="4" height="4" fill="#e1f5fe"/><rect x="280" y="532" width="4" height="4" fill="#2a1f1a"/><rect x="284" y="486" width="4" height="4" fill="#9c8f86"/><rect x="284" y="490" width="4" height="4" fill="#6a5446"/><rect x="284" y="494" width="4" height="4" fill="#4f3a2c"/><rect x="284" y="498" width="4" height="4" fill="#3d2b22"/><rect x="284" y="502" width="4" height="4" fill="#2a1f1a"/><rect x="284" y="506" width="4" height="4" fill="#4f3a2c"/><rect x="284" y="510" width="4" height="4" fill="#7a7580"/><rect x="284" y="514" width="4" height="4" fill="#2a1f1a"/><rect x="284" y="518" width="4" height="4" fill="#5b5862"/><rect x="284" y="522" width="4" height="4" fill="#3d2b22"/><rect x="284" y="526" width="4" height="4" fill="#4f3a2c"/><rect x="284" y="530" width="4" height="4" fill="#6a5446"/><rect x="284" y="534" width="4" height="4" fill="#4f3a2c"/><rect x="284" y="538" width="4" height="4" fill="#4f3a2c"/><rect x="284" y="542" width="4" height="4" fill="#2a1f1a"/><rect x="284" y="546" width="4" height="4" fill="#2a1f1a"/><rect x="284" y="482" width="4" height="4" fill="#e1f5fe"/><rect x="284" y="544" width="4" height="4" fill="#2a1f1a"/><rect x="380" y="486" width="4" height="4" fill="#9c8f86"/><rect x="380" y="490" width="4" height="4" fill="#2a1f1a"/><rect x="380" y="494" width="4" height="4" fill="#4f3a2c"/><rect x="380" y="498" width="4" height="4" fill="#3d2b22"/><rect x="380" y="502" width="4" height="4" fill="#5b5862"/><rect x="380" y="482" width="4" height="4" fill="#ffffff"/><rect x="380" y="500" width="4" height="4" fill="#2a1f1a"/><rect x="376" y="486" width="4" height="4" fill="#9c8f86"/><rect x="376" y="490" width="4" height="4" fill="#6a5446"/><rect x="376" y="494" width="4" height="4" fill="#7a7580"/><rect x="376" y="498" width="4" height="4" fill="#3d2b22"/><rect x="376" y="502" width="4" height="4" fill="#5b5862"/><rect x="376" y="506" width="4" height="4" fill="#4f3a2c"/><rect x="376" y="504" width="4" height="4" fill="#2a1f1a"/><rect x="372" y="478" width="4" height="4" fill="#9c8f86"/><rect x="372" y="482" width="4" height="4" fill="#3d2b22"/><rect x="372" y="486" width="4" height="4" fill="#5b5862"/><rect x="372" y="490" width="4" height="4" fill="#4f3a2c"/><rect x="372" y="494" width="4" height="4" fill="#6a5446"/><rect x="372" y="498" width="4" height="4" fill="#3d2b22"/><rect x="372" y="502" width="4" height="4" fill="#7a7580"/><rect x="372" y="506" width="4" height="4" fill="#3d2b22"/><rect x="372" y="510" width="4" height="4" fill="#4f3a2c"/><rect x="372" y="474" width="4" height="4" fill="#e1f5fe"/><rect x="372" y="508" width="4" height="4" fill="#2a1f1a"/><rect x="368" y="478" width="4" height="4" fill="#9c8f86"/><rect x="368" y="482" width="4" height="4" fill="#4f3a2c"/><rect x="368" y="486" width="4" height="4" fill="#4f3a2c"/><rect x="368" y="490" width="4" height="4" fill="#4f3a2c"/><rect x="368" y="494" width="4" height="4" fill="#4f3a2c"/><rect x="368" y="498" width="4" height="4" fill="#7a7580"/><rect x="368" y="502" width="4" height="4" fill="#5b5862"/><rect x="368" y="506" width="4" height="4" fill="#7a7580"/><rect x="368" y="510" width="4" height="4" fill="#6a5446"/><rect x="368" y="514" width="4" height="4" fill="#3d2b22"/><rect x="368" y="474" width="4" height="4" fill="#e1f5fe"/><rect x="368" y="512" width="4" height="4" fill="#2a1f1a"/><rect x="364" y="486" width="4" height="4" fill="#9c8f86"/><rect x="364" y="490" width="4" height="4" fill="#6a5446"/><rect x="364" y="494" width="4" height="4" fill="#4f3a2c"/><rect x="364" y="498" width="4" height="4" fill="#3d2b22"/><rect x="364" y="502" width="4" height="4" fill="#3d2b22"/><rect x="364" y="506" width="4" height="4" fill="#3d2b22"/><rect x="364" y="510" width="4" height="4" fill="#4f3a2c"/><rect x="364" y="514" width="4" height="4" fill="#3d2b22"/><rect x="364" y="518" width="4" height="4" fill="#4f3a2c"/><rect x="364" y="522" width="4" height="4" fill="#6a5446"/><rect x="364" y="526" width="4" height="4" fill="#3d2b22"/><rect x="364" y="482" width="4" height="4" fill="#ffffff"/><rect x="364" y="524" width="4" height="4" fill="#2a1f1a"/><rect x="360" y="490" width="4" height="4" fill="#9c8f86"/><rect x="360" y="494" width="4" height="4" fill="#2a1f1a"/><rect x="360" y="498" width="4" height="4" fill="#2a1f1a"/><rect x="360" y="502" width="4" height="4" fill="#4f3a2c"/><rect x="360" y="506" width="4" height="4" fill="#2a1f1a"/><rect x="360" y="510" width="4" height="4" fill="#2a1f1a"/><rect x="360" y="514" width="4" height="4" fill="#6a5446"/><rect x="360" y="518" width="4" height="4" fill="#3d2b22"/><rect x="360" y="522" width="4" height="4" fill="#3d2b22"/><rect x="360" y="526" width="4" height="4" fill="#7a7580"/><rect x="360" y="530" width="4" height="4" fill="#6a5446"/><rect x="360" y="486" width="4" height="4" fill="#e1f5fe"/><rect x="360" y="528" width="4" height="4" fill="#2a1f1a"/><rect x="356" y="482" width="4" height="4" fill="#9c8f86"/><rect x="356" y="486" width="4" height="4" fill="#4f3a2c"/><rect x="356" y="490" width="4" height="4" fill="#7a7580"/><rect x="356" y="494" width="4" height="4" fill="#6a5446"/><rect x="356" y="498" width="4" height="4" fill="#3d2b22"/><rect x="356" y="502" width="4" height="4" fill="#7a7580"/><rect x="356" y="506" width="4" height="4" fill="#6a5446"/><rect x="356" y="510" width="4" height="4" fill="#4f3a2c"/><rect x="356" y="514" width="4" height="4" fill="#2a1f1a"/><rect x="356" y="518" width="4" height="4" fill="#7a7580"/><rect x="356" y="522" width="4" height="4" fill="#2a1f1a"/><rect x="356" y="526" width="4" height="4" fill="#6a5446"/><rect x="356" y="530" width="4" height="4" fill="#3d2b22"/><rect x="356" y="534" width="4" height="4" fill="#6a5446"/><rect x="356" y="538" width="4" height="4" fill="#3d2b22"/><rect x="356" y="478" width="4" height="4" fill="#ffffff"/><rect x="356" y="536" width="4" height="4" fill="#2a1f1a"/><rect x="352" y="486" width="4" height="4" fill="#9c8f86"/><rect x="352" y="490" width="4" height="4" fill="#7a7580"/><rect x="352" y="494" width="4" height="4" fill="#3d2b22"/><rect x="352" y="498" width="4" height="4" fill="#5b5862"/><rect x="352" y="502" width="4" height="4" fill="#4f3a2c"/><rect x="352" y="506" width="4" height="4" fill="#4f3a2c"/><rect x="352" y="510" width="4" height="4" fill="#4f3a2c"/><rect x="352" y="514" width="4" height="4" fill="#4f3a2c"/><rect x="352" y="518" width="4" height="4" fill="#5b5862"/><rect x="352" y="522" width="4" height="4" fill="#3d2b22"/><rect x="352" y="526" width="4" height="4" fill="#4f3a2c"/><rect x="352" y="530" width="4" height="4" fill="#7a7580"/><rect x="352" y="534" width="4" height="4" fill="#7a7580"/><rect x="352" y="538" width="4" height="4" fill="#7a7580"/><rect x="352" y="482" width="4" height="4" fill="#e1f5fe"/><rect x="352" y="536" width="4" height="4" fill="#2a1f1a"/><rect x="288" y="482" width="4" height="4" fill="#ffffff"/><rect x="288" y="486" width="4" height="4" fill="#e1f5fe"/><rect x="292" y="482" width="4" height="12" fill="#ffffff"/><rect x="296" y="482" width="4" height="8" fill="#ffffff"/><rect x="296" y="490" width="4" height="4" fill="#e1f5fe"/><rect x="300" y="482" width="4" height="8" fill="#ffffff"/><rect x="300" y="490" width="4" height="4" fill="#e1f5fe"/><rect x="304" y="482" width="4" height="4" fill="#ffffff"/><rect x="304" y="486" width="4" height="4" fill="#e1f5fe"/><rect x="308" y="482" width="4" height="12" fill="#ffffff"/><rect x="308" y="494" width="4" height="4" fill="#e1f5fe"/><rect x="312" y="482" width="4" height="8" fill="#ffffff"/><rect x="316" y="482" width="4" height="4" fill="#ffffff"/><rect x="316" y="486" width="4" height="4" fill="#e1f5fe"/><rect x="320" y="482" width="4" height="8" fill="#ffffff"/><rect x="320" y="490" width="4" height="4" fill="#e1f5fe"/><rect x="324" y="482" width="4" height="8" fill="#ffffff"/><rect x="324" y="490" width="4" height="4" fill="#e1f5fe"/><rect x="328" y="482" width="4" height="8" fill="#ffffff"/><rect x="328" y="490" width="4" height="4" fill="#e1f5fe"/><rect x="332" y="482" width="4" height="8" fill="#ffffff"/><rect x="336" y="482" width="4" height="4" fill="#ffffff"/><rect x="336" y="486" width="4" height="4" fill="#e1f5fe"/><rect x="340" y="482" width="4" height="8" fill="#ffffff"/><rect x="340" y="490" width="4" height="4" fill="#e1f5fe"/><rect x="344" y="482" width="4" height="4" fill="#ffffff"/><rect x="344" y="486" width="4" height="4" fill="#e1f5fe"/><rect x="348" y="482" width="4" height="8" fill="#ffffff"/><rect x="348" y="490" width="4" height="4" fill="#e1f5fe"/><rect x="296" y="544" width="4" height="4" fill="#ffffff"/><rect x="300" y="544" width="4" height="4" fill="#ffffff"/><rect x="304" y="544" width="4" height="4" fill="#ffffff"/><rect x="308" y="544" width="4" height="4" fill="#ffffff"/><rect x="312" y="544" width="4" height="4" fill="#ffffff"/><rect x="316" y="544" width="4" height="4" fill="#ffffff"/><rect x="320" y="544" width="4" height="4" fill="#ffffff"/><rect x="324" y="544" width="4" height="4" fill="#ffffff"/><rect x="328" y="544" width="4" height="4" fill="#ffffff"/><rect x="332" y="544" width="4" height="4" fill="#ffffff"/><rect x="336" y="544" width="4" height="4" fill="#ffffff"/><rect x="340" y="544" width="4" height="4" fill="#ffffff"/><rect x="276" y="548" width="4" height="4" fill="#e1f5fe"/><rect x="280" y="548" width="4" height="4" fill="#ffffff"/><rect x="284" y="548" width="4" height="4" fill="#ffffff"/><rect x="288" y="548" width="4" height="4" fill="#e1f5fe"/><rect x="296" y="548" width="4" height="4" fill="#ffffff"/><rect x="300" y="548" width="4" height="4" fill="#e1f5fe"/><rect x="304" y="548" width="4" height="4" fill="#ffffff"/><rect x="308" y="548" width="4" height="4" fill="#ffffff"/><rect x="312" y="548" width="4" height="4" fill="#ffffff"/><rect x="316" y="548" width="4" height="4" fill="#ffffff"/><rect x="320" y="548" width="4" height="4" fill="#ffffff"/><rect x="324" y="548" width="4" height="4" fill="#e1f5fe"/><rect x="328" y="548" width="4" height="4" fill="#ffffff"/><rect x="332" y="548" width="4" height="4" fill="#ffffff"/><rect x="336" y="548" width="4" height="4" fill="#ffffff"/><rect x="340" y="548" width="4" height="4" fill="#ffffff"/><rect x="344" y="548" width="4" height="4" fill="#ffffff"/><rect x="348" y="548" width="4" height="4" fill="#ffffff"/><rect x="352" y="548" width="4" height="4" fill="#ffffff"/><rect x="356" y="548" width="4" height="4" fill="#e1f5fe"/><rect x="264" y="552" width="4" height="4" fill="#ffffff"/><rect x="268" y="552" width="4" height="4" fill="#ffffff"/><rect x="272" y="552" width="4" height="4" fill="#ffffff"/><rect x="276" y="552" width="4" height="4" fill="#ffffff"/><rect x="280" y="552" width="4" height="4" fill="#ffffff"/><rect x="284" y="552" width="4" height="4" fill="#e1f5fe"/><rect x="288" y="552" width="4" height="4" fill="#ffffff"/><rect x="292" y="552" width="4" height="4" fill="#ffffff"/><rect x="296" y="552" width="4" height="4" fill="#ffffff"/><rect x="300" y="552" width="4" height="4" fill="#e1f5fe"/><rect x="304" y="552" width="4" height="4" fill="#ffffff"/><rect x="308" y="552" width="4" height="4" fill="#ffffff"/><rect x="312" y="552" width="4" height="4" fill="#ffffff"/><rect x="316" y="552" width="4" height="4" fill="#e1f5fe"/><rect x="320" y="552" width="4" height="4" fill="#e1f5fe"/><rect x="324" y="552" width="4" height="4" fill="#ffffff"/><rect x="328" y="552" width="4" height="4" fill="#ffffff"/><rect x="332" y="552" width="4" height="4" fill="#ffffff"/><rect x="336" y="552" width="4" height="4" fill="#e1f5fe"/><rect x="340" y="552" width="4" height="4" fill="#e1f5fe"/><rect x="344" y="552" width="4" height="4" fill="#e1f5fe"/><rect x="348" y="552" width="4" height="4" fill="#e1f5fe"/><rect x="352" y="552" width="4" height="4" fill="#ffffff"/><rect x="356" y="552" width="4" height="4" fill="#e1f5fe"/><rect x="360" y="552" width="4" height="4" fill="#ffffff"/><rect x="368" y="552" width="4" height="4" fill="#ffffff"/><rect x="372" y="552" width="4" height="4" fill="#ffffff"/><rect x="268" y="556" width="4" height="4" fill="#ffffff"/><rect x="272" y="556" width="4" height="4" fill="#ffffff"/><rect x="276" y="556" width="4" height="4" fill="#ffffff"/><rect x="280" y="556" width="4" height="4" fill="#ffffff"/><rect x="284" y="556" width="4" height="4" fill="#e1f5fe"/><rect x="288" y="556" width="4" height="4" fill="#ffffff"/><rect x="292" y="556" width="4" height="4" fill="#ffffff"/><rect x="296" y="556" width="4" height="4" fill="#e1f5fe"/><rect x="300" y="556" width="4" height="4" fill="#ffffff"/><rect x="304" y="556" width="4" height="4" fill="#ffffff"/><rect x="308" y="556" width="4" height="4" fill="#ffffff"/><rect x="312" y="556" width="4" height="4" fill="#ffffff"/><rect x="316" y="556" width="4" height="4" fill="#ffffff"/><rect x="320" y="556" width="4" height="4" fill="#ffffff"/><rect x="324" y="556" width="4" height="4" fill="#ffffff"/><rect x="328" y="556" width="4" height="4" fill="#ffffff"/><rect x="332" y="556" width="4" height="4" fill="#ffffff"/><rect x="336" y="556" width="4" height="4" fill="#ffffff"/><rect x="340" y="556" width="4" height="4" fill="#e1f5fe"/><rect x="344" y="556" width="4" height="4" fill="#ffffff"/><rect x="348" y="556" width="4" height="4" fill="#e1f5fe"/><rect x="352" y="556" width="4" height="4" fill="#ffffff"/><rect x="356" y="556" width="4" height="4" fill="#ffffff"/><rect x="360" y="556" width="4" height="4" fill="#ffffff"/><rect x="364" y="556" width="4" height="4" fill="#ffffff"/><rect x="368" y="556" width="4" height="4" fill="#ffffff"/><rect x="372" y="556" width="4" height="4" fill="#ffffff"/><rect x="376" y="556" width="4" height="4" fill="#ffffff"/><rect x="260" y="560" width="4" height="4" fill="#ffffff"/><rect x="264" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="268" y="560" width="4" height="4" fill="#ffffff"/><rect x="272" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="276" y="560" width="4" height="4" fill="#ffffff"/><rect x="284" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="288" y="560" width="4" height="4" fill="#ffffff"/><rect x="292" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="296" y="560" width="4" height="4" fill="#ffffff"/><rect x="300" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="304" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="308" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="312" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="316" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="320" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="324" y="560" width="4" height="4" fill="#ffffff"/><rect x="328" y="560" width="4" height="4" fill="#ffffff"/><rect x="332" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="336" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="340" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="352" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="356" y="560" width="4" height="4" fill="#ffffff"/><rect x="360" y="560" width="4" height="4" fill="#ffffff"/><rect x="364" y="560" width="4" height="4" fill="#ffffff"/><rect x="368" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="372" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="376" y="560" width="4" height="4" fill="#e1f5fe"/><rect x="270" y="564" width="4" height="4" fill="#ffffff"/><rect x="274" y="564" width="4" height="4" fill="#ffffff"/><rect x="278" y="564" width="4" height="4" fill="#e1f5fe"/><rect x="282" y="564" width="4" height="4" fill="#e1f5fe"/><rect x="286" y="564" width="4" height="4" fill="#e1f5fe"/><rect x="290" y="564" width="4" height="4" fill="#e1f5fe"/><rect x="294" y="564" width="4" height="4" fill="#e1f5fe"/><rect x="298" y="564" width="4" height="4" fill="#e1f5fe"/><rect x="302" y="564" width="4" height="4" fill="#e1f5fe"/><rect x="306" y="564" width="4" height="4" fill="#e1f5fe"/><rect x="310" y="564" width="4" height="4" fill="#ffffff"/><rect x="314" y="564" width="4" height="4" fill="#ffffff"/><rect x="318" y="564" width="4" height="4" fill="#e1f5fe"/><rect x="322" y="564" width="4" height="4" fill="#ffffff"/><rect x="326" y="564" width="4" height="4" fill="#ffffff"/><rect x="330" y="564" width="4" height="4" fill="#ffffff"/><rect x="334" y="564" width="4" height="4" fill="#e1f5fe"/><rect x="338" y="564" width="4" height="4" fill="#ffffff"/><rect x="346" y="564" width="4" height="4" fill="#e1f5fe"/><rect x="350" y="564" width="4" height="4" fill="#ffffff"/><rect x="354" y="564" width="4" height="4" fill="#e1f5fe"/><rect x="358" y="564" width="4" height="4" fill="#e1f5fe"/><rect x="362" y="564" width="4" height="4" fill="#e1f5fe"/><rect x="366" y="564" width="4" height="4" fill="#e1f5fe"/><rect x="284" y="568" width="4" height="4" fill="#ffffff"/><rect x="288" y="568" width="4" height="4" fill="#e1f5fe"/><rect x="292" y="568" width="4" height="4" fill="#e1f5fe"/><rect x="296" y="568" width="4" height="4" fill="#ffffff"/><rect x="300" y="568" width="4" height="4" fill="#e1f5fe"/><rect x="304" y="568" width="4" height="4" fill="#e1f5fe"/><rect x="308" y="568" width="4" height="4" fill="#e1f5fe"/><rect x="312" y="568" width="4" height="4" fill="#e1f5fe"/><rect x="316" y="568" width="4" height="4" fill="#e1f5fe"/><rect x="320" y="568" width="4" height="4" fill="#e1f5fe"/><rect x="324" y="568" width="4" height="4" fill="#ffffff"/><rect x="328" y="568" width="4" height="4" fill="#e1f5fe"/><rect x="332" y="568" width="4" height="4" fill="#e1f5fe"/><rect x="336" y="568" width="4" height="4" fill="#e1f5fe"/><rect x="340" y="568" width="4" height="4" fill="#e1f5fe"/><rect x="344" y="568" width="4" height="4" fill="#ffffff"/><rect x="348" y="568" width="4" height="4" fill="#e1f5fe"/><rect x="352" y="568" width="4" height="4" fill="#e1f5fe"/><rect x="300" y="572" width="4" height="4" fill="#e1f5fe"/><rect x="304" y="572" width="4" height="4" fill="#ffffff"/><rect x="308" y="572" width="4" height="4" fill="#ffffff"/><rect x="312" y="572" width="4" height="4" fill="#e1f5fe"/><rect x="316" y="572" width="4" height="4" fill="#e1f5fe"/><rect x="320" y="572" width="4" height="4" fill="#ffffff"/><rect x="324" y="572" width="4" height="4" fill="#e1f5fe"/><rect x="328" y="572" width="4" height="4" fill="#e1f5fe"/><rect x="336" y="572" width="4" height="4" fill="#e1f5fe"/><rect x="292" y="538" width="8" height="4" fill="#ffffff"/><rect x="304" y="534" width="8" height="4" fill="#ffffff"/><rect x="318" y="536" width="8" height="4" fill="#ffffff"/><rect x="332" y="534" width="8" height="4" fill="#ffffff"/><rect x="346" y="538" width="4" height="4" fill="#ffffff"/><rect x="280" y="548" width="8" height="4" fill="#ffffff"/><rect x="358" y="548" width="8" height="4" fill="#ffffff"/><rect class="mist-px" style="animation-delay:-0.98s" x="283" y="549" width="3" height="4" fill="#e1f5fe"/><rect class="mist-px" style="animation-delay:-2.18s" x="283" y="540" width="3" height="4" fill="#e1f5fe"/><rect class="mist-px" style="animation-delay:-0.97s" x="318" y="552" width="3" height="4" fill="#e1f5fe"/><rect class="mist-px" style="animation-delay:-1.96s" x="274" y="545" width="3" height="3" fill="#ffffff"/><rect class="mist-px" style="animation-delay:-0.74s" x="287" y="543" width="4" height="4" fill="#ffffff"/><rect class="mist-px" style="animation-delay:-0.82s" x="366" y="551" width="4" height="3" fill="#ffffff"/><rect class="mist-px" style="animation-delay:-1.04s" x="338" y="563" width="3" height="3" fill="#ffffff"/><rect class="mist-px" style="animation-delay:-2.43s" x="320" y="556" width="3" height="4" fill="#e1f5fe"/><rect class="mist-px" style="animation-delay:-0.13s" x="338" y="536" width="3" height="4" fill="#e1f5fe"/><rect class="mist-px" style="animation-delay:-0.89s" x="306" y="544" width="4" height="4" fill="#ffffff"/><rect class="mist-px" style="animation-delay:-0.62s" x="329" y="563" width="4" height="3" fill="#ffffff"/><rect class="mist-px" style="animation-delay:-1.67s" x="277" y="541" width="4" height="3" fill="#e1f5fe"/><rect class="mist-px" style="animation-delay:-2.36s" x="365" y="556" width="4" height="3" fill="#ffffff"/><rect class="mist-px" style="animation-delay:-0.50s" x="279" y="539" width="4" height="3" fill="#e1f5fe"/><rect class="mist-px" style="animation-delay:-0.62s" x="301" y="564" width="3" height="3" fill="#ffffff"/><rect class="mist-px" style="animation-delay:-2.26s" x="317" y="554" width="3" height="4" fill="#e1f5fe"/><rect class="mist-px" style="animation-delay:-0.88s" x="275" y="559" width="4" height="4" fill="#ffffff"/><rect class="mist-px" style="animation-delay:-1.79s" x="335" y="541" width="3" height="4" fill="#ffffff"/><rect class="mist-px" style="animation-delay:-1.00s" x="350" y="556" width="4" height="4" fill="#ffffff"/><rect class="mist-px" style="animation-delay:-0.33s" x="322" y="558" width="4" height="3" fill="#ffffff"/></g>
-        <ellipse class="splash" cx="320" cy="487" rx="30" ry="3.5" fill="#eafffb"/>
-        <path d="M300 398 C297 430 291 460 287 486 M340 398 C343 430 349 460 353 486" fill="none" stroke="#d3bfd3" stroke-width="4" stroke-linecap="round"/>
-        
-        <ellipse cx="302" cy="468" rx="6" ry="2.4" fill="#5aa860"/><circle cx="304" cy="467" r="1.4" fill="#ff9fb2"/>
-        <ellipse cx="342" cy="458" rx="5" ry="2" fill="#5aa860"/><circle cx="343" cy="457.5" r="1.2" fill="#fff4df"/>
-        <g class="boat-rock">
-          <g transform="translate(322 470)">
-            <path d="M-15 0 Q0 10 15 0 L11 -5 L-11 -5 Z" fill="#8a4b34" stroke="#4a3129" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M-6 -5 L-4 -12 L6 -12 L8 -5 Z" fill="#d94f45" stroke="#4a3129" stroke-width="1.6" stroke-linejoin="round"/>
-            <path d="M-15 0 Q0 4 15 0" fill="none" stroke="#ffd17a" stroke-width="1.6"/>
-          </g>
-        </g>
-        <g class="bridge" shape-rendering="crispEdges">
-          <rect x="274" y="446" width="92" height="4" fill="#00000026"/>
-          <rect x="275" y="429" width="90" height="16" fill="#8a5a33" stroke="#4a3129" stroke-width="1.5"/>
-          <rect x="277" y="431" width="3" height="12" fill="#b98250"/><rect x="281" y="431" width="3" height="12" fill="#c8905a"/><rect x="285" y="431" width="3" height="12" fill="#b98250"/><rect x="289" y="431" width="3" height="12" fill="#c8905a"/><rect x="293" y="431" width="3" height="12" fill="#b98250"/><rect x="297" y="431" width="3" height="12" fill="#c8905a"/><rect x="301" y="431" width="3" height="12" fill="#b98250"/><rect x="305" y="431" width="3" height="12" fill="#c8905a"/><rect x="309" y="431" width="3" height="12" fill="#b98250"/><rect x="313" y="431" width="3" height="12" fill="#c8905a"/><rect x="317" y="431" width="3" height="12" fill="#b98250"/><rect x="321" y="431" width="3" height="12" fill="#c8905a"/><rect x="325" y="431" width="3" height="12" fill="#b98250"/><rect x="329" y="431" width="3" height="12" fill="#c8905a"/><rect x="333" y="431" width="3" height="12" fill="#b98250"/><rect x="337" y="431" width="3" height="12" fill="#c8905a"/><rect x="341" y="431" width="3" height="12" fill="#b98250"/><rect x="345" y="431" width="3" height="12" fill="#c8905a"/><rect x="349" y="431" width="3" height="12" fill="#b98250"/><rect x="353" y="431" width="3" height="12" fill="#c8905a"/><rect x="357" y="431" width="3" height="12" fill="#b98250"/><rect x="361" y="431" width="3" height="12" fill="#c8905a"/>
-          <rect x="277" y="431" width="86" height="2" fill="#e0b07a" opacity=".6"/>
-          <rect x="274" y="424" width="92" height="3" fill="#6b4630"/><rect x="274" y="422" width="92" height="2" fill="#f4f9ff"/>
-          <rect x="276" y="419" width="4" height="15" fill="#7a5234"/><rect x="275" y="417" width="6" height="3" fill="#ffffff"/><rect x="298" y="419" width="4" height="15" fill="#7a5234"/><rect x="297" y="417" width="6" height="3" fill="#ffffff"/><rect x="320" y="419" width="4" height="15" fill="#7a5234"/><rect x="319" y="417" width="6" height="3" fill="#ffffff"/><rect x="342" y="419" width="4" height="15" fill="#7a5234"/><rect x="341" y="417" width="6" height="3" fill="#ffffff"/><rect x="360" y="419" width="4" height="15" fill="#7a5234"/><rect x="359" y="417" width="6" height="3" fill="#ffffff"/>
-          <rect x="274" y="444" width="92" height="3" fill="#5a3a26"/><rect x="276" y="437" width="4" height="10" fill="#6b4630"/><rect x="320" y="437" width="4" height="10" fill="#6b4630"/><rect x="360" y="437" width="4" height="10" fill="#6b4630"/>
-          <rect x="274" y="443" width="92" height="1.5" fill="#f4f9ff" opacity=".9"/>
-        </g>
-        </g>
-
-        <!-- cloud puffs and sparkles -->
-        <g id="decor"></g>
-
-        <!-- buildings and hotspots are drawn by script -->
-        <g id="xmas-back"></g>
-        <g id="roads"></g>
-        <g id="buildings"></g>
-        <g id="xmas-front"></g>
-        <g id="xmas-tree" aria-hidden="true" shape-rendering="crispEdges"></g>
-        <!-- gift box easter egg -->
-        <g id="gift" class="gift" role="button" tabindex="0" aria-label="Open the gift box" data-i18n-aria="gift_label" transform="translate(452 410)"><ellipse class="gift-shadow" cx="0" cy="-1" rx="22" ry="6" fill="#00000030"/><g class="gift-float"><rect class="hit" x="-30" y="-58" width="60" height="64"/><g class="gift-art" shape-rendering="crispEdges"><g class="gift-body"><rect x="-2" y="-40" width="4" height="2" fill="#4a1a22"/><rect x="-6" y="-38" width="4" height="2" fill="#4a1a22"/><rect x="-2" y="-38" width="4" height="2" fill="#5a1219"/><rect x="2" y="-38" width="4" height="2" fill="#4a1a22"/><rect x="-10" y="-36" width="4" height="2" fill="#4a1a22"/><rect x="-6" y="-36" width="12" height="2" fill="#5a1219"/><rect x="6" y="-36" width="4" height="2" fill="#4a1a22"/><rect x="-14" y="-34" width="4" height="2" fill="#4a1a22"/><rect x="-10" y="-34" width="20" height="2" fill="#5a1219"/><rect x="10" y="-34" width="4" height="2" fill="#4a1a22"/><rect x="-18" y="-32" width="4" height="2" fill="#4a1a22"/><rect x="-14" y="-32" width="28" height="2" fill="#5a1219"/><rect x="14" y="-32" width="4" height="2" fill="#4a1a22"/><rect x="-20" y="-30" width="2" height="2" fill="#4a1a22"/><rect x="-18" y="-30" width="36" height="2" fill="#5a1219"/><rect x="18" y="-30" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-28" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-28" width="2" height="2" fill="#d8362b"/><rect x="-18" y="-28" width="36" height="2" fill="#5a1219"/><rect x="18" y="-28" width="2" height="2" fill="#9a1d22"/><rect x="20" y="-28" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-26" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-26" width="6" height="2" fill="#d8362b"/><rect x="-14" y="-26" width="28" height="2" fill="#5a1219"/><rect x="14" y="-26" width="6" height="2" fill="#9a1d22"/><rect x="20" y="-26" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-24" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-24" width="8" height="2" fill="#d8362b"/><rect x="-12" y="-24" width="2" height="2" fill="#f5c030"/><rect x="-10" y="-24" width="20" height="2" fill="#5a1219"/><rect x="10" y="-24" width="2" height="2" fill="#c78a1d"/><rect x="12" y="-24" width="8" height="2" fill="#9a1d22"/><rect x="20" y="-24" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-22" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-22" width="8" height="2" fill="#d8362b"/><rect x="-12" y="-22" width="4" height="2" fill="#f5c030"/><rect x="-8" y="-22" width="2" height="2" fill="#d8362b"/><rect x="-6" y="-22" width="12" height="2" fill="#5a1219"/><rect x="6" y="-22" width="2" height="2" fill="#9a1d22"/><rect x="8" y="-22" width="4" height="2" fill="#c78a1d"/><rect x="12" y="-22" width="8" height="2" fill="#9a1d22"/><rect x="20" y="-22" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-20" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-20" width="8" height="2" fill="#d8362b"/><rect x="-12" y="-20" width="4" height="2" fill="#f5c030"/><rect x="-8" y="-20" width="6" height="2" fill="#d8362b"/><rect x="-2" y="-20" width="4" height="2" fill="#5a1219"/><rect x="2" y="-20" width="6" height="2" fill="#9a1d22"/><rect x="8" y="-20" width="4" height="2" fill="#c78a1d"/><rect x="12" y="-20" width="8" height="2" fill="#9a1d22"/><rect x="20" y="-20" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-18" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-18" width="8" height="2" fill="#d8362b"/><rect x="-12" y="-18" width="4" height="2" fill="#f5c030"/><rect x="-8" y="-18" width="8" height="2" fill="#d8362b"/><rect x="0" y="-18" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-18" width="4" height="2" fill="#c78a1d"/><rect x="12" y="-18" width="8" height="2" fill="#9a1d22"/><rect x="20" y="-18" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-16" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-16" width="8" height="2" fill="#d8362b"/><rect x="-12" y="-16" width="4" height="2" fill="#f5c030"/><rect x="-8" y="-16" width="8" height="2" fill="#d8362b"/><rect x="0" y="-16" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-16" width="4" height="2" fill="#c78a1d"/><rect x="12" y="-16" width="8" height="2" fill="#9a1d22"/><rect x="20" y="-16" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-14" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-14" width="8" height="2" fill="#d8362b"/><rect x="-12" y="-14" width="4" height="2" fill="#f5c030"/><rect x="-8" y="-14" width="8" height="2" fill="#d8362b"/><rect x="0" y="-14" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-14" width="4" height="2" fill="#c78a1d"/><rect x="12" y="-14" width="8" height="2" fill="#9a1d22"/><rect x="20" y="-14" width="2" height="2" fill="#4a1a22"/><rect x="-20" y="-12" width="2" height="2" fill="#4a1a22"/><rect x="-18" y="-12" width="6" height="2" fill="#d8362b"/><rect x="-12" y="-12" width="4" height="2" fill="#f5c030"/><rect x="-8" y="-12" width="8" height="2" fill="#d8362b"/><rect x="0" y="-12" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-12" width="4" height="2" fill="#c78a1d"/><rect x="12" y="-12" width="6" height="2" fill="#9a1d22"/><rect x="18" y="-12" width="2" height="2" fill="#4a1a22"/><rect x="-18" y="-10" width="4" height="2" fill="#4a1a22"/><rect x="-14" y="-10" width="2" height="2" fill="#d8362b"/><rect x="-12" y="-10" width="4" height="2" fill="#f5c030"/><rect x="-8" y="-10" width="8" height="2" fill="#d8362b"/><rect x="0" y="-10" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-10" width="4" height="2" fill="#c78a1d"/><rect x="12" y="-10" width="2" height="2" fill="#9a1d22"/><rect x="14" y="-10" width="4" height="2" fill="#4a1a22"/><rect x="-14" y="-8" width="4" height="2" fill="#4a1a22"/><rect x="-10" y="-8" width="2" height="2" fill="#f5c030"/><rect x="-8" y="-8" width="8" height="2" fill="#d8362b"/><rect x="0" y="-8" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-8" width="2" height="2" fill="#c78a1d"/><rect x="10" y="-8" width="4" height="2" fill="#4a1a22"/><rect x="-10" y="-6" width="4" height="2" fill="#4a1a22"/><rect x="-6" y="-6" width="6" height="2" fill="#d8362b"/><rect x="0" y="-6" width="6" height="2" fill="#9a1d22"/><rect x="6" y="-6" width="4" height="2" fill="#4a1a22"/><rect x="-6" y="-4" width="4" height="2" fill="#4a1a22"/><rect x="-2" y="-4" width="2" height="2" fill="#d8362b"/><rect x="0" y="-4" width="2" height="2" fill="#9a1d22"/><rect x="2" y="-4" width="4" height="2" fill="#4a1a22"/><rect x="-2" y="-2" width="4" height="2" fill="#4a1a22"/></g><g class="gift-glow"><rect x="-2" y="-36" width="4" height="2" fill="#ff9f2e"/><rect x="-6" y="-34" width="4" height="2" fill="#ff9f2e"/><rect x="-2" y="-34" width="4" height="2" fill="#ffe9a0"/><rect x="2" y="-34" width="4" height="2" fill="#ff9f2e"/><rect x="-10" y="-32" width="4" height="2" fill="#ff9f2e"/><rect x="-6" y="-32" width="12" height="2" fill="#ffe9a0"/><rect x="6" y="-32" width="4" height="2" fill="#ff9f2e"/><rect x="-14" y="-30" width="4" height="2" fill="#ff9f2e"/><rect x="-10" y="-30" width="20" height="2" fill="#ffe9a0"/><rect x="10" y="-30" width="4" height="2" fill="#ff9f2e"/><rect x="-14" y="-28" width="4" height="2" fill="#ff9f2e"/><rect x="-10" y="-28" width="20" height="2" fill="#ffe9a0"/><rect x="10" y="-28" width="4" height="2" fill="#ff9f2e"/><rect x="-10" y="-26" width="4" height="2" fill="#ff9f2e"/><rect x="-6" y="-26" width="12" height="2" fill="#ffe9a0"/><rect x="6" y="-26" width="4" height="2" fill="#ff9f2e"/><rect x="-6" y="-24" width="4" height="2" fill="#ff9f2e"/><rect x="-2" y="-24" width="4" height="2" fill="#ffe9a0"/><rect x="2" y="-24" width="4" height="2" fill="#ff9f2e"/><rect x="-2" y="-22" width="4" height="2" fill="#ff9f2e"/></g><g class="gift-burst"><rect class="cf" x="-2" y="-32" width="4" height="4" fill="#e0392e" style="--bx:-13px;--by:-30px;--r:-184deg;--t:1.11s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#2fa05a" style="--bx:-3px;--by:-33px;--r:130deg;--t:1.00s"/><rect class="cf" x="-2" y="-32" width="4" height="4" fill="#ffc93c" style="--bx:9px;--by:-72px;--r:-274deg;--t:1.08s"/><rect class="cf" x="-2" y="-32" width="4" height="4" fill="#ffffff" style="--bx:-19px;--by:-30px;--r:274deg;--t:0.98s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#ff7d68" style="--bx:19px;--by:-47px;--r:244deg;--t:0.87s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#5fd68a" style="--bx:12px;--by:-74px;--r:289deg;--t:0.98s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#e0392e" style="--bx:24px;--by:-28px;--r:-143deg;--t:1.00s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#2fa05a" style="--bx:38px;--by:-55px;--r:303deg;--t:1.03s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#ffc93c" style="--bx:-46px;--by:-36px;--r:171deg;--t:1.15s"/><rect class="cf" x="-2" y="-32" width="4" height="4" fill="#ffffff" style="--bx:13px;--by:-54px;--r:401deg;--t:0.95s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#ff7d68" style="--bx:-16px;--by:-75px;--r:-157deg;--t:0.88s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#5fd68a" style="--bx:40px;--by:-39px;--r:-397deg;--t:1.11s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#e0392e" style="--bx:-30px;--by:-45px;--r:231deg;--t:0.93s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#2fa05a" style="--bx:-4px;--by:-43px;--r:233deg;--t:0.98s"/><rect class="cf" x="-2" y="-32" width="4" height="4" fill="#ffc93c" style="--bx:38px;--by:-64px;--r:362deg;--t:1.05s"/><rect class="cf" x="-2" y="-32" width="4" height="4" fill="#ffffff" style="--bx:32px;--by:-31px;--r:-173deg;--t:1.02s"/><rect class="cf" x="-2" y="-32" width="4" height="4" fill="#ff7d68" style="--bx:-40px;--by:-36px;--r:-139deg;--t:1.08s"/><rect class="cf" x="-1.5" y="-32" width="3" height="3" fill="#5fd68a" style="--bx:38px;--by:-64px;--r:-304deg;--t:0.83s"/></g><g class="gift-lid"><rect x="-2" y="-50" width="4" height="2" fill="#4a1a22"/><rect x="-8" y="-48" width="6" height="2" fill="#4a1a22"/><rect x="-2" y="-48" width="4" height="2" fill="#ff7d68"/><rect x="2" y="-48" width="8" height="2" fill="#4a1a22"/><rect x="-10" y="-46" width="2" height="2" fill="#4a1a22"/><rect x="-8" y="-46" width="8" height="2" fill="#c78a1d"/><rect x="0" y="-46" width="2" height="2" fill="#ff7d68"/><rect x="2" y="-46" width="8" height="2" fill="#c78a1d"/><rect x="10" y="-46" width="2" height="2" fill="#4a1a22"/><rect x="-14" y="-44" width="4" height="2" fill="#4a1a22"/><rect x="-10" y="-44" width="2" height="2" fill="#c78a1d"/><rect x="-8" y="-44" width="4" height="2" fill="#f5c030"/><rect x="-4" y="-44" width="2" height="2" fill="#ffe27a"/><rect x="-2" y="-44" width="2" height="2" fill="#f5c030"/><rect x="0" y="-44" width="2" height="2" fill="#c78a1d"/><rect x="2" y="-44" width="2" height="2" fill="#f5c030"/><rect x="4" y="-44" width="2" height="2" fill="#ffe27a"/><rect x="6" y="-44" width="4" height="2" fill="#f5c030"/><rect x="10" y="-44" width="2" height="2" fill="#c78a1d"/><rect x="12" y="-44" width="2" height="2" fill="#4a1a22"/><rect x="-18" y="-42" width="4" height="2" fill="#4a1a22"/><rect x="-14" y="-42" width="2" height="2" fill="#ff7d68"/><rect x="-12" y="-42" width="2" height="2" fill="#ffe27a"/><rect x="-10" y="-42" width="2" height="2" fill="#c78a1d"/><rect x="-8" y="-42" width="2" height="2" fill="#f5c030"/><rect x="-6" y="-42" width="2" height="2" fill="#ffe27a"/><rect x="-4" y="-42" width="2" height="2" fill="#f5c030"/><rect x="-2" y="-42" width="2" height="2" fill="#ff7d68"/><rect x="0" y="-42" width="2" height="2" fill="#c78a1d"/><rect x="2" y="-42" width="2" height="2" fill="#ff7d68"/><rect x="4" y="-42" width="2" height="2" fill="#f5c030"/><rect x="6" y="-42" width="2" height="2" fill="#ffe27a"/><rect x="8" y="-42" width="2" height="2" fill="#f5c030"/><rect x="10" y="-42" width="2" height="2" fill="#c78a1d"/><rect x="12" y="-42" width="2" height="2" fill="#ff7d68"/><rect x="14" y="-42" width="4" height="2" fill="#4a1a22"/><rect x="-22" y="-40" width="4" height="2" fill="#4a1a22"/><rect x="-18" y="-40" width="10" height="2" fill="#ff7d68"/><rect x="-8" y="-40" width="4" height="2" fill="#c78a1d"/><rect x="-4" y="-40" width="2" height="2" fill="#f5c030"/><rect x="-2" y="-40" width="2" height="2" fill="#ffe27a"/><rect x="0" y="-40" width="2" height="2" fill="#f5c030"/><rect x="2" y="-40" width="2" height="2" fill="#ffe27a"/><rect x="4" y="-40" width="2" height="2" fill="#f5c030"/><rect x="6" y="-40" width="6" height="2" fill="#c78a1d"/><rect x="12" y="-40" width="6" height="2" fill="#ff7d68"/><rect x="18" y="-40" width="4" height="2" fill="#4a1a22"/><rect x="-24" y="-38" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-38" width="16" height="2" fill="#ff7d68"/><rect x="-6" y="-38" width="6" height="2" fill="#c78a1d"/><rect x="0" y="-38" width="2" height="2" fill="#f5c030"/><rect x="2" y="-38" width="6" height="2" fill="#c78a1d"/><rect x="8" y="-38" width="14" height="2" fill="#ff7d68"/><rect x="22" y="-38" width="2" height="2" fill="#4a1a22"/><rect x="-24" y="-36" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-36" width="4" height="2" fill="#d8362b"/><rect x="-18" y="-36" width="10" height="2" fill="#ff7d68"/><rect x="-8" y="-36" width="16" height="2" fill="#ffe27a"/><rect x="8" y="-36" width="10" height="2" fill="#ff7d68"/><rect x="18" y="-36" width="4" height="2" fill="#9a1d22"/><rect x="22" y="-36" width="2" height="2" fill="#4a1a22"/><rect x="-24" y="-34" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-34" width="8" height="2" fill="#d8362b"/><rect x="-14" y="-34" width="2" height="2" fill="#ff7d68"/><rect x="-12" y="-34" width="8" height="2" fill="#ffe27a"/><rect x="-4" y="-34" width="8" height="2" fill="#ff7d68"/><rect x="4" y="-34" width="8" height="2" fill="#ffe27a"/><rect x="12" y="-34" width="2" height="2" fill="#ff7d68"/><rect x="14" y="-34" width="8" height="2" fill="#9a1d22"/><rect x="22" y="-34" width="2" height="2" fill="#4a1a22"/><rect x="-24" y="-32" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-32" width="8" height="2" fill="#d8362b"/><rect x="-14" y="-32" width="4" height="2" fill="#f5c030"/><rect x="-10" y="-32" width="2" height="2" fill="#ffe27a"/><rect x="-8" y="-32" width="16" height="2" fill="#ff7d68"/><rect x="8" y="-32" width="2" height="2" fill="#ffe27a"/><rect x="10" y="-32" width="4" height="2" fill="#c78a1d"/><rect x="14" y="-32" width="8" height="2" fill="#9a1d22"/><rect x="22" y="-32" width="2" height="2" fill="#4a1a22"/><rect x="-24" y="-30" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-30" width="8" height="2" fill="#d8362b"/><rect x="-14" y="-30" width="6" height="2" fill="#f5c030"/><rect x="-8" y="-30" width="2" height="2" fill="#d8362b"/><rect x="-6" y="-30" width="12" height="2" fill="#ff7d68"/><rect x="6" y="-30" width="2" height="2" fill="#9a1d22"/><rect x="8" y="-30" width="6" height="2" fill="#c78a1d"/><rect x="14" y="-30" width="8" height="2" fill="#9a1d22"/><rect x="22" y="-30" width="2" height="2" fill="#4a1a22"/><rect x="-22" y="-28" width="4" height="2" fill="#4a1a22"/><rect x="-18" y="-28" width="4" height="2" fill="#d8362b"/><rect x="-14" y="-28" width="6" height="2" fill="#f5c030"/><rect x="-8" y="-28" width="6" height="2" fill="#d8362b"/><rect x="-2" y="-28" width="4" height="2" fill="#ff7d68"/><rect x="2" y="-28" width="6" height="2" fill="#9a1d22"/><rect x="8" y="-28" width="6" height="2" fill="#c78a1d"/><rect x="14" y="-28" width="4" height="2" fill="#9a1d22"/><rect x="18" y="-28" width="4" height="2" fill="#4a1a22"/><rect x="-18" y="-26" width="4" height="2" fill="#4a1a22"/><rect x="-14" y="-26" width="6" height="2" fill="#f5c030"/><rect x="-8" y="-26" width="8" height="2" fill="#d8362b"/><rect x="0" y="-26" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-26" width="6" height="2" fill="#c78a1d"/><rect x="14" y="-26" width="4" height="2" fill="#4a1a22"/><rect x="-14" y="-24" width="4" height="2" fill="#4a1a22"/><rect x="-10" y="-24" width="2" height="2" fill="#f5c030"/><rect x="-8" y="-24" width="8" height="2" fill="#d8362b"/><rect x="0" y="-24" width="8" height="2" fill="#9a1d22"/><rect x="8" y="-24" width="2" height="2" fill="#c78a1d"/><rect x="10" y="-24" width="4" height="2" fill="#4a1a22"/><rect x="-10" y="-22" width="4" height="2" fill="#4a1a22"/><rect x="-6" y="-22" width="6" height="2" fill="#d8362b"/><rect x="0" y="-22" width="6" height="2" fill="#9a1d22"/><rect x="6" y="-22" width="4" height="2" fill="#4a1a22"/><rect x="-6" y="-20" width="4" height="2" fill="#4a1a22"/><rect x="-2" y="-20" width="2" height="2" fill="#d8362b"/><rect x="0" y="-20" width="2" height="2" fill="#9a1d22"/><rect x="2" y="-20" width="4" height="2" fill="#4a1a22"/><rect x="-2" y="-18" width="4" height="2" fill="#4a1a22"/></g></g></g></g>
-
-        <!-- avatar -->
-        <g id="companions" shape-rendering="crispEdges"></g>
-        <g id="avatar" shape-rendering="crispEdges"></g>
-        <g id="greet" transform="translate(352 234)" pointer-events="none" aria-hidden="true">
-          <path d="M3 3 H99 V6 H102 V44 H99 V47 H3 V44 H0 V6 H3 Z" fill="#4a3129" opacity=".28" transform="translate(0 3)"/>
-          <path d="M3 0 H99 V3 H102 V44 H99 V47 H3 V44 H0 V3 H3 Z" fill="#fff8e8" stroke="#4a3129" stroke-width="2" shape-rendering="crispEdges"/>
-          <path d="M0 30 H-4 V33 H-8 V36 H-12 V39 H0 Z" fill="#fff8e8" stroke="#4a3129" stroke-width="2" shape-rendering="crispEdges"/><rect x="-1" y="31" width="4" height="9" fill="#fff8e8"/>
-          <g font-family="Prompt, 'Press Start 2P', sans-serif" font-size="9" font-weight="600" fill="#4a3129" text-anchor="middle">
-            <text x="51" y="14"><tspan data-i18n="gb1">สวัสดี! 🎄</tspan></text>
-            <text x="51" y="26"><tspan data-i18n="gb2">ยินดีต้อนรับสู่</tspan></text>
-            <text x="51" y="38"><tspan data-i18n="gb3">DEV.OMAKAZEI!</tspan></text>
-          </g>
-        </g>
-        <g id="fireflies"></g>
-        </g>
-        </g>
-      </svg>
+      <div class="isl-stage" id="island" role="group" aria-label="Pixel island with five buildings: GitHub, Instagram, YouTube, LINE and My Lab">
+        <!-- sky backdrop + picture + night tint + window glow: one isolated, full-width layer that fades into the page -->
+        <div class="isl-art" aria-hidden="true">
+          <div class="isl-sky isl-sky-l"></div><div class="isl-sky isl-sky-r"></div><div class="isl-sky isl-sky-c"></div>
+          <img class="isl-img" id="island-img" src="island-bg.png" width="1536" height="1024" alt="" decoding="async" fetchpriority="high" draggable="false">
+          <div class="isl-night"></div>
+          <div class="isl-glow"></div>
+        </div>
+        <div class="isl-stars" aria-hidden="true"></div>
+        <div class="isl-float">
+          <div class="isl-moon" aria-hidden="true"></div>
+          <div class="isl-house" data-panel="lab" style="left:39.062%;top:11.168%;width:21.81%;height:24.227%">
+            <button class="isl-btn" type="button" aria-label="Open MY LAB projects" style="left:40.299%;top:0%">MY LAB</button>
+          </div>
+          <div class="isl-house" data-panel="youtube" style="left:19.857%;top:21.907%;width:16.927%;height:16.581%">
+            <button class="isl-btn" type="button" aria-label="Open YOUTUBE contact" style="left:50%;top:3.627%">YOUTUBE</button>
+          </div>
+          <div class="isl-house" data-panel="line" style="left:69.141%;top:22.165%;width:18.62%;height:15.206%">
+            <button class="isl-btn" type="button" aria-label="Open LINE contact" style="left:43.007%;top:4.52%">LINE</button>
+          </div>
+          <div class="isl-house" data-panel="github" style="left:14.714%;top:38.488%;width:20.964%;height:20.79%">
+            <button class="isl-btn" type="button" aria-label="Open GITHUB contact" style="left:49.379%;top:0%">GITHUB</button>
+          </div>
+          <div class="isl-house" data-panel="instagram" style="left:69.141%;top:39.691%;width:20.573%;height:19.588%">
+            <button class="isl-btn" type="button" aria-label="Open INSTAGRAM contact" style="left:54.747%;top:4.825%">INSTAGRAM</button>
+          </div>
+          <div id="avatar" class="isl-hero pet" role="button" tabindex="0" aria-label="OHM" style="left:44.596%;top:33.935%;width:8.919%;height:24.055%"></div>
+          <div id="gift" class="gift isl-gift" role="button" tabindex="0" aria-label="Open the gift box" data-i18n-aria="gift_label" style="left:55.078%;top:46.22%;width:14.583%;height:7.474%"><i class="cf" style="--bx:-9cqw;--by:-7cqw;--r:-200deg;--t:0.85s;background:#e0392e"></i><i class="cf" style="--bx:-6cqw;--by:-11cqw;--r:160deg;--t:0.90s;background:#ffc93c"></i><i class="cf" style="--bx:-3cqw;--by:-13cqw;--r:-120deg;--t:0.95s;background:#2fa05a"></i><i class="cf" style="--bx:0cqw;--by:-14cqw;--r:220deg;--t:1.00s;background:#6ee7ff"></i><i class="cf" style="--bx:3cqw;--by:-13cqw;--r:-180deg;--t:1.05s;background:#ff9fb2"></i><i class="cf" style="--bx:6cqw;--by:-11cqw;--r:140deg;--t:0.85s;background:#ffffff"></i><i class="cf" style="--bx:9cqw;--by:-7cqw;--r:200deg;--t:0.90s;background:#e0392e"></i><i class="cf" style="--bx:-12cqw;--by:-3cqw;--r:-90deg;--t:0.95s;background:#ffc93c"></i><i class="cf" style="--bx:12cqw;--by:-3cqw;--r:110deg;--t:1.00s;background:#2fa05a"></i><i class="cf" style="--bx:-4cqw;--by:-9cqw;--r:300deg;--t:1.05s;background:#6ee7ff"></i><i class="cf" style="--bx:4cqw;--by:-9cqw;--r:-260deg;--t:0.85s;background:#ff9fb2"></i><i class="cf" style="--bx:-7cqw;--by:-5cqw;--r:60deg;--t:0.90s;background:#ffffff"></i><i class="cf" style="--bx:7cqw;--by:-5cqw;--r:-60deg;--t:0.95s;background:#e0392e"></i><i class="cf" style="--bx:0cqw;--by:-10cqw;--r:90deg;--t:1.00s;background:#ffc93c"></i></div>
+        </div>
+      </div>
       <p class="scene-hint" data-i18n="hint">CLICK OR TAP A BUILDING TO EXPLORE</p>
       <div class="bubble" id="bubble" role="status" aria-live="polite" hidden></div>
       <div class="wish" id="wish" role="status" aria-live="polite" hidden><span class="wish-in" id="wish-text"></span></div>
@@ -1717,539 +1691,12 @@
   <div class="snow" id="snow" aria-hidden="true"></div>
 
   <script>
-    const NS = "http://www.w3.org/2000/svg";
     const $ = (sel) => document.querySelector(sel);
-    const el = (tag, attrs = {}, parent) => {
-      const node = document.createElementNS(NS, tag);
-      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-      if (parent) parent.appendChild(node);
-      return node;
-    };
 
-    // ---- pixel helpers ----
-    // grid rows are strings; each char maps to a colour (. = transparent)
-    function drawPixels(parent, rows, palette, x, y, px) {
-      rows.forEach((row, r) => [...row].forEach((ch, c) => {
-        if (ch === ".") return;
-        el("rect", { x: x + c * px, y: y + r * px, width: px, height: px, fill: palette[ch] }, parent);
-      }));
-    }
+    // ---- v43: the island is a picture (island-bg.png). The five signs, the character and the presents are HTML hot spots laid over it (see .isl-* in the CSS).
+    //      The old SVG scene and the script that drew it (houses, roads, avatar, birds, fireflies, clouds) are gone. ----
 
-    // student character, 24 x 44 pixels: two-block cut, smile, rolled sleeves, necktie, straight shoes
-    const AVATAR = [
-      "........HHHHHHHH........",
-      "......HHHHHHHHLLHH......",
-      ".....HHHHHHHLLLHHHH.....",
-      "....HHHHHHLLHHHHHHHH....",
-      "....HHHHHHHHHHHHHHHH....",
-      ".....HHHHHHHHHssHHH.....",
-      ".....uHHHHHHsssHHHu.....",
-      "......uHHssssssssu......",
-      "......usHHHssHHHsu......",
-      ".....sussssssssssus.....",
-      ".....suseesssseesus.....",
-      ".....suseesssseesus.....",
-      "......sppssnnsspps......",
-      "......sssmqqqqmsss......",
-      "......ssssmmmmssss......",
-      ".......ssssssssss.......",
-      ".........cnnnnc.........",
-      "......wwwwcttcwwww......",
-      "....wwwwwwwttwwwwwww....",
-      "....wwdwwwwttwwwwdww....",
-      "....wwdwwwwttwddwdww....",
-      "....wwdwwwwTtwwwwdww....",
-      "....cccwwwwTtwwwwccc....",
-      "....dddwwwwttwwwwddd....",
-      "....ssswwwwttwwww.......",
-      "....ssswwwwttwwww.......",
-      "....ssswwwwttwwww.......",
-      "....ssswwwwwwwwww.......",
-      "....ssswwwwwwwwww.......",
-      "....ssskkkkggkkkk.......",
-      "....snsbbbbbbbbbb.......",
-      ".......bbbbbbbbbb.......",
-      ".......bBbb..bbBb.......",
-      ".......bBbb..bbBb.......",
-      ".......bBbb..bbBb.......",
-      ".......bBbb..bbBb.......",
-      ".......bBbb..bbBb.......",
-      ".......bBbb..bbBb.......",
-      ".......bBbb..bbBb.......",
-      ".......bBbb..bbBb.......",
-      ".......bBbb..bbBb.......",
-      ".......oooo..oooo.......",
-      ".......oOOo..oOOo.......",
-      ".......oooo..oooo.......",
-    ];
-    // H hair, L hair shine, u shaved sides, s skin, n skin shade, e eye, p blush, m lips, q teeth,
-    // w shirt, d shirt shade, c collar/cuff, t/T tie, k belt, g buckle, b/B trousers, o/O shoes,
-    // x cup outline, l lid, W cup, z cup sleeve, v steam
-    const AVATAR_PALETTE = {
-      H: "#1c1924", L: "#4a4358", u: "#85706c", s: "#e8ab82", n: "#c9875f", e: "#2a2230", p: "#e88f7d",
-      m: "#8f3f3a", q: "#ffffff", w: "#fbfaf6", d: "#c3c8d4", c: "#dde2ec", t: "#1f3f85", T: "#4a6fc0",
-      k: "#111015", g: "#e3c066", b: "#262b40", B: "#3b425e", o: "#121116", O: "#5a586a",
-      x: "#4a3129", l: "#eeeaf2", W: "#2f8f83", z: "#c48a52", v: "#a9a3bd",
-    };
-
-    // the drinking arm and cup: three poses, each a list of [column, row, pixels]
-    const CUP = [".llll.", "llllll", "xWWWWx", "xzzzzx", "xzzzzx", "xzzzzx", "xWWWWx", ".xxxx."];
-    const POSES = {
-      rest: [
-        [17, 24, ["sss", "sss", "sss", "ss."]],
-        [12, 24, CUP],
-        [16, 27, ["sss", "nnn", "sss"]],
-      ],
-      mid: [
-        [17, 21, [".sss", ".sss", "sss.", "sss."]],
-        [13, 17, CUP],
-        [16, 20, ["sss", "nnn", "sss"]],
-      ],
-      sip: [
-        // happy closed eyes while drinking
-        [7, 10, ["seessssees", "essessesse"]],
-        [16, 19, ["sss.", ".sss", ".sss", ".sss", ".sss", "sss."]],
-        [10, 14, ["llll....", "lllll...", ".xWWWx..", ".xzzzzx.", "..xzzzzx", "..xWWWx.", "...xxx.."]],
-        [15, 18, ["sss", "nnn", "sss"]],
-      ],
-    };
-    const STEAM = [12, 19, [".v..v.", "v..v..", ".v..v.", "..v..v"]];
-
-    // ---- buildings ----
-    // Four houses stand on the island. cx / base is the foot of each door; `top` is how far the highest point
-    // (roof peak, chimney, aerial) rises above that foot, so the sign can float just over it.
-    const S = 0.8;   // every house is drawn at 80% so four fit side by side
-    const BUILDINGS = [
-      { key: "youtube",   label: "YOUTUBE",   w: 130, cx: 211, base: 220, top: 122 },
-      { key: "line",      label: "LINE",      w: 140, cx: 412, base: 220, top: 124 },
-      { key: "github",    label: "GITHUB",    w: 150, cx: 128, base: 312, top: 126, signDx: -8 },
-      { key: "instagram", label: "INSTAGRAM", w: 150, cx: 512, base: 312, top: 140, signDx: 8 },
-      { key: "lab",       label: "MY LAB",    w: 64,  cx: 312, base: 214, top: 126 },
-    ];
-
-    const LINE = "#684c43";
-    const win = (parent, x, y, w, h, fill) =>
-      el("rect", { class: "win", style: `animation-delay:${(Math.random() * 4).toFixed(2)}s`, x, y, width: w, height: h, fill, stroke: "#684c43", "stroke-width": 3 }, parent);
-
-    // ---- small helpers that make a building look lived in ----
-    const lit = (p, x, y, w, h, fill = "#ffe6a6") => {
-      el("rect", { class: "win lit", style: `animation-delay:${(Math.random() * 4).toFixed(2)}s`, x, y, width: w, height: h, fill, stroke: LINE, "stroke-width": 3 }, p);
-      el("line", { x1: x + w / 2, y1: y, x2: x + w / 2, y2: y + h, stroke: LINE, "stroke-width": 2 }, p);
-      el("line", { x1: x, y1: y + h / 2, x2: x + w, y2: y + h / 2, stroke: LINE, "stroke-width": 2 }, p);
-    };
-    const curtains = (p, x, y, w, h, c) => {
-      el("path", { d: `M${x + 1.5} ${y + 1.5} h${w * 0.3} q${-w * 0.08} ${h * 0.45} 0 ${h * 0.85} h${-w * 0.3} Z`, fill: c, opacity: ".92" }, p);
-      el("path", { d: `M${x + w - 1.5} ${y + 1.5} h${-w * 0.3} q${w * 0.08} ${h * 0.45} 0 ${h * 0.85} h${w * 0.3} Z`, fill: c, opacity: ".92" }, p);
-    };
-    const flowerBox = (p, x, y, w, cols) => {
-      el("rect", { x, y, width: w, height: 7, fill: "#6b4a3a", stroke: LINE, "stroke-width": 2 }, p);
-      for (let i = 0; i < Math.floor(w / 7); i++) el("circle", { cx: x + 4 + i * 7, cy: y - 1, r: 3, fill: cols[i % cols.length] }, p);
-    };
-    const mailbox = (p, x, y) => {
-      el("rect", { x: x - 1.5, y: y - 18, width: 3, height: 18, fill: "#4a3129" }, p);
-      el("rect", { x: x - 8, y: y - 28, width: 16, height: 10, rx: 2, fill: "#3d5a80", stroke: LINE, "stroke-width": 2 }, p);
-      el("rect", { x: x + 5, y: y - 34, width: 2, height: 8, fill: "#d9574a" }, p);
-    };
-    const doormat = (p, cx, y) => el("rect", { x: cx - 14, y: y - 3, width: 28, height: 4, fill: "#7a4a3a" }, p);
-    const plate = (p, x, y) => {
-      el("rect", { x, y, width: 16, height: 9, rx: 1.5, fill: "#fff7e8", stroke: LINE, "stroke-width": 1.5 }, p);
-      el("rect", { x: x + 4, y: y + 3, width: 8, height: 3, fill: "#684c43" }, p);
-    };
-    const roofX = (b, yy, top, base) => {  // x-extent of a pitched roof at height yy
-      const t = (base - yy) / (base - top);
-      const half = b.w / 2 + 6;
-      return [b.x + b.w / 2 - half + 0 + t * half, b.x + b.w / 2 + half - t * half];
-    };
-    function roof(body, b, fill, top, base) {
-      const { x, w } = b;
-      el("path", { d: `M${x - 6} ${base} L${x + w / 2} ${top} L${x + w + 6} ${base} Z`, fill, stroke: LINE, "stroke-width": 4, "stroke-linejoin": "round" }, body);
-      for (const yy of [top + 16, top + 26, top + 36]) {
-        if (yy >= base - 4) continue;
-        const [l, r] = roofX(b, yy, top, base);
-        el("line", { x1: l + 4, y1: yy, x2: r - 4, y2: yy, stroke: "#00000030", "stroke-width": 2 }, body);
-      }
-    }
-
-    // ===== v41: warm 16-bit log cabins - plank walls, snowy pitched roofs, glowing windows, wreathed doors =====
-    const WOOD = { dk: "#5d3a1a", md: "#7c4d25", lt: "#9e6333", hi: "#c08545" };
-    const SNOWC = { w: "#ffffff", m: "#e8f0ff", s: "#b9cbea", d: "#8da5d2" };
-    const XC = ["red", "gold", "green", "cyan", "gold"];   // fairy-light colours for the cabins
-    const rc = (p, x, y, w, h, fill, o) => el("rect", Object.assign({ x, y, width: w, height: h, fill }, o), p);
-    const dly = () => `animation-delay:${(Math.random() * 4).toFixed(2)}s`;
-
-    // fluffy snow lump resting on a surface line (x,y = left end of the line, w wide, rises about hgt)
-    function snowLump(p, x, y, w, hgt = 4) {
-      const n = Math.max(2, Math.round(w / 7)), sw = w / n;
-      let d = `M${x} ${y + 2} V${y}`;
-      for (let k = 0; k < n; k++) d += ` q${sw / 2} ${-2 * (hgt + (k % 2) * 1.5)} ${sw} 0`;
-      d += ` V${y + 2} Z`;
-      el("path", { d, fill: SNOWC.w }, p);
-      rc(p, x, y + 0.5, w, 2, SNOWC.s);
-    }
-    const blob = (p, cx, cy, r) => {
-      el("circle", { cx, cy: cy + 1.6, r, fill: SNOWC.s }, p);
-      el("circle", { cx, cy, r, fill: SNOWC.w }, p);
-    };
-
-    // horizontal timber planks with grain, butt joints and a dark outline
-    function plankWall(p, x, y0, w, y1) {
-      rc(p, x, y0, w, y1 - y0, WOOD.md);
-      const rows = Math.ceil((y1 - y0) / 9);
-      for (let i = 0; i < rows; i++) {
-        const ry = y0 + i * 9, rh = Math.min(9, y1 - ry);
-        rc(p, x, ry, w, rh, i % 2 ? WOOD.md : WOOD.lt);
-        rc(p, x, ry, w, 1.5, WOOD.hi, { opacity: ".45" });
-        rc(p, x, ry + rh - 1.5, w, 1.5, WOOD.dk);
-        for (let gx = x + 9 + ((i * 13) % 19); gx < x + w - 14; gx += 31) rc(p, gx, ry + 3.5, 7, 1.2, WOOD.dk, { opacity: ".4" });
-        const jx = x + 14 + ((i * 47) % Math.max(12, w - 30));
-        rc(p, jx, ry, 1.5, rh - 1.5, WOOD.dk, { opacity: ".7" });
-      }
-      el("rect", { x, y: y0, width: w, height: y1 - y0, fill: "none", stroke: LINE, "stroke-width": 3 }, p);
-    }
-    const beam = (p, x, y0, y1) => {   // vertical corner post
-      rc(p, x, y0, 7, y1 - y0, WOOD.dk, { stroke: LINE, "stroke-width": 2 });
-      rc(p, x + 1.5, y0 + 1, 2, y1 - y0 - 2, WOOD.lt);
-    };
-    function plinth(p, x, y, w) {   // stone foot of the cabin
-      rc(p, x - 2, y, w + 4, 8, "#7d7787", { stroke: LINE, "stroke-width": 2 });
-      rc(p, x - 1, y + 1, w + 2, 2, "#a8a2b6");
-      for (let k = 7; k < w - 4; k += 11 + (k % 3)) rc(p, x + k, y + 2, 1.5, 6, "#4f4a58");
-    }
-    function drifts(p, b, h) {   // little snow banks around the foot of the walls
-      const by = b.y + h;
-      [[b.x + 6, 15], [b.x + b.w - 6, 15], [b.x + b.w / 2 + 28, 9]].forEach(([dx, rx]) => {
-        el("ellipse", { cx: dx, cy: by + 1.5, rx, ry: 4.5, fill: SNOWC.s }, p);
-        el("ellipse", { cx: dx, cy: by, rx, ry: 4.5, fill: SNOWC.w }, p);
-      });
-    }
-
-    function wreath(p, cx, cy, r = 6.5) {   // green ring, red + gold berries, red bow
-      el("circle", { cx, cy, r, fill: "none", stroke: "#1b5e2b", "stroke-width": 5 }, p);
-      el("circle", { cx, cy, r, fill: "none", stroke: "#43b05a", "stroke-width": 2.4, "stroke-dasharray": "3 2" }, p);
-      [[-1, 0], [0.55, -0.85], [0.7, 0.7], [-0.65, -0.75]].forEach(([ux, uy], i) => el("circle", { cx: cx + ux * r, cy: cy + uy * r, r: 1.5, fill: i % 2 ? "#ffd54f" : "#e8392e" }, p));
-      const by = cy + r + 1;
-      el("path", { d: `M${cx} ${by} l-5 -3.5 v7 Z M${cx} ${by} l5 -3.5 v7 Z`, fill: "#e8392e", stroke: "#7a1418", "stroke-width": 1 }, p);
-      rc(p, cx - 1.5, by - 1.5, 3, 3, "#b71c1c");
-    }
-    function lantern(p, x, y) {   // small wall lantern that throws warm light
-      el("circle", { class: "cab-halo", cx: x, cy: y, r: 12, fill: "url(#cab-glow)" }, p);
-      rc(p, x - 1, y - 9, 2, 4, "#2a1a0e");
-      rc(p, x - 4, y - 6, 8, 12, "#2a1a0e");
-      el("rect", { class: "win lit cab", style: dly(), x: x - 2.5, y: y - 4.5, width: 5, height: 8, fill: "url(#cab-pane)" }, p);
-      rc(p, x - 4, y - 8, 8, 2, SNOWC.w);
-    }
-
-    // glowing golden-amber paned window: halo, optional shutters, wooden frame, cross bars, sill / flower box, snow on top
-    function cabWin(p, x, y, w, h, o = {}) {
-      rc(p, x - 9, y - 9, w + 18, h + 18, "url(#cab-glow)", { class: "cab-halo" });
-      if (o.shut) [x - 7, x + w + 1].forEach((sx) => {
-        rc(p, sx, y - 2, 6, h + 4, o.shut, { stroke: LINE, "stroke-width": 1.5 });
-        for (let k = 0; k < 4; k++) rc(p, sx + 1, y + 1 + k * ((h + 1) / 4), 4, 1.2, "#00000050");
-      });
-      rc(p, x - 3, y - 3, w + 6, h + 6, WOOD.dk, { stroke: LINE, "stroke-width": 2 });
-      el("rect", { class: "win lit cab", style: dly(), x, y, width: w, height: h, fill: "url(#cab-pane)", stroke: "#a85a12", "stroke-width": 1.5 }, p);
-      rc(p, x + w / 2 - 1, y, 2, h, WOOD.dk);
-      rc(p, x, y + h / 2 - 1, w, 2, WOOD.dk);
-      rc(p, x + 2, y + 2, 5, 2, "#fff6c2", { opacity: ".85" });
-      rc(p, x + 2, y + 2, 2, 6, "#fff6c2", { opacity: ".85" });
-      if (o.box) flowerBox(p, x - 4, y + h + 3, w + 8, o.box);
-      else rc(p, x - 5, y + h + 3, w + 10, 4, WOOD.lt, { stroke: LINE, "stroke-width": 1.5 });
-      snowLump(p, x - 5, y - 3, w + 10, 3.5);
-    }
-    function cabRound(p, cx, cy, r) {   // round attic window
-      el("circle", { class: "cab-halo", cx, cy, r: r + 10, fill: "url(#cab-glow)" }, p);
-      el("circle", { cx, cy, r: r + 3, fill: WOOD.dk, stroke: LINE, "stroke-width": 2 }, p);
-      el("circle", { class: "win lit cab", style: dly(), cx, cy, r, fill: "url(#cab-pane)", stroke: "#a85a12", "stroke-width": 1.5 }, p);
-      rc(p, cx - 1, cy - r, 2, r * 2, WOOD.dk);
-      rc(p, cx - r, cy - 1, r * 2, 2, WOOD.dk);
-    }
-    // plank front door: frame, cross rail, brass knob, snowy lintel, stone step and a Christmas wreath
-    function cabDoor(p, cx, y, h, o = {}) {
-      const dw = o.w || 24, dh = o.h || 44, dx = cx - dw / 2, dy = y + h - dh;
-      rc(p, dx - 4, dy - 4, dw + 8, dh + 4, WOOD.dk, { stroke: LINE, "stroke-width": 2.5 });
-      for (let k = 0; k * 6 < dw; k++) {
-        const kw = Math.min(6, dw - k * 6);
-        rc(p, dx + k * 6, dy, kw, dh, k % 2 ? WOOD.md : WOOD.lt);
-        rc(p, dx + k * 6 + kw - 1, dy, 1, dh, WOOD.dk);
-      }
-      rc(p, dx, dy + dh * 0.5, dw, 3, WOOD.dk);
-      rc(p, dx, dy + dh * 0.5, dw, 1, WOOD.hi, { opacity: ".6" });
-      el("rect", { x: dx, y: dy, width: dw, height: dh, fill: "none", stroke: LINE, "stroke-width": 2 }, p);
-      el("circle", { cx: dx + dw - 4.5, cy: dy + dh * 0.68, r: 1.8, fill: "#ffd54f" }, p);
-      rc(p, dx - 7, dy - 9, dw + 14, 5, WOOD.lt, { stroke: LINE, "stroke-width": 1.5 });
-      if (!o.noSnow) snowLump(p, dx - 7, dy - 9, dw + 14, 3.5);
-      rc(p, dx - 4, y + h - 2, dw + 8, 3, "#8a8494", { stroke: LINE, "stroke-width": 1 });
-      wreath(p, cx, dy + (o.wy || 15), o.wr || 6.5);
-    }
-    function barnDoor(p, x, y, w, h) {   // wide braced workshop door hung from a rail
-      rc(p, x - 3, y - 3, w + 6, h + 3, WOOD.dk, { stroke: LINE, "stroke-width": 2.5 });
-      for (let k = 0; k * 7 < w; k++) {
-        const kw = Math.min(7, w - k * 7);
-        rc(p, x + k * 7, y, kw, h, k % 2 ? WOOD.md : WOOD.lt);
-        rc(p, x + k * 7 + kw - 1, y, 1, h, WOOD.dk);
-      }
-      rc(p, x + w / 2 - 1, y, 2, h, WOOD.dk);
-      el("path", { d: `M${x + 2} ${y + 2} L${x + w / 2 - 2} ${y + h - 2} M${x + w / 2 - 2} ${y + 2} L${x + 2} ${y + h - 2} M${x + w / 2 + 2} ${y + 2} L${x + w - 2} ${y + h - 2} M${x + w - 2} ${y + 2} L${x + w / 2 + 2} ${y + h - 2}`, stroke: WOOD.dk, "stroke-width": 2.4, fill: "none" }, p);
-      el("rect", { x, y, width: w, height: h, fill: "none", stroke: LINE, "stroke-width": 2 }, p);
-      rc(p, x - 4, y - 8, w + 8, 4, "#4a4a58", { stroke: LINE, "stroke-width": 1.5 });
-      snowLump(p, x - 4, y - 8, w + 8, 3.5);
-      [x + 4, x + w - 8].forEach((rx) => rc(p, rx, y - 6, 4, 4, "#8a8a98"));
-    }
-    function shrub(p, x, y) {   // snowy little fir with baubles
-      rc(p, x - 2, y - 3, 4, 4, "#4a3129");
-      el("path", { d: `M${x - 10} ${y - 2} L${x} ${y - 24} L${x + 10} ${y - 2} Z`, fill: "#2e7d46", stroke: LINE, "stroke-width": 2, "stroke-linejoin": "round" }, p);
-      el("path", { d: `M${x - 5} ${y - 13} L${x} ${y - 24} L${x + 5} ${y - 13} L${x + 2.5} ${y - 14.5} L${x} ${y - 11.5} L${x - 2.5} ${y - 14.5} Z`, fill: SNOWC.w }, p);
-      [[-3, -8], [3, -5], [-1, -3]].forEach(([dx, dy], i) => el("circle", { cx: x + dx, cy: y + dy, r: 1.4, fill: i % 2 ? "#ffd54f" : "#e8392e" }, p));
-    }
-    const mail2 = (p, x, y) => { mailbox(p, x, y); snowLump(p, x - 8, y - 28, 16, 3); };
-
-    // brick chimney whose foot hides behind the roof; snow cap on top (smoke optional)
-    function cabChimney(body, b, cxp, topY, roofTop, roofBase, smoke) {
-      const cw = 15, half = b.w / 2 + 6, mid = b.x + b.w / 2;
-      const ry = (xx) => roofTop + (roofBase - roofTop) * Math.min(1, Math.abs(xx - mid) / half);
-      const bot = Math.max(ry(cxp), ry(cxp + cw)) + 8;
-      rc(body, cxp, topY, cw, bot - topY, "#a8442e", { stroke: LINE, "stroke-width": 2.5 });
-      for (let yy = topY + 5, r = 0; yy < bot; yy += 5, r++) {
-        rc(body, cxp, yy, cw, 1.2, "#6e2a1e");
-        for (let xx = cxp + 3 + (r % 2) * 4; xx < cxp + cw - 1; xx += 8) rc(body, xx, yy - 4.5, 1.2, 4.5, "#6e2a1e");
-      }
-      rc(body, cxp + 2, topY + 2, 3, bot - topY - 4, "#c8644a", { opacity: ".5" });
-      rc(body, cxp - 2, topY - 3, cw + 4, 5, "#5a2a20", { stroke: LINE, "stroke-width": 2 });
-      snowLump(body, cxp - 2, topY - 3, cw + 4, 4.5);
-      if (smoke) [0, 1, 2].forEach((i) => el("circle", { class: "smoke", style: `animation-delay:${i * 1.05}s`, cx: cxp + cw / 2, cy: topY - 10, r: 4, fill: "#e9e6ee" }, body));
-    }
-
-    // pitched shingle roof, wooden eave beam, thick fluffy snow that overhangs the eaves
-    function cabRoof(body, b, top, base, col) {
-      const { x, w } = b, H = base - top;
-      const L = [x - 6, base], P = [x + w / 2, top], R = [x + w + 6, base];
-      const tri = `M${L} L${P} L${R} Z`;
-      const cid = "cab-rc-" + b.key;
-      el("path", { d: tri }, el("clipPath", { id: cid }, body));
-      el("path", { d: tri, fill: col.a, stroke: LINE, "stroke-width": 4, "stroke-linejoin": "round" }, body);
-      const sg = el("g", { "clip-path": `url(#${cid})` }, body);
-      for (let yy = top + 10, r = 0; yy < base + 2; yy += 8, r++) {
-        rc(sg, x - 8, yy, w + 16, 1.6, col.d);
-        for (let xx = x - 8 + (r % 2) * 6; xx < x + w + 8; xx += 12) rc(sg, xx, yy - 8, 1.4, 8, col.d, { opacity: ".7" });
-      }
-      rc(body, x - 8, base - 2, w + 16, 6, WOOD.dk, { stroke: LINE, "stroke-width": 2 });
-      rc(body, x - 7, base - 1, w + 14, 1.5, WOOD.hi, { opacity: ".5" });
-      const rim = (dy, sw, c) => el("path", { d: `M${L[0] - 1} ${L[1] + dy} L${P[0]} ${P[1] + dy} L${R[0] + 1} ${R[1] + dy}`, fill: "none", stroke: c, "stroke-width": sw, "stroke-linecap": "round", "stroke-linejoin": "round" }, body);
-      rim(3.5, 10, SNOWC.s);
-      const y0 = top + H * 0.55;
-      const [l0, r0] = roofX(b, y0, top, base);
-      const n = Math.max(4, Math.round((r0 - l0) / 13)), sw = (r0 - l0) / n;
-      let d = `M${l0} ${y0}`;
-      for (let k = 0; k < n; k++) d += ` q${sw / 2} ${10 + (k % 2) * 4} ${sw} 0`;
-      d += ` L${P[0]} ${P[1]} Z`;
-      el("path", { d, fill: SNOWC.s, transform: "translate(0 2.5)" }, body);
-      el("path", { d, fill: SNOWC.w }, body);
-      rim(1.5, 8, SNOWC.w);
-      [[0.1, 5.2], [0.36, 4.4], [0.62, 3.8]].forEach(([t, r]) => {
-        blob(body, L[0] + (P[0] - L[0]) * t - 2.5, L[1] + (P[1] - L[1]) * t + 2, r);
-        blob(body, R[0] + (P[0] - R[0]) * t + 2.5, R[1] + (P[1] - R[1]) * t + 2, r);
-      });
-      el("ellipse", { cx: L[0] - 1, cy: base + 2, rx: 8, ry: 5, fill: SNOWC.s }, body);
-      el("ellipse", { cx: L[0] - 1, cy: base + 0.5, rx: 8, ry: 5, fill: SNOWC.w }, body);
-      el("ellipse", { cx: R[0] + 1, cy: base + 2, rx: 8, ry: 5, fill: SNOWC.s }, body);
-      el("ellipse", { cx: R[0] + 1, cy: base + 0.5, rx: 8, ry: 5, fill: SNOWC.w }, body);
-    }
-
-    // chimney + plank walls + corner posts + stone foot + roof + snow banks (everything except windows / doors)
-    function cabinBase(body, b, h, o) {
-      const { x, y, w } = b, top = y + o.top, base = y + 42;
-      if (o.chim) cabChimney(body, b, o.chim.x, y + o.chim.top, top, base, o.chim.smoke);
-      const wx = x + 5, ww = w - 10, wb = y + h - 8;
-      plankWall(body, wx, y + 38, ww, wb);
-      beam(body, wx - 1, y + 38, wb);
-      beam(body, wx + ww - 6, y + 38, wb);
-      plinth(body, wx, wb, ww);
-      cabRoof(body, b, top, base, o.roof);
-      drifts(body, b, h);
-    }
-
-    // soft ground shadow: a blurred pool plus a skewed cast shadow falling toward the front-right
-    function cabShadow(p, b, cx, by) {
-      const w = b.w;
-      el("ellipse", { cx: cx + 4, cy: by + 9, rx: w / 2 + 24, ry: 13, fill: "#1e1650", opacity: ".14" }, p);
-      el("ellipse", { cx: cx + 3, cy: by + 7, rx: w / 2 + 14, ry: 9, fill: "#1e1650", opacity: ".2" }, p);
-      el("path", { d: `M${b.x + 4} ${by} L${b.x + w - 4} ${by} L${b.x + w + 24} ${by + 11} L${b.x + 22} ${by + 11} Z`, fill: "#1e1650", opacity: ".24" }, p);
-    }
-
-    // fairy lights: red / gold / green / cyan bulbs along both snowy roof edges plus a sagging garland under the front eave
-    function cabinLights(body, b, top, base) {
-      const set = xmasSet(body);
-      set.pal = XC;
-      const L = [b.x - 6, base], P = [b.x + b.w / 2, top], R = [b.x + b.w + 6, base];
-      const n = Math.max(4, Math.round(Math.hypot(P[0] - L[0], P[1] - L[1]) / 14));
-      const pts = [];
-      for (let k = 0; k <= n; k++) pts.push([L[0] + ((P[0] - L[0]) * k) / n, L[1] + ((P[1] - L[1]) * k) / n + 1]);
-      for (let k = 1; k <= n; k++) pts.push([P[0] + ((R[0] - P[0]) * k) / n, P[1] + ((R[1] - P[1]) * k) / n + 1]);
-      el("path", { d: `M${L[0]} ${L[1] + 1} L${P[0]} ${P[1] + 1} L${R[0]} ${R[1] + 1}` }, set.wire);
-      pts.forEach(([x, y]) => xmasBulb(set, x, y, 1.1));
-      const ey = base + 6, x1 = b.x - 2, x2 = b.x + b.w + 2;
-      const m = Math.max(2, Math.round((x2 - x1) / 24)), sw = (x2 - x1) / m;
-      let d = `M${x1} ${ey}`;
-      for (let s = 0; s < m; s++) {
-        const xa = x1 + s * sw;
-        d += ` Q${xa + sw / 2} ${ey + 10} ${xa + sw} ${ey}`;
-        [0.25, 0.5, 0.75].forEach((u) => xmasBulb(set, xa + sw * u, ey + 20 * u * (1 - u) + 2, 1));
-      }
-      el("path", { d }, set.wire);
-    }
-
-    // GitHub: log workshop with a smoking chimney, a round attic window and a braced barn door
-    function designWorkshop(body, b, h) {
-      const { x, y, w } = b, cx = x + w / 2;
-      cabinBase(body, b, h, { top: -6, roof: { a: "#7a3d2c", d: "#5a2a1f" }, chim: { x: x + w - 46, top: 2, smoke: true } });
-      cabRound(body, cx, y + 27, 8);
-      cabWin(body, x + 16, y + 60, 28, 26, { shut: "#2f6b45" });
-      cabDoor(body, x + 70, y, h);
-      lantern(body, x + 91, y + 84);
-      barnDoor(body, x + 98, y + 80, 38, h - 80);
-      mail2(body, x + w + 10, y + h);
-    }
-
-    // Instagram: cottage cabin with shutters, flower boxes, a picket fence and a cat on the roof
-    function designCafe(body, b, h) {
-      const { x, y, w } = b, cx = x + w / 2;
-      cabinBase(body, b, h, { top: -4, roof: { a: "#8d3a2b", d: "#652a1f" }, chim: { x: x + 24, top: 4 } });
-      cabRound(body, cx, y + 27, 8);
-      [x + 18, x + w - 50].forEach((wx, k) => cabWin(body, wx, y + 60, 32, 26, { shut: k ? "#2f6b45" : "#b3392d", box: ["#e8392e", "#fff4df", "#2fa05a"] }));
-      cabDoor(body, cx, y, h, { wr: 7 });
-      for (let i = 0; i < 4; i++) {
-        const fx = x - 26 + i * 7;
-        rc(body, fx, y + h - 16, 4, 16, "#f4efe6", { stroke: LINE, "stroke-width": 1.5 });
-        rc(body, fx - 0.5, y + h - 18.5, 5, 3, SNOWC.w);
-      }
-      rc(body, x - 26, y + h - 12, 25, 2.5, "#e0d6c4");
-      mail2(body, x + w + 10, y + h);
-      const cxp = x + w / 2 + 26, cyp = y + 14;
-      el("path", { class: "tail", d: `M${cxp - 8} ${cyp} q-10 -2 -9 -12`, fill: "none", stroke: "#2f2a36", "stroke-width": 3, "stroke-linecap": "round" }, body);
-      el("ellipse", { cx: cxp, cy: cyp - 5, rx: 9, ry: 6, fill: "#2f2a36" }, body);
-      el("circle", { cx: cxp + 9, cy: cyp - 10, r: 5.5, fill: "#2f2a36" }, body);
-      el("path", { d: `M${cxp + 5} ${cyp - 14} l1 -6 l4 4 Z M${cxp + 12} ${cyp - 14} l1 -5 l3 5 Z`, fill: "#2f2a36" }, body);
-      el("circle", { cx: cxp + 11, cy: cyp - 10.5, r: 1, fill: "#ffd17a" }, body);
-    }
-
-    // YouTube: creator's cabin with a glowing ON AIR lamp in the gable, a roof dish and two snowy firs
-    function designStudio(body, b, h) {
-      const { x, y, w } = b, cx = x + w / 2;
-      cabinBase(body, b, h, { top: -2, roof: { a: "#a63a2c", d: "#7a281e" }, chim: { x: x + 18, top: 8 } });
-      const dx = x + w - 28, dy = y + 17;
-      rc(body, dx - 1, dy, 2.5, 7, "#8a8fa0");
-      el("path", { d: `M${dx - 8} ${dy - 7} Q${dx - 5} ${dy + 3} ${dx + 6} ${dy - 1} Z`, fill: "#dfe4ee", stroke: LINE, "stroke-width": 1.5, "stroke-linejoin": "round" }, body);
-      rc(body, dx + 1, dy - 9, 1.5, 7, "#8a8fa0");
-      rc(body, cx - 26, y + 17, 52, 13, "#2b2430", { stroke: LINE, "stroke-width": 2.5 });
-      el("circle", { class: "blink-dot", cx: cx - 20, cy: y + 23.5, r: 2.6, fill: "#ff4b4b" }, body);
-      el("text", { x: cx - 14, y: y + 26, "font-family": "Press Start 2P, monospace", "font-size": 6, fill: "#ff9a8a" }, body).textContent = "ON AIR";
-      cabWin(body, x + 14, y + 60, 28, 26, { shut: "#a8322a" });
-      cabWin(body, x + w - 42, y + 60, 28, 26, { shut: "#a8322a" });
-      cabDoor(body, cx, y, h);
-      shrub(body, x + 8, y + h + 1);
-      shrub(body, x + w - 8, y + h + 1);
-      mail2(body, x + w + 10, y + h);
-    }
-
-    // LINE: green-roofed cabin with a LINE-green speech bubble in the gable
-    function designChat(body, b, h) {
-      const { x, y, w } = b, cx = x + w / 2;
-      cabinBase(body, b, h, { top: -6, roof: { a: "#2f6a47", d: "#1f4d33" }, chim: { x: x + w - 40, top: 4 } });
-      el("path", {
-        d: `M${cx - 10} ${y + 8} H${cx + 10} Q${cx + 17} ${y + 8} ${cx + 17} ${y + 15} V${y + 23} Q${cx + 17} ${y + 30} ${cx + 10} ${y + 30} H${cx - 2} L${cx - 8} ${y + 37} V${y + 30} H${cx - 10} Q${cx - 17} ${y + 30} ${cx - 17} ${y + 23} V${y + 15} Q${cx - 17} ${y + 8} ${cx - 10} ${y + 8} Z`,
-        fill: "#2fd06c", stroke: LINE, "stroke-width": 2.5, "stroke-linejoin": "round",
-      }, body);
-      [-8, 0, 8].forEach((dx, i) => el("circle", { class: "blink-dot", style: `animation-delay:${i * 0.25}s`, cx: cx + dx, cy: y + 19, r: 2.2, fill: "#ffffff" }, body));
-      [x + 14, x + w - 42].forEach((wx) => cabWin(body, wx, y + 60, 28, 26, { shut: "#2fb86e", box: ["#e8392e", "#fff4df", "#ffd54f"] }));
-      cabDoor(body, cx, y, h);
-    }
-
-    // My Lab: narrow tower cabin with a roof dish, a blinking beacon and one wide glowing window
-    function designLab(body, b, h) {
-      const { x, y, w } = b, cx = x + w / 2;
-      cabinBase(body, b, h, { top: -6, roof: { a: "#4a4668", d: "#322e4e" }, chim: { x: x + 8, top: 4 } });
-      const dx = x + 46, dy = y + 8;
-      rc(body, dx - 1, dy, 2.5, 6, "#8a8fa0");
-      el("path", { d: `M${dx - 8} ${dy - 6} Q${dx - 5} ${dy + 4} ${dx + 6} ${dy} Z`, fill: "#dfe4ee", stroke: LINE, "stroke-width": 1.5, "stroke-linejoin": "round" }, body);
-      el("line", { x1: dx, y1: dy - 3, x2: dx + 3, y2: dy - 11, stroke: LINE, "stroke-width": 1.6 }, body);
-      el("circle", { class: "blink-dot", cx: dx + 3, cy: dy - 12, r: 2.2, fill: "#ff6b6b" }, body);
-      cabRound(body, cx, y + 30, 5.5);
-      cabWin(body, x + 17, y + 56, 30, 14, {});
-      cabDoor(body, cx, y, h, { w: 18, h: 34, wr: 5, wy: 12, noSnow: true });
-    }
-    const DESIGNS = { github: designWorkshop, instagram: designCafe, youtube: designStudio, line: designChat, lab: designLab };
-
-    // ---- v25: Christmas string lights: square bulbs (red / green / gold) that blink in two alternating beats ----
-    const XL_COLORS = ["red", "green", "gold"];
-    function xmasSet(parent) {
-      const wire = el("g", { class: "xl-wire" }, parent);
-      return { wire, a: el("g", { class: "xl xl-a" }, parent), b: el("g", { class: "xl xl-b" }, parent), n: 0 };
-    }
-    function xmasBulb(set, x, y, s = 1) {
-      const i = set.n++;
-      const pal = set.pal || XL_COLORS;
-      el("use", { href: "#xb-" + pal[i % pal.length], transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})` }, i % 2 ? set.b : set.a);
-    }
-    // bulbs along both slopes of a pitched roof (same geometry as roof() above)
-    function xmasRoof(body, b, top, base) {
-      const set = xmasSet(body);
-      const L = [b.x - 6, base], P = [b.x + b.w / 2, top], R = [b.x + b.w + 6, base];
-      const n = Math.max(3, Math.round(Math.hypot(P[0] - L[0], P[1] - L[1]) / 15));
-      const pts = [];
-      for (let k = 0; k <= n; k++) pts.push([L[0] + ((P[0] - L[0]) * k) / n, L[1] + ((P[1] - L[1]) * k) / n]);
-      for (let k = 1; k <= n; k++) pts.push([P[0] + ((R[0] - P[0]) * k) / n, P[1] + ((R[1] - P[1]) * k) / n]);
-      el("path", { d: `M${L} L${P} L${R}` }, set.wire);
-      pts.forEach(([x, y]) => xmasBulb(set, x, y, 1.2));
-    }
-    // the studio has a flat roof: bulbs hang along the underside of the slab
-    function xmasEave(body, b) {
-      const set = xmasSet(body);
-      const x1 = b.x - 6, x2 = b.x + b.w + 6, y = b.y + 32;
-      const n = Math.round((x2 - x1) / 14);
-      el("path", { d: `M${x1} ${y} L${x2} ${y}` }, set.wire);
-      for (let k = 0; k <= n; k++) xmasBulb(set, x1 + ((x2 - x1) * k) / n, y, 1.2);
-    }
-    const XMAS_ROOF = {
-      github: (g, b) => cabinLights(g, b, b.y - 6, b.y + 42),
-      instagram: (g, b) => cabinLights(g, b, b.y - 4, b.y + 42),
-      line: (g, b) => cabinLights(g, b, b.y - 6, b.y + 42),
-      lab: (g, b) => cabinLights(g, b, b.y - 6, b.y + 42),
-      youtube: (g, b) => cabinLights(g, b, b.y - 2, b.y + 42),
-    };
-
-    // name board floating just above the roof, with a small pointer toward the house
-    function drawSign(g, b) {
-      const w = b.label.length * 8 + 14, ph = 18, cream = "#fff7e8";
-      const bottom = b.base - b.top * S - 12, top = bottom - ph, cx = b.cx;
-      const sg = el("g", { class: "soi-sign" }, g);
-      const box = el("g", { transform: `translate(${b.signDx || 0} 0)` }, sg);
-      el("rect", { x: cx - w / 2, y: top + 4, width: w, height: ph, fill: "#c9a36e", stroke: LINE, "stroke-width": 3 }, box);   // v25: thick lower edge
-      el("rect", { x: cx - w / 2, y: top, width: w, height: ph, fill: cream, stroke: LINE, "stroke-width": 3 }, box);
-      el("rect", { x: cx - w / 2 + 2, y: top + 2, width: w - 4, height: 2, fill: "#ffffff" }, box);
-      el("path", { d: `M${cx - 5} ${bottom} L${cx} ${bottom + 7} L${cx + 5} ${bottom}`, fill: cream, stroke: LINE, "stroke-width": 2.5, "stroke-linejoin": "round" }, sg);
-      el("rect", { x: cx - 3.5, y: bottom - 1.4, width: 7, height: 2.8, fill: cream }, sg);
-      el("text", { x: cx, y: top + ph / 2 + 3, "text-anchor": "middle", "font-family": "Press Start 2P, monospace", "font-size": 8, fill: "#4b3d3c" }, box).textContent = b.label;
-      el("rect", { class: "hit", x: cx - w / 2 - 4, y: top - 4, width: w + 8, height: ph + 16 }, box);
-    }
-
-    function drawBuilding(parent, b) {
-      const g = el("g", { class: "hotspot", role: "button", tabindex: "0", "data-panel": b.key, "aria-label": `Open ${b.label} contact` }, parent);
-      const h = 120, px = b.cx, py = b.base;
-      b.x = px - b.w / 2; b.y = py - h;
-      const place = el("g", { transform: `translate(${px} ${py}) scale(${S}) translate(${-px} ${-py})` }, g);
-      cabShadow(place, b, px, py);
-      el("rect", { class: "hit", x: b.x - 16, y: b.y - 24, width: b.w + 32, height: h + 48 }, place);
-      const body = el("g", { class: "building-body" }, place);
-      DESIGNS[b.key](body, b, h);
-      if (XMAS_ROOF[b.key]) XMAS_ROOF[b.key](body, b);   // v25: string lights on the roof
-      drawSign(g, b);
-      g.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") playHover(); });
-      g.addEventListener("click", () => { celebrate(g); openBuilding(b.key); });
-      g.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); celebrate(g); openBuilding(b.key); }
-      });
-    }
-
+    // ---- dialogs opened from the island (unchanged) ----
     function openDialog(key) {
       const source = document.querySelector(`.contact-link.${key}`);
       if (!source) return;
@@ -2271,406 +1718,18 @@
       $("#projects-dialog").showModal();
     }
 
-    // ---- birds crossing the sky ----
-    const birdsG = $("#birds");
-    [[80, -2, 1], [112, -9, 0.8], [148, -14, 1.1], [96, -5, 0.9]].forEach(([y, delay, scale]) => {
-      const lane = el("g", { transform: `translate(0 ${y}) scale(${scale})` }, birdsG);
-      const bird = el("g", { class: "bird", style: `animation-delay:${delay}s` }, lane);
-      el("path", { class: "flap", d: "M-9 0 Q-4 -7 0 0 Q4 -7 9 0", fill: "none", stroke: "#5a3d4a", "stroke-width": 2.2, "stroke-linecap": "round" }, bird);
+    // ---- the five houses: tap the sign or the house itself ----
+    document.querySelectorAll(".isl-house").forEach((house) => {
+      const sign = house.querySelector(".isl-btn");
+      house.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") playHover(); });
+      house.addEventListener("click", () => {
+        sign.classList.remove("isl-pop"); void sign.offsetWidth; sign.classList.add("isl-pop");
+        openBuilding(house.dataset.panel);
+      });
     });
 
-    // ---- build the scene ----
-    // ---- the cloud: belly puffs underneath, a scalloped rim, then the flat top ----
-    (() => {
-      let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      const belly = $("#cloud-belly"), rim = $("#cloud-rim");
-      const bottom = (x) => 340 + 160 * Math.sqrt(Math.max(0, 1 - ((x - 320) / 262) ** 2));
-      const k = (x) => 0.66 + 0.34 * Math.sqrt(Math.max(0, 1 - ((x - 320) / 262) ** 2));   // smaller puffs toward the sides
-      for (let x = 80; x <= 560; x += 36) {
-        const r = (40 + rnd() * 20) * k(x);
-        el("circle", { class: "cl-deep", cx: x, cy: bottom(x) + 12, r: r - 4 }, belly);
-      }
-      for (let x = 76; x <= 564; x += 34) {
-        const r = (44 + rnd() * 20) * k(x);
-        el("circle", { class: "cl-shade", cx: x, cy: bottom(x), r }, belly);
-      }
-      for (let x = 90; x <= 550; x += 38) {
-        const r = (34 + rnd() * 18) * k(x);
-        el("circle", { class: "cl-mid", cx: x + (rnd() - 0.5) * 8, cy: bottom(x) - 14, r }, belly);
-      }
-      for (let a = 0; a < 360; a += 9) {
-        const t = (a * Math.PI) / 180, r = 17 + rnd() * 12;
-        el("circle", { class: "cl-rim", cx: 320 + 262 * Math.cos(t), cy: 322 + 164 * Math.sin(t), r }, rim);
-      }
-    })();
-
-    const decor = $("#decor");
-    // little raised puffs of cloud on the surface
-    function puff(parent, x, y, r = 10) {
-      el("ellipse", { class: "cl-puff-shade", cx: x + 1, cy: y + r * 0.55, rx: r * 1.5, ry: r * 0.5 }, parent);
-      el("circle", { class: "cl-puff", cx: x - r * 0.6, cy: y, r: r * 0.8 }, parent);
-      el("circle", { class: "cl-puff", cx: x + r * 0.5, cy: y - r * 0.2, r }, parent);
-      el("circle", { class: "cl-puff", cx: x + r * 1.3, cy: y + r * 0.1, r: r * 0.7 }, parent);
-    }
-    [[100, 408, 11], [540, 408, 11], [186, 450, 9], [456, 452, 9], [268, 478, 8], [374, 480, 8], [70, 352, 8], [568, 352, 8], [226, 470, 9], [416, 472, 9]]
-      .forEach(([x, y, r]) => puff(decor, x, y, r));
-
-    // ---- roads: a ring round the plaza and three dead-straight spokes, each ending at a front door ----
-    // doors: GitHub (112, 312) · YouTube (250, 276) · LINE (392, 276) · Instagram (522, 312)
-    const roadsG = $("#roads");
-    const ROADS = [
-      "M236 372 a84 36 0 1 0 168 0 a84 36 0 1 0 -168 0",   // ring round the plaza
-      "M122 320 L242 364",                                 // ring -> GitHub (soi)
-      "M512 320 L398 364",                                 // ring -> Instagram (soi)
-      "M211 228 L262 347",                                     // ring -> YouTube
-      "M412 228 L378 347",                                     // ring -> LINE
-      "M312 222 V340",                                     // plaza -> My Lab
-    ];
-    // every kerb is drawn first, then every surface, so the junctions merge cleanly
-    const layer = (attrs) => ROADS.forEach((d) => el("path", { d, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", ...attrs }, roadsG));
-    layer({ stroke: "#00000033", "stroke-width": 18, transform: "translate(0 4)" });
-    layer({ stroke: "#5a3a26", "stroke-width": 16 });
-    layer({ stroke: "#b98556", "stroke-width": 13 });
-    layer({ stroke: "#7d5233", "stroke-width": 13, "stroke-dasharray": "1.6 5.4", "stroke-linecap": "butt", opacity: ".85" });
-    layer({ stroke: "#e0b07a", "stroke-width": 1, transform: "translate(0 -5)", opacity: ".55" });
-    layer({ stroke: "#f4f9ff", "stroke-width": 2.4, "stroke-dasharray": "5 19", "stroke-linecap": "butt", transform: "translate(0 -3)", opacity: ".8" });
-    // soft radial light shared by every lamp
-    {
-      const gr = el("radialGradient", { id: "lampGlowG" }, $("#scene defs"));
-      [["0", "#fff0b0", ".95"], [".4", "#ffd770", ".4"], ["1", "#ffd770", "0"]].forEach(([o, c, a]) => el("stop", { offset: o, "stop-color": c, "stop-opacity": a }, gr));
-    }
-    const lamp = (lx, ly) => {
-      el("ellipse", { class: "lamp-pool", cx: lx, cy: ly + 1, rx: 22, ry: 7, fill: "url(#lampGlowG)" }, roadsG);
-      el("rect", { x: lx - 1.5, y: ly - 16, width: 3, height: 16, fill: "#4a3129" }, roadsG);
-      el("rect", { class: "lamp-head", x: lx - 4, y: ly - 21, width: 8, height: 5, fill: "#ffd17a", stroke: "#684c43", "stroke-width": 1 }, roadsG);
-      el("circle", { class: "lamp-glow", style: `animation-delay:-${(Math.random() * 3).toFixed(2)}s`, cx: lx, cy: ly - 18.5, r: 24, fill: "url(#lampGlowG)" }, roadsG);
-    };
-    // lamps stand just outside the ring, spaced evenly
-    const ringLen = (() => { const m = el("path", { d: ROADS[0], fill: "none", stroke: "none" }, roadsG); const n = m.getTotalLength(); const pts = []; for (let t = 22; t < n; t += n / 6) pts.push(m.getPointAtLength(t)); return pts; })();
-    ringLen.filter((p) => !(Math.abs(p.x - 320) < 36 && p.y > 372) && !(Math.abs(p.x - 270) < 40 && p.y > 372) && !(Math.abs(p.x - 320) < 64 && p.y < 372) && Math.hypot(p.x - 262, p.y - 347) > 26 && Math.hypot(p.x - 378, p.y - 347) > 26).forEach((p) => {   // none stands in the river
-      const vx = p.x - 320, vy = p.y - 372, m = Math.hypot(vx, vy) || 1;
-      const extra = p.x > 320 ? 14 : 0;   // right-hand ring lamps sit further out, clear of the road
-      lamp(p.x + (vx / m) * (13 + extra), p.y + (vy / m) * (7 + extra * 0.5));
-    });
-    lamp(168, 358);   // beside the GitHub soi
-    lamp(476, 358);   // beside the Instagram soi
-    lamp(232, 322);   // beside the YouTube road
-    lamp(410, 322);   // beside the LINE road
-    lamp(222, 452);   // either end of the bridge
-    lamp(318, 452);
-
-    // ---- sparkles drifting over the cloud ----
-    const detailG = $("#decor");
-    [[262, 470, 5], [380, 470, 4], [230, 440, 4], [414, 442, 5], [214, 424, 4], [430, 426, 4], [118, 426, 5], [524, 426, 4], [150, 440, 3], [492, 442, 3], [248, 486, 4], [392, 488, 4]].forEach(([x, y, r], i) => {
-      el("path", {
-        class: "twinkle", style: `animation-delay:${(i * 0.37).toFixed(2)}s`,
-        d: `M${x} ${y - r} L${x + r * 0.28} ${y - r * 0.28} L${x + r} ${y} L${x + r * 0.28} ${y + r * 0.28} L${x} ${y + r} L${x - r * 0.28} ${y + r * 0.28} L${x - r} ${y} L${x - r * 0.28} ${y - r * 0.28} Z`,
-        fill: i % 2 ? "#ffe9a0" : "#ffffff", stroke: "#e6c98a", "stroke-width": 0.6,
-      }, detailG);
-    });
-
-    const buildings = $("#buildings");
-    BUILDINGS.forEach((b) => drawBuilding(buildings, b));
-
-    // ---- v25: lights around the rim of the island (the back half hides behind the houses, the front half sits in front) ----
-    (() => {
-      const CX = 320, CY = 322, RX = 233, RY = 160, STEPS = 720, BULBS = 46;
-      const pts = [];
-      for (let k = 0; k <= STEPS; k++) { const t = (k / STEPS) * Math.PI * 2; pts.push([CX + RX * Math.cos(t), CY + RY * Math.sin(t)]); }
-      const cum = [0];
-      for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
-      const total = cum[cum.length - 1];
-      const back = xmasSet($("#xmas-back")), front = xmasSet($("#xmas-front"));
-      const gap = (x, y) => y > CY && Math.abs(x - (CX - 50)) < 40;      // the river leaves the island here: no lights across the waterfall
-      const wires = { back: "", front: "" };
-      let prev = null;
-      pts.forEach(([x, y]) => {
-        const side = y < CY ? "back" : "front";
-        const ok = !gap(x, y);
-        if (!ok) { prev = null; return; }
-        wires[side] += (prev === side ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1) + " ";
-        prev = side;
-      });
-      el("path", { d: wires.back }, back.wire);
-      el("path", { d: wires.front }, front.wire);
-      let idx = 0;
-      for (let j = 0; j < BULBS; j++) {
-        const target = (j + 0.5) * (total / BULBS);
-        while (idx < cum.length - 1 && cum[idx] < target) idx++;
-        const [x, y] = pts[idx];
-        if (gap(x, y)) continue;
-        xmasBulb(y < CY ? back : front, x, y);
-      }
-    })();
-
-    // ---- v41: 16-bit RPG pine on the bottom-left lawn (2-unit pixels) ----
-    (() => {
-      const root = $("#xmas-tree"), P = 2, CX = 198, BASE = 440, Y0 = BASE - 120 * P;
-      const grad = (id, color, a) => {
-        const g = el("radialGradient", { id }, $("#scene defs"));
-        [["0", a], [".5", a * 0.6], ["1", 0]].forEach(([o, v]) => el("stop", { offset: o, "stop-color": color, "stop-opacity": v }, g));
-      };
-      const PAL = {
-        1: "#0b2e1b", 2: "#1b5e36", 3: "#2e8b57", 4: "#66bb6a", o: "#07190f", t: "#8d5a36", u: "#6b3f24", v: "#432415",
-        W: "#ffffff", S: "#cfe9fb", g: "#ffd54f", a: "#ff8f00", y: "#fff59d", k: "#ffca28", e: "#e08a00",
-        r: "#d32f2f", h: "#ff7b72", d: "#8e0f1e", j: "#ffe082", l: "#ffb300", m: "#a86200",
-        b: "#2f7fe0", B: "#7ec3ff", n: "#1c4f99", G: "#35a853", H: "#7fe08f", I: "#1d6b33",
-      };
-      const key = (x, y) => x + "," + y, at = (k) => k.split(",").map(Number);
-      const G = new Map();
-      const put = (x, y, c, m = G) => m.set(key(x, y), c);
-      const stamp = (rows, x, y, m) => rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== ".") put(x + i, y + j, c, m); }));
-      const hash = (x, y) => Math.abs((x * 73 + y * 151 + x * y * 7) % 97);
-      // one <path> per colour keeps thousands of pixels light on the DOM
-      const paint = (map, parent) => {
-        const d = {};
-        map.forEach((c, k) => { const [x, y] = at(k); d[c] = (d[c] || "") + `M${CX + x * P - 1} ${Y0 + y * P}h${P}v${P}h${-P}z`; });
-        for (const c in d) el("path", { d: d[c], fill: PAL[c] }, parent);
-      };
-
-      for (let y = 98; y < 120; y++) {
-        const w = y < 115 ? 4 : y - 110;
-        for (let x = -w; x <= w; x++) put(x, y, x < -1 ? "t" : x < 2 && (y + x * 2) % 5 ? "u" : "v");
-      }
-
-      // drooping bough sprigs, stacked into six overlapping tiers (bottom first)
-      const SIDE = [".......444..", "....4433332.", "..443332222.", ".43322222111", "433222211...", "432.21..1...", "43..1.......", "3..........."];
-      const FLIP = SIDE.map((r) => [...r].reverse().join("").replace(/4/g, (_, i) => (i % 3 ? "3" : "4")));
-      const MID = ["....444....", "..4433344..", ".433222334.", "43222122233", "321.212.123", "2..1...1..2"];
-      [[72, 108, 31], [60, 93, 26], [48, 78, 22], [36, 63, 18], [25, 49, 14], [14, 34, 9]].forEach(([a, b, w], i) => {
-        const T = new Map(), snow = new Map(), half = (y) => Math.round((w * (y - a)) / (b - a));
-        for (let y = a; y <= b - 5; y++) {
-          const h = Math.max(1, half(y) - 4);
-          for (let x = -h; x <= h; x++) put(x, y, hash(x, y) < 40 ? "1" : "2", T);
-        }
-        for (let y = a + 4; y <= b - 3; y += 5) {
-          const h = Math.max(0, half(y + 3) - 5), n = h ? Math.ceil(h / 4) + 1 : 1;
-          for (let k = 0; k < n; k++) {
-            const x = (n > 1 ? Math.round(-h + (2 * h * k) / (n - 1)) : 0) + (hash(k, y) % 3) - 1;
-            const yy = y + (hash(y, k + i) % 4) - 2;
-            const s = x < -3 ? SIDE : x > 3 ? FLIP : MID;
-            stamp(s, x - (s === MID ? 5 : 6), yy - 3, T);
-            const end = k === 0 || k === n - 1;
-            if (end ? hash(x, yy) % 4 : hash(x, yy) < 16)
-              stamp(hash(k, yy) % 2 ? [".WWW.", "WWSSW", "S...."] : ["WW..", "SWWW", "..S."], x - (x < -3 ? 3 : x > 3 ? 1 : 2), yy - (s === MID ? 4 : 2), snow);
-          }
-        }
-        snow.forEach((c, k) => T.set(k, c));
-        T.forEach((_, k) => {   // crevice shadow thrown onto whatever is underneath
-          const [x, y] = at(k);
-          for (let n = 1; n <= 4; n++) {
-            const q = key(x, y + n);
-            if (!T.has(q) && G.has(q) && (n < 3 || (x + y) & 1)) G.set(q, "tuv".includes(G.get(q)) ? "v" : "1");
-          }
-        });
-        T.forEach((c, k) => G.set(k, c));
-      });
-
-      // wavy gold ribbon spiralling down the front
-      [[-7, 27, 10, 37], [-13, 42, 17, 57], [-20, 60, 22, 79], [-27, 81, 28, 101]].forEach(([x1, y1, x2, y2]) => {
-        for (let x = x1; x <= x2; x++) {
-          const t = (x - x1) / (x2 - x1);
-          const y = Math.round(y1 + (y2 - y1) * t + 4 * Math.sin(Math.PI * t) + 1.3 * Math.sin(Math.PI * t * 5));
-          [...(t < 0.1 || t > 0.9 ? "ga" : "ygga1")].forEach((c, j) => { if (G.has(key(x, y + j))) put(x, y + j, c); });
-        }
-      });
-
-      // red and gold baubles with a 1px glint
-      const RED = [".ooo.", "oWhro", "ohrdo", "orddo", ".ooo."];
-      const GOLD = RED.map((r) => r.replace(/h/g, "j").replace(/r/g, "l").replace(/d/g, "m"));
-      [[1, 23], [-7, 33], [7, 45], [-8, 49], [-1, 63], [13, 62], [-15, 72], [8, 67], [-7, 84], [16, 83], [-21, 95], [3, 87], [-9, 99], [21, 92]]
-        .forEach(([x, y], i) => stamp(i % 2 ? GOLD : RED, x - 2, y, G));
-
-      const edge = [];
-      G.forEach((_, k) => {
-        const [x, y] = at(k);
-        [key(x + 1, y), key(x - 1, y), key(x, y + 1), key(x, y - 1)].forEach((q) => { if (!G.has(q)) edge.push(q); });
-      });
-      edge.forEach((q) => G.set(q, "o"));
-
-      // ground: aura, three stepped shadows, then the star's halo behind the tree
-      grad("treeAura", "#dbe66a", 0.65);
-      grad("treeHalo", "#ffb928", 0.95);
-      el("ellipse", { class: "tree-aura", cx: CX, cy: BASE - 2, rx: 84, ry: 28, fill: "url(#treeAura)" }, root);
-      [[39, 9, 0.14], [31, 7, 0.2], [22, 5, 0.3]].forEach(([rx, ry, o]) => {
-        let d = "";
-        for (let y = -ry; y <= ry; y++) {
-          const w = Math.round(rx * Math.sqrt(1 - (y / (ry + 0.5)) ** 2)) * P;
-          d += `M${CX - w} ${BASE - P + y * P}h${2 * w}v${P}h${-2 * w}z`;
-        }
-        el("path", { d, fill: "#0d1f18", "fill-opacity": o }, root);
-      });
-      el("circle", { cx: CX, cy: Y0 + 22, r: 46, fill: "url(#treeHalo)" }, root);
-      paint(G, root);
-
-      // fairy lights tucked into the needles (blink, dark-mode glow and Stop motion come from .xl)
-      const groups = ["xl xl-a", "xl xl-b"].map((c) => el("g", { class: c }, root));
-      const COL = ["#ffffff", "#ffe57a", "#ff5a4a", "#5cf0ff"], used = [];
-      for (let i = 1; i < 900 && used.length < 48; i++) {
-        const x = Math.round(((i * 0.618) % 1) * 56 - 28), y = Math.round(22 + ((i * 0.755) % 1) * 82);
-        if (!/^[123]$/.test(G.get(key(x, y))) || used.some(([u, v]) => Math.hypot(u - x, v - y) < 6)) continue;
-        const n = used.push([x, y]), fill = COL[n % 4], g = groups[n % 2], px = CX + x * P - 1, py = Y0 + y * P;
-        el("rect", { x: px - 3, y: py - 3, width: 10, height: 10, fill, style: "opacity:calc(.2 + var(--xl-halo,0) * .4)" }, g);
-        el("rect", { x: px, y: py, width: 4, height: 4, fill }, g);
-      }
-
-      // radiant star
-      const star = new Map();
-      const pts = Array.from({ length: 10 }, (_, i) => {
-        const r = i % 2 ? 4.8 : 11.5, t = (i * Math.PI) / 5 - Math.PI / 2;
-        return [r * Math.cos(t), 11 + r * Math.sin(t)];
-      });
-      const inside = (x, y) => pts.reduce((c, [x1, y1], i) => {
-        const [x2, y2] = pts[(i + 9) % 10];
-        return (y1 > y) !== (y2 > y) && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1 ? !c : c;
-      }, false);
-      for (let y = 0; y <= 21; y++) for (let x = -11; x <= 11; x++) if (inside(x, y)) {
-        const rim = !(inside(x - 1, y) && inside(x + 1, y) && inside(x, y - 1) && inside(x, y + 1));
-        put(x, y, rim ? "e" : Math.hypot(x, y - 11) < 4.5 ? "y" : "k", star);
-      }
-      [[-11, 2], [11, 2], [-15, 13], [15, 13]].forEach(([x, y]) => stamp([".y.", "yWy", ".y."], x - 1, y - 1, star));
-      paint(star, el("g", { class: "tree-star" }, root));
-
-      // gift boxes against the trunk: red, blue, green, gold
-      const gifts = new Map();
-      [[-28, 122, 13, 11, "rhd", "g"], [-14, 125, 10, 8, "bBn", "W"], [6, 124, 11, 10, "GHI", "g"], [19, 121, 10, 8, "lja", "r"]]
-        .forEach(([x, bottom, w, h, [c, hi, lo], rib]) => {
-          const top = bottom - h;
-          for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) {
-            const out = i < 0 || j < 0 || i === w || j === h;
-            put(x + i, top + j, out ? "o" : Math.abs(i - (w - 1) / 2) < 1.5 ? rib : j < 2 ? hi : j === 2 || i > w - 4 ? lo : c, gifts);
-          }
-          stamp(["oo...oo", "oggoggo", ".ogggo."].map((r) => r.replace(/g/g, rib)), x + Math.floor(w / 2) - 3, top - 3, gifts);
-        });
-      paint(gifts, root);
-    })();
-
-    // ---- v41: soft pixel snow patches on the ground, plus a cat and a reindeer beside the student ----
-    (() => {
-      const sn = el("g", { "shape-rendering": "crispEdges", "aria-hidden": "true" }, $("#decor"));
-      const PROF = [[[2, 4], [0, 8], [1, 7], [3, 4]], [[1, 3], [0, 6], [2, 3]], [[3, 5], [0, 11], [1, 9], [2, 6]]];
-      [[118, 380, 0], [150, 418, 2], [182, 456, 1], [352, 456, 0], [408, 462, 2], [472, 438, 1], [506, 398, 0], [532, 352, 2], [96, 334, 1], [236, 470, 0], [128, 292, 2], [548, 306, 1]].forEach(([x, y, k]) => {
-        const rows = PROF[k], last = rows.length - 1;
-        const [ls, ll] = rows[last];
-        rc(sn, x + ls * 3, y + rows.length * 3, ll * 3, 2, "#cfe3f8", { opacity: ".75" });
-        rows.forEach(([st, ln], j) => rc(sn, x + st * 3, y + j * 3, ln * 3, 3, j === 0 ? "#ffffff" : j === last ? "#bcd7f2" : "#e8f3ff"));
-        rc(sn, x + 6, y + 3, 3, 3, "#ffffff");
-      });
-      const comp = $("#companions");
-      const CAT = [".kk...kk......", "kOOk.kOOk.....", "kOOOOOOOk.....", "kOeOOOeOk.....", "kOOOpOOOk.....", ".kOWWWOk......", ".kRRRRRrk.kk..", ".kOOOOOOkOOk..", ".kOWWOOOOOOOk.", ".kOWWOOOOOOOOk", ".kOOOOOOOOOOk.", "..kOOOOOOOOk..", "..kkkkkkkkkk.."];
-      const DEER = ["a.a...a.a.......", ".aa...aaa.......", "..bbbbbb........", ".bbebbebb.......", "nbbbbbbbb.......", ".kbbbbbRRRR.....", "..bbbbbbbbbbbbb.", "..bbbbbbbbbbbbbw", "..bccccbbbbbbbb.", "..bbbbbbbbbbbbb.", "..bb.bb....bb.bb", "..dd.dd....dd.dd", "..kk.kk....kk.kk"];
-      el("ellipse", { cx: 377, cy: 425, rx: 17, ry: 3.5, fill: "#2a1f4d", opacity: ".2" }, comp);
-      el("ellipse", { cx: 411, cy: 425, rx: 19, ry: 3.5, fill: "#2a1f4d", opacity: ".2" }, comp);
-      drawPixels(el("g", { id: "cat-pet" }, comp), CAT, { k: "#4a2b1f", O: "#f39a3a", W: "#fff1d8", e: "#2b1a14", p: "#ff9fb2", R: "#d33a3a", r: "#8e1f24" }, 363, 398, 2);
-      drawPixels(el("g", { id: "reindeer-pet" }, comp), DEER, { a: "#d8c39a", b: "#b97a45", d: "#8a5430", e: "#2b1a14", n: "#e0392e", R: "#d33a3a", k: "#6b4025", c: "#f3dcb8", w: "#ffffff" }, 395, 398, 2);
-    })();
-
+    // ---- the character: tap and he says hi (speech bubble above his head) ----
     const avatarG = $("#avatar");
-    const PX = 3;
-    const FOOT = 380;   // shoes stand in the middle of the tan plaza, ring all round his feet
-    const AX = 320 - 12 * PX, AY = FOOT - AVATAR.length * PX;
-    el("ellipse", { cx: 320, cy: FOOT + 1, rx: 35, ry: 7.5, fill: "#00000040" }, $("#companions"));
-    const SC = 1.15;   // the hero is drawn a little larger, scaled round the point between his shoes
-    const scaleG = el("g", { transform: `translate(320 ${FOOT}) scale(${SC}) translate(-320 ${-FOOT})` }, avatarG);
-    const hopper = el("g", {}, scaleG);
-    // body (eyes drawn as skin here), then eyes in their own group so they can blink
-    // the whole figure is one connected sprite: head, torso, arms, trousers and shoes share the same AX / AY grid
-    drawPixels(hopper, AVATAR.map((r) => r.replace(/e/g, "s")), AVATAR_PALETTE, AX, AY, PX);
-    const upper = hopper;
-    const eyesG = el("g", { id: "eyes" }, upper);
-    drawPixels(eyesG, AVATAR.map((r) => r.replace(/[^e]/g, ".")), AVATAR_PALETTE, AX, AY, PX);
-    const sprite = (parent, [col, row, pixels]) => drawPixels(parent, pixels, AVATAR_PALETTE, AX + col * PX, AY + row * PX, PX);
-    Object.entries(POSES).forEach(([name, parts]) => {
-      const g = el("g", { class: `pose pose-${name}` }, upper);
-      parts.forEach((part) => sprite(g, part));
-      if (name === "rest") sprite(el("g", { class: "steam" }, g), STEAM);
-    });
-
-    // wrist watch on the free arm: sized to the wrist (the arm is 3 pixels wide)
-    {
-      const x = AX + 4 * PX, cx = x + 1.5 * PX, cy = AY + 27.5 * PX;
-      const w = el("g", { class: "watch", "shape-rendering": "geometricPrecision" }, upper);
-      el("rect", { x, y: cy - 1.2, width: 3 * PX, height: 2.4, fill: "#2b2530" }, w);   // strap, flush with the arm
-      el("circle", { cx, cy, r: 2.3, fill: "#ffffff", stroke: "#7b8292", "stroke-width": .8 }, w);
-      el("path", { d: `M${cx} ${cy - 1.3} V${cy} H${cx + 1}`, fill: "none", stroke: "#1c1924", "stroke-width": .55, "stroke-linecap": "round" }, w);
-    }
-
-    function celebrate(g) {
-      g.classList.remove("pop"); void g.getBoundingClientRect(); g.classList.add("pop");
-      hopper.classList.remove("hop"); void hopper.getBoundingClientRect(); hopper.classList.add("hop");
-    }
-
-    // ---- v22 extras: pixel stars and fireflies (night only), a chatty avatar, and the projects list ----
-    (() => {
-      let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-      const g = $("#stars");
-      for (let i = 0; i < 26; i++) {
-        el("circle", {
-          class: "twinkle", style: `animation-delay:${(rnd() * 2.6).toFixed(2)}s`,
-          cx: (70 + rnd() * 380).toFixed(1), cy: (80 + rnd() * 60).toFixed(1),
-          r: (0.9 + rnd() * 1.2).toFixed(2), fill: i % 4 ? "#ffffff" : "#fff3c4",
-        }, g);
-      }
-    })();
-    (() => {
-      let s = 91; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-      const g = $("#fireflies");
-      for (let i = 0; i < 9; i++) {
-        const x = 120 + rnd() * 400, y = 300 + rnd() * 150;
-        const pos = el("g", { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` }, g);
-        const fly = el("g", {
-          class: "firefly",
-          style: `--dx:${(rnd() * 40 - 20).toFixed(1)}px;--dy:${(-(10 + rnd() * 22)).toFixed(1)}px;--t:${(7 + rnd() * 6).toFixed(1)}s`,
-        }, pos);
-        el("circle", { class: "fl-halo", r: 5, fill: "#fff3a0" }, fly);
-        el("circle", { class: "fl-core", r: 1.8, fill: "#fff7c4", style: `animation-delay:${(-rnd() * 2.6).toFixed(2)}s` }, fly);
-      }
-    })();
-
-    // ---- v38: sky — pixel-art clouds drift across the sky behind the island, plus extra pixel stars (stars only show in Dark Mode) ----
-    (() => {
-      const PX = 5;
-      const SHAPES = [
-        ["....111........", "..11111111.11..", ".1111111111111.", "111111111111111", ".1111111111111."],
-        ["...11......", ".1111111.1.", "11111111111", ".111111111."],
-        ["......111..........", "....1111111..11....", "..1111111111111111.", ".11111111111111111.", "1111111111111111111", ".111111111111111111"],
-      ];
-      // [shape, y, seconds for one crossing, negative delay so they start spread across the sky]
-      const CLOUDS = [[0, 80, 80, -12], [1, 104, 110, -62], [2, 126, 130, -35], [1, 92, 95, -85]];
-      const g = $("#sky-clouds");
-      CLOUDS.forEach(([si, y, dur, delay]) => {
-        const rows = SHAPES[si];
-        const pos = el("g", { transform: `translate(56 ${y})` }, g);
-        const fly = el("g", { class: "pcl", style: `animation-duration:${dur}s;animation-delay:${delay}s` }, pos);
-        rows.forEach((row, r) => {
-          const below = rows[r + 1] || "";
-          let c = 0;
-          while (c < row.length) {
-            if (row[c] !== "1") { c++; continue; }
-            const edge = below[c] !== "1";                       // the underside of a cloud is one shade darker
-            let e = c + 1;
-            while (e < row.length && row[e] === "1" && (below[e] !== "1") === edge) e++;
-            el("rect", { class: edge ? "pcl-b" : "pcl-a", x: c * PX, y: r * PX, width: (e - c) * PX, height: PX }, fly);
-            c = e;
-          }
-        });
-      });
-
-      let s = 233; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-      const stars = $("#stars");
-      for (let i = 0; i < 24;) {
-        const x = Math.round(64 + rnd() * 512), y = Math.round(78 + rnd() * 110);
-        if (Math.hypot(x - 520, y - 92) < 110) continue;         // keep the moon clear
-        const star = el("g", {
-          class: "twinkle", fill: i % 3 ? "#ffffff" : "#fff3c4",
-          style: `animation-duration:${(2.2 + rnd() * 2.6).toFixed(1)}s;animation-delay:${(-rnd() * 4).toFixed(1)}s`,
-        }, stars);
-        el("rect", { x, y, width: 2, height: 2 }, star);
-        if (i % 3 === 0) [[-2, 0], [2, 0], [0, -2], [0, 2]].forEach(([dx, dy]) => el("rect", { x: x + dx, y: y + dy, width: 2, height: 2 }, star));   // plus-shaped pixel star
-        i++;
-      }
-    })();
-
     // easter egg: tap the little student and they say hi (speech bubble above their head)
     const bubbleEl = $("#bubble");
     // v38: RPG speech bubble — random line (never the same twice in a row), pops in, holds ~3.3 s, fades out; a new tap swaps the text and restarts it
@@ -2702,18 +1761,41 @@
         bubbleFade = setTimeout(() => { bubbleEl.hidden = true; bubbleEl.classList.remove("pop", "bye"); }, BUBBLE_FADE_MS);
       }, BUBBLE_SHOW_MS);
     }
-    el("rect", { class: "hit", x: AX - 8, y: AY - 8, width: 24 * PX + 16, height: AVATAR.length * PX + 16 }, scaleG);
-    avatarG.classList.add("pet");
-    avatarG.style.cursor = "pointer";
     avatarG.addEventListener("click", () => {
-      hopper.classList.remove("hop"); void hopper.getBoundingClientRect(); hopper.classList.add("hop");
       hideWish();
       say(pickQuip());
     });
-    avatarG.setAttribute("tabindex", "0"); avatarG.setAttribute("role", "button"); avatarG.setAttribute("aria-label", "OHM");
     avatarG.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); avatarG.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); avatarG.click(); }
     });
+    // the welcome line that used to sit next to him is now a bubble that appears once, shortly after the page opens
+    setTimeout(() => {
+      if ($("#world").hidden) return;
+      say([T[lang].gb1, T[lang].gb2, T[lang].gb3].join(" "));
+    }, 1400);
+
+    // ---- night decor over the picture (only visible in Dark Mode): glowing windows and lanterns + twinkling stars ----
+    (() => {
+      const W = 1536, SH = 1164, HEAD = 90;              // picture size and the sky above it, in picture pixels
+      const GLOWS = [[732, 172, 38, 1], [731, 255, 38, 1], [819, 260, 42, 1], [473, 248, 24, 0.9], [1172, 249, 38, 1], [382, 313, 46, 1], [505, 315, 20, 0.8], [444, 455, 28, 1], [313, 537, 50, 1], [1176, 460, 28, 1], [1134, 527, 34, 0.9], [1295, 537, 32, 1], [1129, 335, 24, 0.7], [1215, 338, 22, 0.7], [448, 538, 26, 0.8], [1226, 548, 26, 0.7], [1081, 514, 28, 0.8], [1073, 308, 24, 0.7], [553, 300, 22, 0.7], [640, 405, 28, 0.6], [536, 503, 28, 0.6], [936, 552, 30, 0.6]];                                // [x, y, radius, strength] on windows and lanterns
+      const glowBox = $(".isl-glow");
+      GLOWS.forEach(([x, y, r, k], i) => {
+        const g = document.createElement("i");
+        g.style.cssText = `left:${(x / W * 100).toFixed(2)}%;top:${((HEAD + y) / SH * 100).toFixed(2)}%;width:${(r * 4.4 / W * 100).toFixed(2)}%;--k:${k};animation-delay:${(-((i * 0.83) % 5)).toFixed(2)}s`;
+        glowBox.appendChild(g);
+      });
+      let s = 233; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      const ZONES = [[180, 470, -70, 100], [960, 1500, -70, 130], [1380, 1525, 130, 330], [8, 170, -70, 90]];   // open sky: clear of the roofs, the moon and the signs' favourite spots
+      const starBox = $(".isl-stars");
+      for (let i = 0; i < 30; i++) {
+        const [x0, x1, y0, y1] = ZONES[Math.floor(rnd() * ZONES.length)];
+        const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0);
+        const st = document.createElement("i");
+        st.className = "isl-star" + (i % 3 === 0 ? " plus" : "");
+        st.style.cssText = `left:${(x / W * 100).toFixed(2)}%;top:${((HEAD + y) / SH * 100).toFixed(2)}%;animation-duration:${(2.2 + rnd() * 2.6).toFixed(1)}s;animation-delay:${(-rnd() * 4).toFixed(1)}s`;
+        starBox.appendChild(st);
+      }
+    })();
 
     // ---- language ----
     const T = {
@@ -2901,7 +1983,7 @@
       } catch (e) { /* audio not available; stay silent */ }
     }
     document.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".hotspot, .nav-btn, .line-btn, .share-btn, .copy-btn, .contact-link, .dialog-link, .profile, .zoom-frame, .zoom-btn, .pet, .proj-link, .proj-toggle, .status-widget, #snow-toggle")) playClick();
+      if (e.target.closest(".isl-house, .nav-btn, .line-btn, .share-btn, .copy-btn, .contact-link, .dialog-link, .profile, .zoom-frame, .zoom-btn, .pet, .proj-link, .proj-toggle, .status-widget, #snow-toggle")) playClick();
     });
 
     // ---- bottom nav: switches the view in place, no scrolling ----
