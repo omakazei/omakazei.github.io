@@ -1551,7 +1551,8 @@
     </section>
 
 
-  </main>
+  <p style="margin:16px 0 8px;text-align:center;font-size:10px;opacity:.6">เสียงแมว: <a href="https://commons.wikimedia.org/wiki/File:Meow.ogg" target="_blank" rel="noopener" style="color:inherit">Meow.ogg by Dan Crosby</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-SA 3.0</a></p>
+</main>
 
   <footer>
     <span>© <span id="year"></span> DEV.OMAKAZEI</span>
@@ -2279,6 +2280,20 @@
       wishEl.style.setProperty("--tx", `${Math.min(Math.max(target - (left - w / 2), 22), w - 22)}px`);
     }
     // soft 8-bit sleigh bell: four quick notes, each a quiet square wave with a bright triangle overtone
+    // a real cat: "Meow.ogg" (Dan Crosby's cat Silas), CC BY-SA 3.0, Wikimedia Commons. Needs internet.
+    const MEOW_URLS = [
+      "https://upload.wikimedia.org/wikipedia/commons/6/62/Meow.ogg",
+      "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/62/Meow.ogg/Meow.ogg.mp3",
+      "https://commons.wikimedia.org/wiki/Special:FilePath/Meow.ogg"];
+    const meowClip = new Audio();
+    let meowAt = 0;
+    meowClip.preload = "auto";
+    meowClip.addEventListener("error", () => { if (++meowAt < MEOW_URLS.length) meowClip.src = MEOW_URLS[meowAt]; });
+    meowClip.src = MEOW_URLS[0];
+    function playMeow() {
+      if (!soundOn) return;
+      try { meowClip.currentTime = 0; meowClip.play().catch(() => {}); } catch (e) { /* audio not available; stay silent */ }
+    }
     function playBell() {
       if (!soundOn) return;
       try {
@@ -3164,44 +3179,99 @@ window.Scene = (() => {
   }
 
   // ---- แมว: เดิน นั่ง เลียขน หันตัว ----
-  const cat = { x: 660, dir: 1, face: 1, state: "walk", to: 850, wait: 0, gait: 0, sit: 0, love: -9 };
+  const cat = { x: 720, dir: 1, face: 1, state: "walk", to: 860, wait: 0, gait: 0, sit: 0, love: -9, meow: -9 };
   const hearts = ["#.#", "###", ".#."];
+  // ---- orange tabby: drawn small, then outlined and shaded pixel by pixel ----
+  const catCv = document.createElement("canvas"), cg = catCv.getContext("2d", { willReadFrequently: true });
+  const CB = { x: -76, y: -118, w: 148, h: 128 };
+  function catSprite(T, s, gait, open, dk) {
+    const px = Math.max(2, 1 / K), w = Math.ceil(CB.w / px), h = Math.ceil(CB.h / px);
+    if (catCv.width !== w || catCv.height !== h) { catCv.width = w; catCv.height = h; }
+    cg.setTransform(1, 0, 0, 1, 0, 0); cg.clearRect(0, 0, w, h); cg.setTransform(1 / px, 0, 0, 1 / px, -CB.x / px, -CB.y / px);
+    const O = "#ec8a2f", F = "#c96d22", D = "#ad4c15", C = "#ffe8c6", E = "#f3a08c", L = (a, b) => a + (b - a) * s;
+    const blob = (x, y, rx, ry, c, rot = 0) => { cg.fillStyle = c; cg.beginPath(); cg.ellipse(x, y, rx, ry, rot, 0, 6.2832); cg.fill(); };
+    const curve = (p, wd, c) => { cg.strokeStyle = c; cg.lineWidth = wd; cg.lineCap = "round"; cg.beginPath(); cg.moveTo(p[0], p[1]);
+      if (p.length === 6) cg.quadraticCurveTo(p[2], p[3], p[4], p[5]); else cg.bezierCurveTo(p[2], p[3], p[4], p[5], p[6], p[7]); cg.stroke(); };
+    const tri = (c, a) => { cg.fillStyle = c; cg.beginPath(); cg.moveTo(a[0], a[1]); cg.lineTo(a[2], a[3]); cg.lineTo(a[4], a[5]); cg.fill(); };
+    const sway = Math.sin(T * 2.2) * 7;
+    const tail = () => {
+      const S = [-30, -11, -46, 2, -70, -4, -60, -24 - Math.max(0, Math.sin(T * 1.7)) * 9], p = [-38, -40, -64, -40, -62 + sway * .4, -68, -46 + sway, -88].map((v, i) => L(v, S[i]));
+      curve(p, 13, O); cg.setLineDash([5, 8]); cg.lineCap = "butt"; cg.strokeStyle = D; cg.stroke(); cg.setLineDash([]);
+    };
+    const leg = (hx, hy, fx, lift, c) => { curve([hx, hy, hx + (fx - hx) * .1, -14 - lift, fx, -6 - lift], 11, c); blob(fx + 2, -4 - lift, 8, 4.5, C); };
+    const walkLeg = (hip, ph, c) => leg(hip, -32, hip + Math.cos(gait + ph) * 9, Math.max(0, Math.sin(gait + ph)) * 8, c);
+    if (s <= .5) { tail(); walkLeg(-13, Math.PI, F); walkLeg(29, 0, F); } else leg(2, -36, 4, 0, F);
+    blob(L(-23, -15), L(-37, -24), L(19, 24), L(19, 23), O);
+    blob(L(-4, -1), L(-37, -38), L(29, 19), L(18, 31), O, L(0, .5));
+    blob(L(19, 11), L(-39, -46), L(17, 16), L(20, 22), O);
+    cg.globalCompositeOperation = "source-atop";   // stripes stay inside the fur
+    for (let i = 0; i < 4; i++) {
+      const a = [-30 + i * 13, -57, -23 + i * 13, -49, -28 + i * 13, -39], b = [-6 - i * 8, -64 + i * 14, 3 - i * 8, -55 + i * 14, -1 - i * 8, -45 + i * 14];
+      curve(a.map((v, k) => L(v, b[k])), 4.5, D);
+    }
+    cg.globalCompositeOperation = "source-over";
+    blob(L(0, 17), L(-24, -35), L(23, 9), L(6, 20), C);
+    if (s <= .5) { walkLeg(-28, 0, O); walkLeg(14, Math.PI, O); }
+    else { curve([-30, -30, -6, -38, 0, -12], 4.5, D); blob(-4, -4, 12, 5, C); leg(17, -36, 19, 0, O); tail(); }
+    const hx = L(33, 16), hy = L(-60, -74) + Math.sin(T * 2.6) * .8 + (s < .5 ? Math.sin(gait * 2) * 1.2 : 0) - open * 3;
+    blob(hx - 8, hy + 13, 13, 14, O);
+    tri(O, [hx - 18, hy - 5, hx - 16, hy - 31, hx - 1, hy - 15]); tri(O, [hx + 3, hy - 15, hx + 17, hy - 31, hx + 19, hy - 4]);
+    tri(E, [hx - 14, hy - 11, hx - 14, hy - 25, hx - 6, hy - 16]); tri(E, [hx + 7, hy - 16, hx + 15, hy - 25, hx + 16, hy - 10]);
+    blob(hx, hy, 20, 18, O); blob(hx - 5, hy + 6, 17, 11, O); blob(hx + 8, hy + 6, 15, 11, O);
+    blob(hx + 3, hy + 9, 12, 8, C);
+    [[-6, -16, -4, -10], [1, -18, 1, -11], [8, -16, 6, -10], [-20, 0, -12, 2], [-20, 7, -13, 7], [21, 0, 15, 2]].forEach(([a, b, c, d]) => curve([hx + a, hy + b, hx + (a + c) / 2, hy + (b + d) / 2, hx + c, hy + d], 3, D));
+    // pixel pass: hard edges, dark outline, light from above, night tint
+    const im = cg.getImageData(0, 0, w, h), d = im.data, solid = new Uint8Array(w * h), k = 1 - .4 * dk;
+    for (let i = 0; i < w * h; i++) solid[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+    const at = (x, y) => x >= 0 && y >= 0 && x < w && y < h && solid[y * w + x];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (at(x, y)) {
+        const m = !at(x, y - 2) ? 1.16 : !at(x, y + 3) ? .8 : 1;
+        for (let c = 0; c < 3; c++) d[i + c] = Math.min(255, d[i + c] * m) * k;
+        d[i + 3] = 255;
+      } else if (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1)) { d[i] = 78 * k; d[i + 1] = 35 * k; d[i + 2] = 14 * k; d[i + 3] = 255; }
+      else d[i + 3] = 0;
+    }
+    cg.putImageData(im, 0, 0);
+    // face details sit on top (the eyes are not dimmed, so they shine at night)
+    cg.setTransform(1, 0, 0, 1, 0, 0);
+    const P = (x, y, ww, hh, c) => { cg.fillStyle = c; cg.fillRect(Math.round((hx + x - CB.x) / px), Math.round((hy + y - CB.y) / px), Math.max(1, Math.round(ww / px)), Math.max(1, Math.round(hh / px))); };
+    const shut = open > 0 || (T % 4.3) < .14;
+    [-10, 6].forEach((x) => {
+      if (shut) { P(x, -1, 9, 2.5, "#3a1a08"); return; }
+      P(x, -6, 9, 10, "#3a1a08"); P(x + 1.5, -4.5, 6, 7, "#d9e352"); P(x + 3.5, -4.5, 2.5, 7, "#140d06"); P(x + 2, -4, 2, 2, "#ffffff");
+    });
+    P(0, 5, 7, 3, "#e56f7d"); P(2, 7, 3, 2, "#e56f7d");
+    if (open > 0) { P(-2, 10, 11, 4 + open * 7, "#4a1210"); P(0, 11 + open * 4, 7, 2 + open * 2, "#ff8a8f"); P(-1, 10, 2, 3, "#ffffff"); P(6, 10, 2, 3, "#ffffff"); }
+    else { P(3, 9, 1.5, 3, "#7a3a20"); P(-1, 11.5, 4, 2, "#7a3a20"); P(5, 11.5, 4, 2, "#7a3a20"); }
+    cg.strokeStyle = "rgba(255,255,255,.9)"; cg.lineWidth = 1;
+    [[-4, 9, -22, 6], [-4, 12, -21, 16], [11, 9, 29, 5], [11, 12, 28, 15]].forEach(([a, b, c, e]) => {
+      cg.beginPath(); cg.moveTo((hx + a - CB.x) / px, (hy + b - CB.y) / px); cg.lineTo((hx + c - CB.x) / px, (hy + e - CB.y) / px); cg.stroke();
+    });
+    return { w: w * px, h: h * px };
+  }
   function catStep(T, dt, dk) {
     if (cat.state === "walk") {
       const left = Math.abs(cat.to - cat.x), sp = Math.min(46, 12 + left * 1.6);
       cat.x += cat.dir * Math.min(left, sp * dt); cat.gait += dt * sp * .2;
       if (left < 1) { cat.state = "sit"; cat.wait = rnd(2.5, 5); }
     } else if ((cat.wait -= dt) <= 0) {
-      cat.state = "walk"; cat.to = cat.x > 750 ? rnd(645, 700) : rnd(810, 875); cat.dir = Math.sign(cat.to - cat.x) || 1;
+      cat.state = "walk"; cat.to = cat.x > 790 ? rnd(705, 735) : rnd(830, 890); cat.dir = Math.sign(cat.to - cat.x) || 1;
     }
     cat.sit += ((cat.state === "sit" ? 1 : 0) - cat.sit) * Math.min(1, dt * 6);
     cat.face += (cat.dir - cat.face) * Math.min(1, dt * 11);
-    const s = cat.sit, dim = (c) => { const [r, gg, b] = rgb(c); return `rgb(${[r, gg, b].map((v) => Math.round(v * (1 - .42 * dk))).join()})`; };
-    const fur = dim("#342d3c"), deep = dim("#1d1924");
+    const mt = T - cat.meow, open = mt >= 0 && mt < .9 ? Math.sin(Math.max(.05, mt / .9) * Math.PI) : 0;
     g.save(); g.translate(cat.x, 624);
-    g.fillStyle = "rgba(0,0,0,.26)"; g.beginPath(); g.ellipse(0, 0, 38, 6, 0, 0, TAU); g.fill();
+    g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(0, 0, 46, 7, 0, 0, TAU); g.fill();
     g.scale(Math.abs(cat.face) < .08 ? .08 : cat.face, 1);
-    g.strokeStyle = fur; g.lineWidth = 7; g.lineCap = "round";
-    g.beginPath(); g.moveTo(-23, lerp(-22, -8, s));
-    g.bezierCurveTo(-40, lerp(-24, -4, s), -44 + Math.sin(T * 2.2) * 6, lerp(-42, -8, s), -36 + Math.sin(T * 2.2 + .8) * 10, lerp(-52, -20 - Math.max(0, Math.sin(T * 1.7)) * 9, s)); g.stroke();
-    if (s < .98) [[-19, 0, deep], [-11, Math.PI, fur], [11, Math.PI, deep], [19, 0, fur]].forEach(([x, ph, col]) => {
-      const lift = Math.max(0, Math.sin(cat.gait + ph)) * 6 * (1 - s);
-      box(g, x - 3.5 + Math.cos(cat.gait + ph) * 4 * (1 - s), -15 - lift, 7, 15, col);
-    });
-    box(g, -26, lerp(-30, -22, s), 30, lerp(17, 22, s), fur);
-    box(g, -4, lerp(-30, -36, s), 28, lerp(18, 34, s), fur);
-    if (s > .02) { g.globalAlpha = s; box(g, 6, -12, 7, 12, deep); box(g, 16, -12, 7, 12, deep); g.globalAlpha = 1; }
-    const hy = lerp(-50, -56, s) + Math.sin(T * 2.6) * .8 + (cat.state === "walk" ? Math.sin(cat.gait * 2) * 1.4 : 0);
-    box(g, 10, hy, 27, 23, fur);
-    g.fillStyle = fur; [[10, 0], [29, 0]].forEach(([x]) => { g.beginPath(); g.moveTo(x, hy + 2); g.lineTo(x + 4, hy - 9); g.lineTo(x + 9, hy + 2); g.fill(); });
-    if ((T % 4.3) < .14) { box(g, 18, hy + 10, 6, 2, deep); box(g, 29, hy + 10, 6, 2, deep); }
-    else { box(g, 19, hy + 7, 5, 6, "#ffd84a"); box(g, 29, hy + 7, 5, 6, "#ffd84a"); box(g, 21, hy + 8, 2, 4, "#201a10"); box(g, 31, hy + 8, 2, 4, "#201a10"); }
-    box(g, 26, hy + 15, 4, 3, "#ff9aa8");
+    const size = catSprite(T, cat.sit, cat.gait, open, dk);
+    g.imageSmoothingEnabled = false; g.drawImage(catCv, CB.x, CB.y, size.w, size.h);
     g.restore();
     const lv = T - cat.love;
     if (lv < 1.4) for (let i = 0; i < 3; i++) {
       const k = clamp((lv - i * .18) / 1.1); if (!k || k === 1) continue;
-      g.globalAlpha = 1 - k; rows(g, hearts, { "#": "#ff5d77" }, cat.x - 6 + Math.sin(k * 6 + i) * 14 + (i - 1) * 16, 555 - k * 70, 5); g.globalAlpha = 1;
+      g.globalAlpha = 1 - k; rows(g, hearts, { "#": "#ff5d77" }, cat.x - 6 + Math.sin(k * 6 + i) * 14 + (i - 1) * 16, 515 - k * 70, 5); g.globalAlpha = 1;
     }
   }
 
@@ -3615,7 +3685,7 @@ window.Scene = (() => {
   stage.addEventListener("click", (e) => {
     if (performance.now() - swallow < 350) { e.stopPropagation(); e.preventDefault(); return; }
     const r = cv.getBoundingClientRect(), k = 1536 / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k - 90;
-    if (Math.abs(x - cat.x) < 60 && y > 550 && y < 645) { cat.love = nowT; cat.state = "sit"; cat.wait = 2.5; }
+    if (Math.abs(x - cat.x) < 65 && y > 520 && y < 648) { cat.love = cat.meow = nowT; cat.state = "sit"; cat.wait = 2.5; dirty = true; playMeow(); e.stopPropagation(); }
   }, true);
   $q("#theme-toggle")?.addEventListener("click", toggle);
   addEventListener("resize", resize);
