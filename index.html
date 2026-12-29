@@ -194,7 +194,7 @@
   <title>DEV.OMAKAZEI — Developer Island</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
   <!-- v38: (1) lab.exe: real <img> in a retro-OS frame (.proj-shot, change src="..." per card) | (2) sky: pixel clouds (#sky-clouds, JS "v38: sky"), night stars + warm window light | (3) easter egg: random RPG speech bubble (T.quips, say, pickQuip) | CSS = block "v38" at the end of <style> -->
   <!-- v39: (1) image slots: @omakazei window = <img id="zoom-img" data-src="...">, lab.exe = src="..." on each .proj-thumb; frame ratios = :root vars in CSS "v39" | (2) smoother rounded corners, springy hover / press on buttons, cards, photo frame and popups (CSS block "v39" at the end of <style>) -->
   <style>
@@ -3012,14 +3012,14 @@ window.Scene = (() => {
   const AV = [
     "........HHHHHHHH........","......HHHHHHHHLLHH......",".....HHHHHHHLLLHHHH.....","....HHHHHHLLHHHHHHHH....","....HHHHHHHHHHHHHHHH....",".....HHHHHHHHHssHHH.....",
     ".....uHHHHHHsssHHHu.....","......uHHssssssssu......","......usHHHssHHHsu......",".....sussssssssssus.....",".....suseesssseesus.....",".....suseesssseesus.....",
-    "......sppssnnsspps......","......sssmqqqqmsss......","......ssssmmmmssss......",".......ssssssssss.......",".........cnnnnc.........","......wwwwcttcwwww......",
-    "....wwwwwwwttwwwwwww....","....wwdwwwwttwwwwdww....","....wwdwwwwttwwwwww.....","....wwdwwwwTtwwwwww.....","....cccwwwwTtwwwwww.....","....dddwwwwttwwwwww.....",
-    "....ssswwwwttwwww.......","....ssswwwwttwwww.......","....ssswwwwttwwww.......","....ssswwwwwwwwww.......","....ssswwwwwwwwww.......","....ssskkkkggkkkk.......",
+    "......sppssnnsspps......","......sssmqqqqmsss......","......ssssmmmmssss......",".......ssssssssss.......",".........CnnnnC.........","......MMCCCnnCCCMM......","....MMMMCCNnnNCCMMMM....","....MMNMCMMNNMMCMNMM....","....MMNMMMMNMMMMMNMM....","....MMNGGGGDGGGGGNMM....","....MMNGGGGOGGGGGNMM....","....CCCGGGGDGGGGGCCC....","....sssGGGGDGGGGG.......","....sssGGGGOGGGGG.......","....sssGGGGDGGGGG.......","....sssGGGGOGGGGG.......","....sssGGGGDGGGGG.......","....ssskkkkggkkkk.......",
     "....snsbbbbbbbbbb.......",".......bbbbbbbbbb.......",".......bBbb..bbBb.......",".......bBbb..bbBb.......",".......bBbb..bbBb.......",".......bBbb..bbBb.......",
     ".......bBbb..bbBb.......",".......bBbb..bbBb.......",".......bBbb..bbBb.......",".......bBbb..bbBb.......",".......bBbb..bbBb.......",".......oooo..oooo.......",
     ".......oOOo..oOOo.......",".......oooo..oooo......."];
   const PAL = { H: "#1c1924", L: "#4a4358", u: "#85706c", s: "#e8ab82", n: "#c9875f", e: "#2a2230", p: "#e88f7d", m: "#8f3f3a", q: "#ffffff", w: "#fbfaf6", d: "#c3c8d4", c: "#dde2ec",
-    t: "#1f3f85", T: "#4a6fc0", k: "#111015", g: "#e3c066", b: "#262b40", B: "#3b425e", o: "#121116", O: "#5a586a", x: "#4a3129", l: "#eeeaf2", W: "#2f8f83", z: "#c48a52" };
+    t: "#1f3f85", T: "#4a6fc0", k: "#111015", g: "#e3c066", b: "#262b40", B: "#3b425e", o: "#121116", O: "#5a586a", x: "#4a3129", l: "#eeeaf2", W: "#2f8f83", z: "#c48a52",
+    M: "#7a1630", N: "#560e22", G: "#dddce4", D: "#b4b0c0", C: "#cbc7d6",
+    F: "#fffaf0", Y: "#f8e8c4", Z: "#d9c8a0", J: "#2f8f83", K: "#c48a52", Q: "#9c6a3c" };
   const P = 340 / 44, FEET = 578;
   const heroRim = document.createElement("canvas"), heroRimG = heroRim.getContext("2d");                        // 1 พิกเซลตัวละคร = P หน่วยในฉาก
   let U = 0, head, torso, legs;                           // U = ความละเอียดบัฟเฟอร์ ปรับตามจอ (คมและไม่สั่นตอนขยับ)
@@ -3052,35 +3052,26 @@ window.Scene = (() => {
     };
   }
 
-  // แก้วกาแฟร้อนสีครีมแบบ takeaway (โทนสีจาก v01): ฝาขาว ปลอกคราฟต์ คาดเขียว
-  // (x, y) = ช่องจิบบนฝา, h = ความสูงที่มองเห็น, tip 0..1 = กระดกเข้าหาปาก (แก้วหดสั้น เห็นก้นแก้ว)
-  function cup(x, y, h, tip) {
-    const edge = PAL.x, top = 1.9, wide = (yy) => lerp(3, 2.3, clamp((yy - top) / (h - top)));
-    const quad = (y0, w0, y1, w1, fill, line) => {
-      hg.beginPath(); hg.moveTo(-w0, y0); hg.lineTo(w0, y0); hg.lineTo(w1, y1); hg.lineTo(-w1, y1); hg.closePath();
-      if (line) { hg.strokeStyle = edge; hg.lineWidth = line; hg.stroke(); }
-      hg.fillStyle = fill; hg.fill();
-    };
-    hg.save(); hg.translate(x, y); hg.lineJoin = "round"; hg.lineCap = "round";
-    // ตัวแก้ว
-    quad(top, wide(top), h, wide(h), "#f8e8c4", .8);
-    // ปลอกแก้ว
-    const s0 = top + (h - top) * .27, s1 = top + (h - top) * .74, band = (s1 - s0) * .15;
-    quad(s0, wide(s0) + .18, s1, wide(s1) + .18, "#c48a52", .45);
-    quad(s0, wide(s0) + .18, s0 + band, wide(s0 + band) + .18, PAL.W);
-    quad(s1 - band, wide(s1 - band) + .18, s1, wide(s1) + .18, PAL.W);
-    // แสงเงา
-    box(hg, -2.2, top + .1, .65, h - top - .3, "rgba(255,255,255,.34)");
-    hg.beginPath(); hg.moveTo(1.5, top); hg.lineTo(wide(top), top); hg.lineTo(wide(h), h); hg.lineTo(1.15, h); hg.closePath(); hg.fillStyle = "rgba(90,45,20,.17)"; hg.fill();
-    if (tip > .02) { hg.beginPath(); hg.ellipse(0, h, wide(h), .85 * tip, 0, 0, TAU); hg.fillStyle = "#d9bd8a"; hg.fill(); hg.strokeStyle = edge; hg.lineWidth = .4; hg.stroke(); }
-    // ฝาแก้ว
-    const cap = .95 - .4 * tip;
-    quad(.95 - cap, 2.15, .95, 2.5, "#fffaf0", .7);
-    quad(.95, 3.3, top, 3.3, "#f4eee3", .7);
-    box(hg, -3.3, top - .3, 6.6, .3, "#d6c9b4"); box(hg, -2.7, 1.1, 1.6, .25, "#ffffff");
-    hg.beginPath(); hg.ellipse(0, 1.2 - cap, .75, .08 + .2 * (1 - tip), 0, 0, TAU); hg.fillStyle = edge; hg.fill();
-    hg.restore();
-  }
+  // v64: แขนขวาตอนถือแก้ว = เฟรมพิกเซลวาดมือ 4 ท่า (พัก -> ยก -> ใกล้ปาก -> จิบ) แก้วเป็นพิกเซลด้วย
+  // v65: แก้วตั้งตรง อยู่กึ่งกลางมือ ฝากว้างกว่าตัวแก้ว นิ้วโอบจากด้านนอก (ตำแหน่งเดียวกันทุกท่า)
+  const CUP = [".xxxxxxx.", "xFFFFFFFx", "xxxxxxxxx", ".xYYYYZx.", ".xJJJJJx.", ".xKKKKQx.", ".xJJJJJx.", ".xYYYYZx.", "..xxxxx.."];
+  const FINGERS = ["sss", "nns", "ssn"];
+  const ARM = [
+    { x: 17, y: 24, arm: ["sss", "sss", "sss", "sss", "sss"], cup: [14, 27] },
+    { x: 17, y: 24, arm: ["sss", "sss", "sssn", ".sss"], cup: [15, 20] },
+    { x: 15, y: 22, arm: ["sss", "ssss", "nssss", ".nsss", "..nnn"], cup: [11, 17], edge: true },
+    { x: 14, y: 16, arm: ["sss", "nsss", ".nsss", "..nsss", "...nss", "...nsss", "....nss", "....nss"], cup: [8, 12], edge: true }
+  ].map((f) => {
+    const skin = [], map = new Map();
+    const put = (c, r, ch) => { if (ch !== ".") map.set(c + "," + r, [c, r, ch]); };
+    const stamp = (x, y, art, fn) => art.forEach((row, j) => [...row].forEach((ch, i) => fn(x + i, y + j, ch)));
+    stamp(f.x, f.y, f.arm, (c, r, ch) => { if (ch !== ".") skin.push([c, r, ch]); });
+    if (f.edge) skin.forEach(([c, r]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { if (r + dy < 23) put(c + dx, r + dy, "x"); }));
+    skin.forEach(([c, r, ch]) => put(c, r, ch));
+    stamp(f.cup[0], f.cup[1], CUP, put);
+    stamp(f.cup[0] + 5, f.cup[1] + 4, FINGERS, put);
+    return { px: [...map.values()], rim: [f.cup[0] + 4.5, f.cup[1] + 1] };
+  });
 
   // ควันอุ่น: เส้นควันที่ "ตามหลัง" แก้วจริง โดยจำตำแหน่งปากแก้วย้อนหลังไว้
   const trail = [], AGE = 1.15;
@@ -3129,17 +3120,18 @@ window.Scene = (() => {
     const headY = 15 + breath * 1.3 + p.tip * .5 + p.gulp * .2 - p.ahh * .35;
     // ปากแก้วล็อกกับริมฝีปาก (คิดจากการเอียง/ก้มของหัว) จึงจิบตรงปากทุกเฟรม
     const lips = [12 + 1.5 * Math.sin(rot), headY - 1.5 * Math.cos(rot)];
-    const rim = [lerp(15.1, lips[0], p.lift) + Math.sin(p.lift * Math.PI) * 1.5,
-                 lerp(20.8 + breath, lips[1] - .25, p.lift) + p.dip * .6 + p.settle * .45];
-    const h = 8.3 - 1.7 * p.tip;
-    const sh = [18, 19.1 + breath], el = [lerp(21, 21.3, p.lift), lerp(25, 22.4, p.lift) + breath];
-    const cuff = [lerp(sh[0], el[0], .6), lerp(sh[1], el[1], .6)];
-    const grip = [rim[0] + 3.2, rim[1] + 1.9 + (h - 1.9) * .5];
+    const fr = ARM[Math.round(clamp(p.lift) * 3)], by = Math.round(breath * U) / U;
+    const rim = [fr.rim[0], fr.rim[1] + by];
 
     hg.setTransform(1, 0, 0, 1, 0, 0); hg.globalCompositeOperation = "source-over"; hg.clearRect(0, 0, hero.width, hero.height);
     hg.setTransform(U, 0, 0, U, 4 * U, 6 * U);
     hg.drawImage(legs, 0, 29, 24, 15);
     hg.drawImage(torso, 0, 16 + breath, 24, 14);
+    // กระเป๋าเสื้อ + ตราวิทยาลัยแบบย่อ (อกซ้ายของผู้ใส่)
+    hg.strokeStyle = PAL.D; hg.lineWidth = .25; hg.strokeRect(13.1, 21.5 + breath, 3.4, 4.1);
+    [[1.5, "#7a1630"], [1.2, "#ffffff"], [.95, "#c8452c"], [.45, "#f0b23c"]].forEach(([r, col]) => {
+      hg.fillStyle = col; hg.beginPath(); hg.arc(14.8, 23.1 + breath, r, 0, TAU); hg.fill();
+    });
     // นาฬิกา
     box(hg, 4, 27 + breath, 3, .8, "#2b2530"); hg.fillStyle = "#fff"; hg.beginPath(); hg.arc(5.5, 27.4 + breath, .85, 0, TAU); hg.fill();
     // หัว + หน้า
@@ -3156,19 +3148,8 @@ window.Scene = (() => {
       [8, 14].forEach((x) => { box(hg, x, 10 + lid, 2, 2 - lid, PAL.e); if (p.shut < .2) box(hg, x, 10, .7, .7, "#fff"); });
     }
     hg.restore();
-    // แขนขวา: แขนเสื้อ -> ท่อนล่าง -> แก้ว -> นิ้วโอบแก้ว
-    const limb = (a, b, w, col) => { hg.strokeStyle = col; hg.lineWidth = w; hg.lineCap = "round"; hg.beginPath(); hg.moveTo(...a); hg.lineTo(...b); hg.stroke(); };
-    // แขนเสื้ออยู่หลัง ท่อนแขนล่างยื่นมาด้านหน้า
-    limb(cuff, el, 2.9, "#b87650"); limb(cuff, el, 2.3, "#e8ab82");
-    limb(sh, cuff, 3.5, "#c3c8d4"); limb([sh[0] - .3, sh[1]], [cuff[0] - .3, cuff[1]], 2.7, "#fbfaf6"); limb(cuff, cuff, 3.1, "#dde2ec");
-    limb(el, grip, 2.9, "#b87650"); limb(el, grip, 2.3, "#e8ab82");
-    cup(rim[0], rim[1], h, p.tip);
-    hg.fillStyle = "#e8ab82"; hg.strokeStyle = "#b87650"; hg.lineWidth = .3;
-    hg.beginPath(); hg.ellipse(grip[0] + .35, grip[1], 1.15, 1.6, 0, 0, TAU); hg.fill(); hg.stroke();
-    [-.95, 0, .95].forEach((dy, i) => {
-      const from = [grip[0] + .2, grip[1] + dy], to = [grip[0] - (i === 2 ? 1.5 : 1.9), grip[1] + dy];
-      limb(from, to, 1.1, "#b87650"); limb(from, to, .75, "#e8ab82");
-    });
+    // แขนขวา + แก้ว + นิ้ว: พิกเซลล้วน ลงตรงกริดเดียวกับตัวละคร
+    fr.px.forEach(([c, r, ch]) => box(hg, c, r + by, 1, 1, PAL[ch]));
     if (dk > 0) { hg.setTransform(1, 0, 0, 1, 0, 0); hg.globalCompositeOperation = "source-atop"; box(hg, 0, 0, hero.width, hero.height, `rgba(20,22,80,${.46 * dk})`); }
 
     // กระโดดตอนแตะ: ย่อ -> ลอย -> ลงพื้นยุบ
@@ -3189,7 +3170,7 @@ window.Scene = (() => {
     g.restore();
 
     const toScene = (x, y) => [752 + (x - 12) * P / Math.sqrt(sy), FEET + jy + (y - 44) * P * sy];
-    steam(T, ...toScene(rim[0], rim[1] - .2), (1 - .55 * p.tip) * (1 - .25 * dk));
+    steam(T, ...toScene(rim[0], rim[1] - .2), (1 - .55 * p.tip) * (1 - .25 * dk) * (p.lift > .08 && p.lift < .92 ? .3 : 1));
     // ลมหายใจอุ่น ๆ หลังจิบ
     for (let i = 0; i < 3; i++) {
       const k = seg(p.t, 5.85 + i * .22, 7.05 + i * .22);
@@ -4024,6 +4005,11 @@ window.Scene = (() => {
     font-variant-numeric: lining-nums tabular-nums; }
   @media (min-width: 720px) { html:root body .pro-greet .g-year { padding-left: 0; } }
   html:root body .pro-tags li { border-radius: 4px; font-size: 12px; }
+</style>
+<!-- ===== v61: ฟอนต์บนเกาะ = Roboto (ที่อื่นคงเดิม) + เสื้อตัวละครตามชุดวิทยาลัย ===== -->
+<style>
+  html:root body .isl-stage .isl-house .isl-btn,
+  html:root body #bubble, html:root body #wish { font-family: Roboto, "Noto Sans Thai", "IBM Plex Sans Thai", sans-serif; }
 </style>
 
 <script>
