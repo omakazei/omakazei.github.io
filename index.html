@@ -3053,14 +3053,14 @@ window.Scene = (() => {
   }
 
   // v64: แขนขวาตอนถือแก้ว = เฟรมพิกเซลวาดมือ 4 ท่า (พัก -> ยก -> ใกล้ปาก -> จิบ) แก้วเป็นพิกเซลด้วย
-  // v65: แก้วตั้งตรง อยู่กึ่งกลางมือ ฝากว้างกว่าตัวแก้ว นิ้วโอบจากด้านนอก (ตำแหน่งเดียวกันทุกท่า)
-  const CUP = [".xxxxxxx.", "xFFFFFFFx", "xxxxxxxxx", ".xYYYYZx.", ".xJJJJJx.", ".xKKKKQx.", ".xJJJJJx.", ".xYYYYZx.", "..xxxxx.."];
-  const FINGERS = ["sss", "nns", "ssn"];
+  // v67: มือข้างถือแก้วจบระดับเดียวกับมือข้างใส่นาฬิกา (แขนยาวเท่ากันทุกพิกเซล) แก้วเตี้ยลง 1 แถว
+  const CUP = [".xxxxx.", "xFFFFFx", "xxxxxxx", ".xKKQx.", ".xJJJx.", "..xxx.."];
+  const FINGERS = ["ss", "ns"];
   const ARM = [
-    { x: 17, y: 24, arm: ["sss", "sss", "sss", "sss", "sss"], cup: [14, 27] },
-    { x: 17, y: 24, arm: ["sss", "sss", "sssn", ".sss"], cup: [15, 20] },
-    { x: 15, y: 22, arm: ["sss", "ssss", "nssss", ".nsss", "..nnn"], cup: [11, 17], edge: true },
-    { x: 14, y: 16, arm: ["sss", "nsss", ".nsss", "..nsss", "...nss", "...nsss", "....nss", "....nss"], cup: [8, 12], edge: true }
+    { x: 17, y: 24, arm: ["sss", "sss", "sss", "sss", "sss", "sss", "sns"], cup: [15, 26] },
+    { x: 17, y: 24, arm: ["sss", "sss", "sssn", ".sss"], cup: [16, 21] },
+    { x: 15, y: 22, arm: ["sss", "ssss", "nssss", ".nsss", "..nnn"], cup: [12, 18], edge: true },
+    { x: 14, y: 16, arm: ["sss", "nsss", ".nsss", "..nsss", "...nss", "...nsss", "....nss"], cup: [9, 12], edge: true }
   ].map((f) => {
     const skin = [], map = new Map();
     const put = (c, r, ch) => { if (ch !== ".") map.set(c + "," + r, [c, r, ch]); };
@@ -3069,8 +3069,8 @@ window.Scene = (() => {
     if (f.edge) skin.forEach(([c, r]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { if (r + dy < 23) put(c + dx, r + dy, "x"); }));
     skin.forEach(([c, r, ch]) => put(c, r, ch));
     stamp(f.cup[0], f.cup[1], CUP, put);
-    stamp(f.cup[0] + 5, f.cup[1] + 4, FINGERS, put);
-    return { px: [...map.values()], rim: [f.cup[0] + 4.5, f.cup[1] + 1] };
+    stamp(f.cup[0] + 4, f.cup[1] + 3, FINGERS, put);
+    return { px: [...map.values()], rim: [f.cup[0] + 3.5, f.cup[1] + 1] };
   });
 
   // ควันอุ่น: เส้นควันที่ "ตามหลัง" แก้วจริง โดยจำตำแหน่งปากแก้วย้อนหลังไว้
