@@ -1544,11 +1544,13 @@
 
     <section class="about">
       <article class="about-card pro-card">
+        <div class="holo" aria-hidden="true"></div>
         <div class="ny-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="pro-photo"><img id="about-photo" alt="@omakazei" width="960" height="960" decoding="async"></div>
         <div class="pro-info">
           <div class="pro-greet"><span class="g-text" data-i18n="ny_greet">Happy New Year</span><span class="g-year" data-i18n="ny_year">2027</span></div>
           <div class="ny-count" id="ny-count"><p data-i18n="cd_label">Countdown to 2027</p><div><span><b data-cd="d">00</b><small data-i18n="cd_d">days</small></span><span><b data-cd="h">00</b><small data-i18n="cd_h">hrs</small></span><span><b data-cd="m">00</b><small data-i18n="cd_m">min</small></span><span><b data-cd="s">00</b><small data-i18n="cd_s">sec</small></span></div></div>
+          <button type="button" class="show-btn" id="show-btn">▶ Play the drone light show</button>
           <h2 class="pro-name">@omakazei</h2>
           <p class="pro-role" data-i18n="bio_role_v">Electronics &amp; Web Dev Explorer</p>
           <p data-i18n="about_p1">I'm an aspiring Web Developer with a passion for technology, creativity, and problem-solving.</p>
@@ -1560,12 +1562,26 @@
     </section>
 
 
+      <!-- v70: Serial Monitor -->
+    <section class="serial" id="serial" aria-labelledby="sm-title">
+      <div class="sm-bar"><span id="sm-title">serial_monitor</span><span>115200 baud</span></div>
+      <div class="sm-log" id="sm-log" role="log" aria-live="polite"></div>
+      <div class="sm-chips">
+        <button type="button" data-cmd="coffee">☕ coffee</button>
+        <button type="button" data-cmd="firework">🎆 firework</button>
+        <button type="button" data-cmd="snow">❄️ snow</button>
+        <button type="button" data-cmd="dark">🌙 dark</button>
+        <button type="button" data-cmd="projects">🛠️ projects</button>
+        <button type="button" data-cmd="show">✨ show</button>
+      </div>
+      <form class="sm-input" id="sm-form"><label for="sm-cmd">&gt;</label><input id="sm-cmd" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" id="sm-send">Send</button></form>
+    </section>
+
   <p style="margin:16px 0 8px;text-align:center;font-size:10px;opacity:.6"><span data-i18n="cat_sound">Cat sound:</span> <a href="https://commons.wikimedia.org/wiki/File:Meow.ogg" target="_blank" rel="noopener" style="color:inherit">Meow.ogg by Dan Crosby</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-SA 3.0</a></p>
 </main>
 
   <footer>
     <span>© <span id="year"></span> DEV.OMAKAZEI</span>
-    <span data-i18n="footer">MADE WITH CURIOSITY ✦</span>
   </footer>
 
   <dialog id="contact-dialog">
@@ -3030,6 +3046,7 @@ window.Scene = (() => {
 
   // ---- จังหวะจิบ 1 รอบ: ถือ -> ย่อเตรียม -> ยก -> กระดกจิบ 2 อึก -> วาง -> "อ่าาา" ----
   const SIP = 8.4;
+  let sipShift = 0;
   const sine = (t) => (1 - Math.cos(Math.PI * t)) / 2;
   const seg = (t, from, to) => clamp((t - from) / (to - from));
   const bump = (t, from, to) => Math.sin(seg(t, from, to) * Math.PI) ** 2;
@@ -3109,7 +3126,8 @@ window.Scene = (() => {
   function character(T, dt, dk) {
     const want = clamp(Math.ceil(P * K * 2), 6, 16);
     if (want !== U) buildHero(want);
-    const p = sipPose(T);
+    if (window.__sipNow) { window.__sipNow = false; sipShift = 1.4 - T; }
+    const p = sipPose(T + sipShift);
     const breath = Math.sin(T * 2.4) * .22, blink = (T % 3.7) < .13;
     const rot = -.03 * p.lift + Math.sin(T * .6) * .01;
     const headY = 15 + breath * 1.3 + p.tip * .5 + p.gulp * .2 - p.ahh * .35;
@@ -4134,5 +4152,253 @@ window.Scene = (() => {
   html:root body .topbar .profile, html:root body .topbar .profile * { text-shadow: none; }
   html:root body #avatar.isl-hero::after { top: -4%; right: -14%; }
 </style>
+<!-- ===== v70: ลูกเล่น = Serial Monitor + ประกายพิกเซลตอนแตะ + พลุตามสั่ง (จะลบ = ลบบล็อกนี้กับ section#serial) ===== -->
+<style>
+  .serial { width: min(100% - 32px, 460px); margin: 22px auto 6px; border: 3px solid #4a2328; border-radius: 10px; overflow: hidden;
+    background: #fff0d4; box-shadow: 0 5px 0 #4a2328; font-family: var(--font); }
+  .sm-bar { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; font-size: 13px; font-weight: 700; color: #4a2328;
+    background: linear-gradient(90deg, #ec8a62, #f8b672); border-bottom: 3px solid #4a2328; }
+  .sm-log { height: 132px; overflow-y: auto; padding: 8px 12px; background: #1d1420; color: #8cf0a8; font-size: 13px; line-height: 1.6;
+    text-align: left; font-variant-numeric: tabular-nums; }
+  .sm-log p { margin: 0; overflow-wrap: anywhere; }
+  .sm-log p.me { color: #ffd98a; }
+  .sm-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; }
+  .serial button { border: 2px solid #4a2328; border-radius: 7px; background: #fff8e8; color: #4a2328; box-shadow: 0 3px 0 #4a2328;
+    font: 600 13px/1.2 var(--font); padding: 9px 4px; cursor: pointer; }
+  .serial button:active { transform: translateY(3px); box-shadow: none; }
+  .sm-input { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 10px 13px; color: #4a2328; font-weight: 700; }
+  .sm-input input { flex: 1; min-width: 0; border: 2px solid #4a2328; border-radius: 7px; background: #fff; color: #2b1a1f; font: 400 16px var(--font); padding: 7px 9px; }
+  .serial .sm-input button { padding: 10px 14px; }
+  html:root[data-theme="dark"] .serial { background: #2b2450; border-color: #120d22; box-shadow: 0 5px 0 #120d22; }
+  html:root[data-theme="dark"] .serial button { background: #3a3268; color: #ffeecb; border-color: #120d22; box-shadow: 0 3px 0 #120d22; }
+  html:root[data-theme="dark"] .sm-input { color: #ffeecb; }
+  .fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+</style>
+<script>
+(() => {
+  const root = document.documentElement, $ = (q) => document.querySelector(q);
+  const log = $("#sm-log"), input = $("#sm-cmd");
+  const TXT = {
+    en: { ready: "READY. Tap a command below", hint: "type a command", send: "Send", help: "commands: show, coffee, firework, snow, dark, projects, whoami",
+      coffee: "Refuelling caffeine... 100% ☕", fire: "Fireworks launched 🎆", snow: "snow: ", dark: "dark mode: ", on: "ON", off: "OFF",
+      projects: "Opening the lab... 🛠️", paused: "Motion is paused. Press ▶ first", who: "@omakazei · Electronics & Web Dev Explorer", unknown: "unknown command. try: help" },
+    th: { ready: "พร้อมแล้ว กดคำสั่งด้านล่างได้เลย", hint: "พิมพ์คำสั่ง", send: "ส่ง", help: "คำสั่ง: show, coffee, firework, snow, dark, projects, whoami",
+      coffee: "กำลังเติมคาเฟอีน... 100% ☕", fire: "จุดพลุแล้ว 🎆", snow: "หิมะ: ", dark: "โหมดมืด: ", on: "เปิด", off: "ปิด",
+      projects: "กำลังเปิดแล็บ... 🛠️", paused: "ภาพเคลื่อนไหวหยุดอยู่ กด ▶ ก่อนนะ", who: "@omakazei · นักสำรวจอิเล็กทรอนิกส์และเว็บ", unknown: "ไม่รู้จักคำสั่งนี้ ลอง help" }
+  };
+  const t = () => TXT[root.lang === "th" ? "th" : "en"];
+  const still = () => root.classList.contains("still") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const print = (text, cls) => {
+    const p = document.createElement("p"); p.textContent = text; if (cls) p.className = cls; log.append(p);
+    while (log.children.length > 30) log.firstChild.remove();
+    log.scrollTop = log.scrollHeight;
+  };
+
+  // ---- อนุภาคพิกเซล (วาดเฉพาะตอนมีอนุภาค) ----
+  const cv = document.createElement("canvas"); cv.className = "fx"; cv.setAttribute("aria-hidden", "true"); document.body.append(cv);
+  const ctx = cv.getContext("2d"), COL = ["#ff4d6d", "#ffb703", "#3a86ff", "#9b5de5", "#06d6a0"];
+  let bits = [], raf = 0, last = 0;
+  const step = (now) => {
+    const dt = Math.max(0, Math.min((now - last) / 1000, .05)); last = now;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    bits = bits.filter((b) => (b.age += dt) < b.life);
+    for (const b of bits) {
+      b.vy += 180 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      ctx.globalAlpha = 1 - (b.age / b.life) ** 2; ctx.fillStyle = b.c; ctx.fillRect(Math.round(b.x), Math.round(b.y), b.s, b.s);
+    }
+    raf = bits.length ? requestAnimationFrame(step) : 0;
+  };
+  const burst = (x, y, n, speed, life, size, color) => {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * .3, v = speed * (.55 + Math.random() * .45);
+      bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: life * (.7 + Math.random() * .3), s: size, c: color || COL[i % COL.length] });
+    }
+    if (!raf) { cv.width = innerWidth; cv.height = innerHeight; last = performance.now(); raf = requestAnimationFrame(step); }
+  };
+  // แตะตรงไหนก็มีประกายเล็ก ๆ
+  document.addEventListener("click", (e) => {
+    if (e.detail && !still() && !e.target.closest("input, .dshow")) burst(e.clientX, e.clientY, 10, 110, .5, 4);
+  }, true);
+
+  const run = (raw) => {
+    const cmd = raw.trim().toLowerCase(); if (!cmd) return;
+    print("> " + cmd, "me");
+    const say = t();
+    if (cmd === "help") print(say.help);
+    else if (cmd === "show") { print("> drones: takeoff"); window.droneShow(); }
+    else if (cmd === "whoami") print(say.who);
+    else if (cmd === "coffee") {
+      if (still()) return print(say.paused);
+      print(say.coffee);
+      $("#island").scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => { window.__sipNow = true; }, 650);
+    } else if (cmd === "firework") {
+      if (still()) return print(say.paused);
+      print(say.fire);
+      for (let k = 0; k < 6; k++) setTimeout(() => burst(innerWidth * (.18 + Math.random() * .64), innerHeight * (.14 + Math.random() * .36), 56, 210, 1.4, 5, k % 2 ? "" : COL[k % COL.length]), k * 260);
+    } else if (cmd === "snow") { $("#snow-toggle").click(); print(say.snow + ($("#snow-toggle").getAttribute("aria-pressed") === "true" ? say.on : say.off)); }
+    else if (cmd === "dark") { const was = root.dataset.theme === "dark"; $("#theme-toggle").click(); print(say.dark + (was ? say.off : say.on)); }   // ท้องฟ้าค่อย ๆ หมุน จึงรายงานค่าปลายทาง
+    else if (cmd === "projects") { print(say.projects); $(".ic-lab").closest("button").click(); }
+    else print(say.unknown);
+  };
+  document.querySelectorAll("#serial [data-cmd]").forEach((b) => b.addEventListener("click", () => run(b.dataset.cmd)));
+  $("#sm-form").addEventListener("submit", (e) => { e.preventDefault(); run(input.value); input.value = ""; });
+
+  const relabel = () => { input.placeholder = t().hint; $("#sm-send").textContent = t().send; log.textContent = ""; print(t().ready); };
+  new MutationObserver(relabel).observe(root, { attributes: true, attributeFilter: ["lang"] });
+  relabel();
+})();
+</script>
+<!-- ===== v71: โชว์โดรนแปรอักษร + การ์ดโฮโลแกรม (จะลบ = ลบบล็อกนี้กับ #show-btn และ .holo) ===== -->
+<style>
+  footer { justify-content: center; }
+  .dshow { position: fixed; inset: 0; z-index: 10000; background: radial-gradient(120% 90% at 50% 100%, #2a1c52 0%, #100b28 55%, #070514 100%);
+    transition: opacity .55s ease; cursor: pointer; font-family: var(--font); touch-action: none; }
+  .dshow.out { opacity: 0; pointer-events: none; }
+  .dshow canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .dshow-cap { position: absolute; left: 0; right: 0; top: 55%; margin: 0; padding: 0 16px; text-align: center; color: #fff1d0; font-weight: 600;
+    font-size: clamp(14px, 4.2vw, 26px); letter-spacing: .06em; opacity: 0; transition: opacity .45s ease; }
+  .dshow-cap.on { opacity: 1; }
+  .dshow-log { position: absolute; left: 18px; bottom: 64px; color: #8cf0a8; font-size: 12px; line-height: 1.7; white-space: pre; }
+  .dshow-skip { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); border: 1px solid rgba(255, 241, 208, .35); border-radius: 999px;
+    background: transparent; color: #fff1d0; font: 500 13px var(--font); padding: 8px 18px; white-space: nowrap; cursor: pointer; }
+  .show-btn { display: block; margin: 0 auto 18px; padding: 10px 18px; border: 0; border-radius: 6px; background: linear-gradient(90deg, #f2c96d, #ffdf9a);
+    color: #3d0817; font: 700 14px var(--font); box-shadow: 0 4px 0 #9a6d2a; cursor: pointer; }
+  .show-btn:active { transform: translateY(4px); box-shadow: none; }
+  html:root body .about .pro-card { transform: perspective(1100px) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out; touch-action: pan-y; }
+  .holo { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity .35s;
+    background: linear-gradient(112deg, transparent 36%, rgba(255, 214, 130, .24) 45%, rgba(255, 110, 180, .2) 50%, rgba(110, 205, 255, .24) 55%, transparent 64%) no-repeat;
+    background-size: 260% 100%; background-position: var(--hx, 50%) 0; }
+  .pro-card.live .holo { opacity: 1; }
+  .pro-card.sweep .holo { opacity: 1; animation: holoSweep 1.8s ease-in-out 1; }
+  @keyframes holoSweep { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+  html.still .holo, html.still .show-btn { animation: none; }
+</style>
+<script>
+(() => {
+  const root = document.documentElement, reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const calm = () => reduced.matches || root.classList.contains("still");
+  const th = () => root.lang === "th";
+  let running = null;
+
+  // ---- จุดเป้าหมายของโดรน = พิกเซลของตัวอักษร ----
+  const points = (text, W, H, maxSize) => {
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    const font = (px) => `700 ${px}px "IBM Plex Sans Thai", Roboto, sans-serif`;
+    g.font = font(100);
+    const size = Math.min(maxSize, (W * .9) / g.measureText(text).width * 100);
+    g.font = font(size); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText(text, W / 2, H * .42);
+    const d = g.getImageData(0, 0, W, H).data;
+    for (let step = 3; ; step++) {
+      const out = [];
+      for (let x = 0; x < W; x += step) for (let y = 0; y < H; y += step) if (d[(y * W + x) * 4 + 3] > 128) out.push([x, y]);
+      if (out.length <= 750) return out;
+    }
+  };
+  const sprite = (color) => {
+    const c = document.createElement("canvas"); c.width = c.height = 32;
+    const g = c.getContext("2d"), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    r.addColorStop(0, "#ffffff"); r.addColorStop(.22, color); r.addColorStop(.45, color + "66"); r.addColorStop(1, color + "00");
+    g.fillStyle = r; g.fillRect(0, 0, 32, 32); return c;
+  };
+  const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+
+  window.droneShow = (intro, auto) => {
+    if (running || (auto && calm())) return;
+    const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const el = document.createElement("div"); el.className = "dshow" + (intro ? "" : " out");
+    el.innerHTML = '<canvas aria-hidden="true"></canvas><p class="dshow-cap"></p><div class="dshow-log" aria-hidden="true"></div><button type="button" class="dshow-skip"></button>';
+    document.body.append(el);
+    const cv = el.querySelector("canvas"), ctx = cv.getContext("2d"), cap = el.querySelector(".dshow-cap"), logEl = el.querySelector(".dshow-log");
+    const skip = el.querySelector(".dshow-skip"); skip.textContent = th() ? "แตะเพื่อข้าม" : "tap to skip";
+    cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+    const A = points(th() ? "2570" : "2027", W, H, 220), B = points("OMAKAZEI", W, H, 130), N = Math.max(A.length, B.length);
+    const warm = ["#ffd770", "#ffbf5e", "#ff9a6b", "#ff7a8a"].map(sprite), cool = ["#6ee7ff", "#7fc4ff", "#9fa8ff", "#c79cff"].map(sprite);
+    const drones = Array.from({ length: N }, (_, i) => {
+      const a = A[Math.floor(i * A.length / N)], b = B[Math.floor(i * B.length / N)];
+      return { a, b, sx: W / 2 + (Math.random() - .5) * W * .5, sy: H + 10 + Math.random() * 90, d: i / N * 500 + Math.random() * 180,
+        p: Math.random() * 6.28, vx: (Math.random() - .5) * 260, vy: -60 - Math.random() * 200 };
+    });
+    const stars = Array.from({ length: 90 }, () => [Math.random() * W, Math.random() * H, Math.random() * 6.28]);
+    const lines = ["> boot DEV.OMAKAZEI", "[ OK ] island loaded", "[ OK ] coffee.level = 100%", `[ OK ] ${N} drones ready`];
+    let t0 = 0, raf = 0, ended = false, shown = -1;
+    const end = () => {
+      if (ended) return; ended = true; el.classList.add("out"); removeEventListener("keydown", onKey);
+      setTimeout(() => { cancelAnimationFrame(raf); el.remove(); running = null; }, 600);
+    };
+    const onKey = (e) => { if (e.key === "Escape") end(); };
+    el.addEventListener("click", (e) => { e.stopPropagation(); end(); });
+    addEventListener("keydown", onKey);
+    const caption = (text) => { if (cap.textContent !== text) cap.textContent = text; cap.classList.toggle("on", !!text); };
+    const frame = (now) => {
+      if (!t0) t0 = now;
+      const t = now - t0;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#cfd6ff";
+      for (const [x, y, p] of stars) { ctx.globalAlpha = .25 + .25 * Math.sin(p + t / 400); ctx.fillRect(x, y, 2, 2); }
+      ctx.globalCompositeOperation = "lighter";
+      const out = ease((t - 5200) / 900);
+      drones.forEach((q, i) => {
+        let x, y, second = false;
+        const up = ease((t - 100 - q.d) / 1100), m = ease((t - 2900 - q.d * .5) / 850);
+        if (t < 2900) { x = q.sx + (q.a[0] - q.sx) * up; y = q.sy + (q.a[1] - q.sy) * up; }
+        else {
+          const arc = Math.sin(m * Math.PI) * 46 * (i % 2 ? 1 : -1);
+          x = q.a[0] + (q.b[0] - q.a[0]) * m + arc * .5; y = q.a[1] + (q.b[1] - q.a[1]) * m + arc; second = m > .5;
+        }
+        x += Math.sin(t / 260 + q.p) * .8; y += Math.cos(t / 300 + q.p) * .8;
+        if (t > 5200) { const k = (t - 5200) / 1000; x += q.vx * k; y += q.vy * k + 420 * k * k; }
+        const set = second ? cool : warm, c = set[Math.max(0, Math.min(3, Math.floor((x / W) * 4)))];
+        const size = 9 + Math.sin(t / 180 + q.p) * 1.6;
+        ctx.globalAlpha = (1 - out) * Math.min(1, up * 1.6);
+        ctx.drawImage(c, x - size / 2, y - size / 2, size, size);
+      });
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+      const n = Math.min(lines.length, Math.floor(t / 320) + 1);
+      if (n !== shown) { shown = n; logEl.textContent = lines.slice(0, n).join("\n"); }
+      caption(t > 1500 && t < 2900 ? (th() ? "สวัสดีปีใหม่" : "HAPPY NEW YEAR") : t > 3900 && t < 5200 ? (th() ? "นักสำรวจอิเล็กทรอนิกส์และเว็บ" : "Electronics & Web Dev Explorer") : "");
+      if (t > 5500) end();
+      if (el.isConnected) raf = requestAnimationFrame(frame);
+    };
+    running = el;
+    if (!intro) { el.offsetWidth; el.classList.remove("out"); }
+    raf = requestAnimationFrame(frame);
+  };
+
+  const btn = document.getElementById("show-btn");
+  const label = () => { btn.textContent = th() ? "▶ ชมโชว์โดรนแปรอักษร" : "▶ Play the drone light show"; };
+  new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ["lang"] }); label();
+  btn.addEventListener("click", () => window.droneShow(false));
+
+  // เปิดเว็บแล้วเล่นโชว์หนึ่งรอบ และเล่นอีกรอบต่อจากพลุตอนเที่ยงคืนปีใหม่
+  window.droneShow(true, true);
+  const test = new URLSearchParams(location.search).has("newyear");
+  const wait = (test ? 11000 : new Date(2027, 0, 1).getTime() - Date.now()) + 31000;
+  if (wait > 31000 && wait < 2147483647) setTimeout(() => window.droneShow(false, true), wait);
+
+  // ---- การ์ดโฮโลแกรม: เอียงตามนิ้ว เมาส์ หรือการเอียงมือถือ ----
+  const card = document.querySelector(".pro-card");
+  const tilt = (n) => {
+    if (calm() || n === null) { card.classList.remove("live"); card.style.removeProperty("--ry"); return; }
+    n = Math.max(-.5, Math.min(.5, n));
+    card.classList.add("live"); card.style.setProperty("--ry", (n * 14).toFixed(2) + "deg"); card.style.setProperty("--hx", ((.5 - n) * 100).toFixed(1) + "%");
+  };
+  let touching = false, lastTilt = null;
+  const move = (e) => { touching = true; const r = card.getBoundingClientRect(); tilt((e.clientX - r.left) / r.width - .5); };
+  card.addEventListener("pointermove", move); card.addEventListener("pointerdown", move);
+  for (const ev of ["pointerleave", "pointerup", "pointercancel"]) card.addEventListener(ev, () => { touching = false; lastTilt = null; tilt(null); });
+  let seen = false, base = null;
+  new IntersectionObserver(([en]) => {
+    seen = en.isIntersecting; base = null;
+    if (seen && !calm()) { card.classList.add("sweep"); setTimeout(() => card.classList.remove("sweep"), 1900); }
+  }, { threshold: .15 }).observe(card);
+  addEventListener("deviceorientation", (e) => {
+    if (touching || !seen || e.gamma === null) return;   // นิ้วมาก่อนเซนเซอร์
+    if (base === null) base = e.gamma;
+    const d = e.gamma - base; if (lastTilt !== null && Math.abs(d - lastTilt) < 1) return; lastTilt = d; tilt(Math.abs(d) < 3 ? null : d / 50);
+  });
+})();
+</script>
 </body>
 </html>
